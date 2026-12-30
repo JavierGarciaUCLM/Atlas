@@ -1,0 +1,6 @@
+{
+  // Publica la carpeta web/ en Cloudflare Pages. Desplegar: npx wrangler pages deploy
+  "name": "atlas",
+  "pages_build_output_dir": "./web",
+  "compatibility_date": "2026-12-30"
+}

@@ -30,10 +30,19 @@ Para usar otro proveedor, instala su paquete de LangChain y cambia ATLAS_MODELO.
 
 ## Publicarlo
 
-1. Sube esta carpeta a un repositorio de GitHub. Nunca subas la clave.
-2. En Streamlit Community Cloud, crea una app con `app.py` como archivo principal.
-3. En Secrets, añade ATLAS_MODELO y ANTHROPIC_API_KEY como claves de primer nivel (formato TOML).
-4. Pon un límite de gasto a la clave. La web limita a 10 preguntas por sesión, pero no por persona.
+La página de `web/` se publica como archivos estáticos en Cloudflare Pages (`wrangler.jsonc`). Hace falta Node.js.
+
+    npx wrangler login
+    npx wrangler pages project create atlas --production-branch main
+    npx wrangler pages deploy
+
+El primer comando de `pages` solo hace falta la primera vez. La página queda en la dirección `pages.dev` que imprime
+el despliegue. Para usar un subdominio propio con el DNS en otro proveedor: primero se añade en el panel de
+Cloudflare (proyecto → Custom domains) y después se crea en el proveedor de DNS un registro CNAME que apunte a la
+dirección `pages.dev`. `web/_headers` fija las cabeceras de seguridad.
+
+El chat todavía se ejecuta aparte con Streamlit (`app.py`) y necesita `ATLAS_MODELO` y `ANTHROPIC_API_KEY`.
+Nunca subas la clave y ponle un límite de gasto.
 
 ## Archivos
 

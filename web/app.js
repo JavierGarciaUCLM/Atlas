@@ -92,7 +92,8 @@ function pintarMapa(r, tasa) {
   leyenda.onAdd = () => {
     const d = L.DomUtil.create('div', 'leyenda');
     d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = `<b></b><i style="background:linear-gradient(to right,${color(0)},${color(1)})"></i><div><span></span><span></span></div>`;
+    d.innerHTML = '<b></b><i></i><div><span></span><span></span></div>';
+    d.querySelector('i').style.background = `linear-gradient(to right,${color(0)},${color(1)})`;
     d.querySelector('b').textContent = unidad;
     const [a, b] = d.querySelectorAll('span');
     a.textContent = num(min, tasa ? 2 : 0);
