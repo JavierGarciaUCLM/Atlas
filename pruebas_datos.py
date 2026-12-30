@@ -41,6 +41,7 @@ ok("Periodos y huecos conocidos intactos", p["huecos"][:len(p0["huecos"])] == p0
 ok("El periodo avanza y no llega a hoy", fin0 <= tools.FIN < p["actualizado"], f"hasta {tools.FIN}")
 ok("La fuente no lleva más de 10 días parada", date.fromisoformat(p["actualizado"]) - date.fromisoformat(tools.FIN) <= timedelta(days=10))
 ok("Identificadores sin repetir", a.incidenceId.is_unique)
+ok("Códigos de municipio sin decimales", not pd.read_csv(tools.RUTA_ACCIDENTES, dtype=str).codigo_municipio.str.contains(".", regex=False).any())
 ok("Todos los accidentes en días con registro", bool(tools._observado(a["fecha"]).all()))
 # La fuente marca como Gipuzkoa algún accidente que no lo es (uno en 2026, en la N-634 km 101); si son más de tres, hay que mirarlo
 fuera = int((~(a.latitude.between(42.85, 43.45) & a.longitude.between(-2.65, -1.70))).sum())

@@ -129,6 +129,7 @@ def main(hasta):
         r[c] = r[c].astype(object).where(r[c].notna(), r.incidenceId.map(previa[c]))
     a2 = pd.concat([a[a.startDate.str[:10] < volver], r], ignore_index=True)[list(a.columns)]
     a2 = a2.drop_duplicates("incidenceId").sort_values("incidenceId")
+    a2["codigo_municipio"] = pd.to_numeric(a2.codigo_municipio).astype("Int64")   # sin decimales aunque falte alguno
 
     # tramos: solo se piden los minutos al hospital y el tráfico de los kilómetros que no estaban
     t0 = pd.read_csv(DATOS / "tramos_indicadores.csv")
