@@ -74,6 +74,7 @@ ok("Sin estilos ni código dentro del HTML", not [p for p, x in html.items() if 
 titulos = [re.search("<title>(.*?)</title>", x)[1] for x in html.values()]
 ok("Títulos distintos", len(set(titulos)) == len(titulos))
 ok("Vista previa al compartir", all('property="og:image"' in x and 'rel="canonical"' in x for p, x in html.items() if p != "404.html") and (WEB / "compartir.png").is_file())
+ok("Icono en todas las páginas", all('href="/icono.svg"' in x for x in html.values()))
 ok("Ningún valor sin rellenar", not [p for p, x in html.items() if re.search(r"\bnan\b|\bNone\b|\binf\b|\{[a-z_]+\}", x)])
 
 print(f"\n{'TODO OK' if not fallos else 'FALLAN ' + str(len(fallos))}: {len(fallos)} fallos")

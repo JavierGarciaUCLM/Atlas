@@ -203,6 +203,9 @@ def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ATLAS: ¿Dónde hay que actuar en las carreteras de Gipuzkoa?">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icono-180.png">
 <link rel="stylesheet" href="/estilo.css">
 </head>
 <body>

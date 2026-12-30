@@ -41,8 +41,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add datos web
-          git commit -m "Datos: actualización semanal"
-          git push
+          if git diff --cached --quiet; then
+            echo "Los datos ya estaban al día: no hay nada que guardar"
+          else
+            git commit -m "Datos: actualización semanal"
+            git push
+          fi
       - name: Publicar el asistente
         if: env.PUBLICAR == 'true'
         working-directory: chat
