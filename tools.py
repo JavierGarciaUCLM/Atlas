@@ -1,0 +1,343 @@
+"""Herramientas de ATLAS. Mismas que en el hackathon, sin depender de los módulos studio/ejecucion de la plataforma."""
+import html
+import json
+import sqlite3
+import time
+import urllib.request
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from langchain_core.tools import tool
+
+DATOS = Path(__file__).parent / "datos"
+RUTA_ACCIDENTES = DATOS / "accidentes_gipuzkoa_2023_2024.csv"
+RUTA_LLUVIA = DATOS / "lluvia_diaria_gipuzkoa_2023_2024.csv"
+RUTA_TRAMOS = DATOS / "tramos_indicadores.csv"
+FIN = "2024-12-11"
+DIAS = 711
+UDALMAP = "https://api.euskadi.eus/udalmap/indicators/"
+TRAFICO = "https://api.euskadi.eus/traffic/v1.0/incidences"
+
+
+@lru_cache
+def _accidentes():
+    a = pd.read_csv(RUTA_ACCIDENTES)
+    a["codigo_municipio"] = a["codigo_municipio"].astype("Int64").astype("string")
+    a["fecha"] = a["startDate"].str[:10]
+    a["km"] = pd.to_numeric(a["pkStart"], errors="coerce").astype("float").apply(np.floor).astype("Int64")
+    return a
+
+
+@lru_cache
+def _tramos():
+    return pd.read_csv(RUTA_TRAMOS)
+
+
+@lru_cache(maxsize=64)
+def _indicador(indicator_id):
+    """(nombre, {código: (municipio, valor, año)}) con el último año de un indicador de Udalmap."""
+    with urllib.request.urlopen(UDALMAP + str(int(indicator_id)), timeout=15) as r:
+        data = json.loads(r.read())
+    valores = {}
+    for m in data.get("municipalities", []):
+        if m["id"].startswith("20") and m.get("years"):
+            anios = m["years"][0]
+            ultimo = max(anios)
+            valores[m["id"]] = (m["name"], anios[ultimo], ultimo)
+    return html.unescape(data["name"]), valores
+
+
+@tool
+def consultar_accidentes(sql: str) -> str:
+    """Consulta SQL (SQLite, solo SELECT) sobre los accidentes de 2023-2024. Úsala para recuentos y rankings.
+    Tabla accidentes: incidenceId, startDate ('YYYY-MM-DD HH:MM:SS'), fecha, cause, incidenceLevel, cityTown,
+    codigo_municipio, road, km (PK entero), pkStart, direction, latitude, longitude, estacion, precipitacion_mm.
+    Tabla tramos: road, km, hospital, min_hospital, min_hospital_donostia, imd, tasa, ic_inf, ic_sup.
+    Hora: strftime('%H', startDate). Día de la semana: strftime('%w', startDate) (0 = domingo). Máx. 100 filas."""
+    con = sqlite3.connect(":memory:")
+    try:
+        _accidentes().astype(object).where(_accidentes().notna(), None).to_sql("accidentes", con, index=False)
+        _tramos().to_sql("tramos", con, index=False)
+        permitidas = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}
+        con.set_authorizer(lambda accion, *_: sqlite3.SQLITE_OK if accion in permitidas else sqlite3.SQLITE_DENY)
+        limite = time.time() + 5
+        con.set_progress_handler(lambda: time.time() > limite, 10000)
+        cur = con.execute(sql)
+        filas = cur.fetchmany(101)
+        texto = "\t".join(c[0] for c in cur.description) + "\n" + "\n".join(
+            "\t".join("" if v is None else str(v)[:200] for v in f) for f in filas[:100])
+        return texto + ("\n(hay más filas; se muestran 100)" if len(filas) > 100 else "") + f"\nFuente: {TRAFICO}"
+    except Exception as e:
+        return f"ERROR en la consulta: {e}"
+    finally:
+        con.close()
+
+
+@tool
+def consultar_udalmap(indicator_id: str) -> str:
+    """Consulta en vivo un indicador de Udalmap para los 88 municipios de Gipuzkoa.
+    Devuelve TSV: municipio, código, valor, año (el último disponible)."""
+    try:
+        nombre, v = _indicador(indicator_id)
+    except Exception as e:
+        return f"ERROR API Udalmap: {e}"
+    return (f"Indicador: {nombre}\nFuente: {UDALMAP}{indicator_id}\nMunicipio\tCódigo\tValor\tAño\n"
+            + "\n".join(f"{n}\t{c}\t{x}\t{a}" for c, (n, x, a) in v.items()))
+
+
+@tool
+def cruzar_accidentes_udalmap(indicator_id: str) -> str:
+    """Cruza los accidentes 2023-2024 por municipio con un indicador de Udalmap.
+    Devuelve TSV con los 88 municipios: Municipio, Código, Accidentes, Valor, Año, ordenado por nº de accidentes."""
+    try:
+        nombre, v = _indicador(indicator_id)
+    except Exception as e:
+        return f"ERROR API Udalmap: {e}"
+    a = _accidentes()
+    n = a["codigo_municipio"].value_counts()
+    filas = sorted(((m, c, int(n.get(c, 0)), x, y) for c, (m, x, y) in v.items()), key=lambda f: -f[2])
+    sin_cruzar = sorted(set(n.index) - set(v))
+    return (f"Indicador: {nombre}\nFuentes: {UDALMAP}{indicator_id} y {TRAFICO}\n"
+            f"Accidentes 2023-2024 (gestión de tráfico; 2024 termina el 11 dic). Sin municipio en origen: "
+            f"{int(a['codigo_municipio'].isna().sum())}. Códigos sin cruzar: {sin_cruzar or 'ninguno'}\n"
+            "Municipio\tCódigo\tAccidentes\tValor\tAño\n" + "\n".join("\t".join(map(str, f)) for f in filas))
+
+
+@tool
+def cruzar_indicadores_udalmap(indicator_ids: str) -> str:
+    """Une varios indicadores de Udalmap por municipio (88 de Gipuzkoa).
+    indicator_ids: IDs separados por comas, p. ej. "90,43,45,104".
+    Devuelve TSV: Municipio, Código y una columna valor(año) por indicador, ordenado por el primero."""
+    ids = [i.strip() for i in indicator_ids.split(",") if i.strip()][:8]
+    try:
+        inds = [(i, *_indicador(i)) for i in ids]
+    except Exception as e:
+        return f"ERROR API Udalmap: {e}"
+    if not inds:
+        return "Indica al menos un ID de indicador."
+    filas = []
+    for c in sorted(set().union(*(v for _, _, v in inds))):
+        municipio = next(v[c][0] for _, _, v in inds if c in v)
+        celdas = [f"{v[c][1]} ({v[c][2]})" if c in v else "sin dato" for _, _, v in inds]
+        filas.append((float(inds[0][2].get(c, (None, "-inf"))[1]), [municipio, c] + celdas))
+    filas.sort(key=lambda f: -f[0])
+    return ("\n".join(f"[{i}] {n} — Fuente: {UDALMAP}{i}" for i, n, _ in inds) + "\nMunicipio\tCódigo\t"
+            + "\t".join(f"[{i}]" for i in ids) + "\n" + "\n".join("\t".join(f[1]) for f in filas))
+
+
+@tool
+def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> str:
+    """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, 2023-2024
+    (hasta el 11 dic 2024). Cada accidente se asigna a la estación de Euskalmet más cercana.
+    carretera: p. ej. "N-1"; vacío = todas. Devuelve tasas, razón lluvia/seco, IC95 bootstrap por días
+    y la razón ajustada por mes (estacionalidad)."""
+    ll, acc = pd.read_csv(RUTA_LLUVIA), _accidentes()
+    ll = ll[ll["fecha"] <= FIN].dropna()
+    if carretera:
+        acc = acc[acc["road"] == carretera]
+        if acc.empty:
+            return f"No hay accidentes en la carretera {carretera}."
+    ll = ll[ll["estacion"].isin(acc["estacion"].unique())]
+    n = acc.groupby(["estacion", "fecha"]).size().rename("n").reset_index()
+    t = ll.merge(n, on=["estacion", "fecha"], how="left").fillna({"n": 0})
+    t["lluvia"] = t["precipitacion_mm"] >= umbral_mm
+    g = t.groupby("lluvia").agg(dias=("n", "size"), accidentes=("n", "sum"))
+    if len(g) < 2 or not g["accidentes"].all():
+        return "Con ese filtro no hay accidentes suficientes en días con y sin lluvia para compararlos."
+    tasa = g["accidentes"] / g["dias"]
+    por = t.groupby(["fecha", "lluvia"]).agg(a=("n", "sum"), d=("n", "size")).unstack(fill_value=0)
+    A, D = por["a"].values, por["d"].values
+    i = np.random.default_rng(0).integers(0, len(A), (1000, len(A)))
+    s, dd = A[i].sum(1), D[i].sum(1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        rs = (s[:, 1] / dd[:, 1]) / (s[:, 0] / dd[:, 0])
+    lo, hi = np.nanpercentile(rs, [2.5, 97.5])
+    num = den = 0.0
+    for _, m in t.groupby(t["fecha"].str[5:7]):
+        a, da = m[m.lluvia].n.sum(), m.lluvia.sum()
+        b, db = m[~m.lluvia].n.sum(), (~m.lluvia).sum()
+        num += a * db / (da + db)
+        den += b * da / (da + db)
+    ajustada = f"{num / den:.2f}" if den else "no calculable"
+    fila = lambda k: f"{int(g.loc[k, 'dias'])}, accidentes: {int(g.loc[k, 'accidentes'])}, tasa: {tasa[k]:.3f}"
+    return (f"Ámbito: {carretera or 'todas las carreteras'} · umbral lluvia: {umbral_mm} mm/día · "
+            f"accidentes analizados: {int(g['accidentes'].sum())}\n"
+            f"Días-estación con lluvia: {fila(True)}\nDías-estación sin lluvia: {fila(False)}\n"
+            f"Razón lluvia/seco: {tasa[True] / tasa[False]:.2f} (IC95 bootstrap por días: {lo:.2f}-{hi:.2f}); "
+            f"ajustada por mes: {ajustada}\n"
+            f"Fuentes: Euskalmet (lecturas de estaciones, Open Data Euskadi) y {TRAFICO}. "
+            "Asociación, no causalidad; no controla por volumen de tráfico.")
+
+
+@tool
+def priorizar_tramos(min_accidentes: int = 5, orden: str = "criterios", carretera: str = "",
+                     umbral_lluvia_mm: float = 1.0) -> str:
+    """Prioriza tramos de 1 km de carretera (2023-2024) cruzando cuatro criterios, sin pesos:
+    (1) accidentes totales, (2) accidentes en días con lluvia >= umbral_lluvia_mm,
+    (3) minutos por carretera al hospital con urgencias más cercano (ruta OSRM, turismo sin tráfico) y
+    (4) tasa de accidentes por millón de vehículos-km (IMD 2024 de la Diputación Foral de Gipuzkoa).
+    También muestra los minutos al Hospital Universitario Donostia (referencia terciaria).
+    Marca en qué criterios cada tramo está en el 25 % superior de los tramos con >= min_accidentes.
+    orden: "criterios" (nº de criterios cumplidos), "accidentes", "lluvia", "hospital" o "tasa".
+    carretera: p. ej. "N-1"; vacío = todas."""
+    if orden == "tasa" and min_accidentes < 5:
+        min_accidentes = 5  # con menos de 5 casos la tasa no es informativa
+    t = _accidentes().dropna(subset=["road", "km"]).groupby(["road", "km"]).agg(
+        accidentes=("incidenceId", "size"),
+        con_lluvia=("precipitacion_mm", lambda s: int((s >= umbral_lluvia_mm).sum())),
+        municipio=("cityTown", lambda s: s.mode().iloc[0] if s.notna().any() else "sin dato"),
+    ).reset_index().merge(_tramos(), on=["road", "km"], how="left")
+    t = t[t["accidentes"] >= min_accidentes].copy()
+    if t.empty:
+        return f"Ningún tramo tiene {min_accidentes} o más accidentes."
+    criterios = {"A": "accidentes", "L": "con_lluvia", "H": "min_hospital", "R": "tasa"}
+    u = {c: t[c].quantile(0.75) for c in criterios.values()}
+    t["marca"] = ["".join(k for k, c in criterios.items() if getattr(r, c) >= u[c]) for r in t.itertuples()]
+    t["criterios"] = t["marca"].str.len()
+    if carretera:
+        t = t[t["road"] == carretera]
+        if t.empty:
+            return f"No hay tramos de {carretera} con {min_accidentes} o más accidentes."
+    claves = {"criterios": ["criterios", "accidentes"], "accidentes": ["accidentes"],
+              "lluvia": ["con_lluvia"], "hospital": ["min_hospital"], "tasa": ["tasa"]}
+    t = t.sort_values(claves.get(orden, claves["criterios"]), ascending=False, na_position="last")
+    filas = "\n".join(
+        f"{r.road}\tkm {r.km}\t{r.municipio}\t{r.accidentes}\t{r.con_lluvia}\t{r.min_hospital}\t{r.hospital}\t"
+        f"{r.min_hospital_donostia}\t"
+        + ("sin IMD" if pd.isna(r.tasa) else f"{r.tasa:.2f} ({r.ic_inf:.2f}-{r.ic_sup:.2f})")
+        + f"\t{r.criterios}\t{r.marca or '-'}" for r in t.head(15).itertuples())
+    return (f"Tramos con {min_accidentes}+ accidentes: {len(t)}{' en ' + carretera if carretera else ''}. "
+            f"Orden: {orden}. Criterio = estar en el 25 % superior (A: ≥{u['accidentes']:.0f} accidentes; "
+            f"L: ≥{u['con_lluvia']:.0f} con lluvia ≥{umbral_lluvia_mm} mm; H: ≥{u['min_hospital']:.1f} min al hospital; "
+            f"R: tasa ≥{u['tasa']:.2f} accidentes por millón de vehículos-km).\n"
+            "Carretera\tPK\tMunicipio de la vía\tAccidentes\tCon lluvia\tMin. hospital\tHospital más cercano\t"
+            "Min. H. Donostia (referencia terciaria)\tTasa por millón veh-km (IC95)\tCriterios\tCuáles\n" + filas + "\n"
+            f"Fuentes: {TRAFICO} (2023-2024, hasta 11 dic 2024); Euskalmet (lluvia diaria, estación más cercana); "
+            "tiempos por carretera con OSRM (OpenStreetMap) al centro con urgencias más cercano: hospitales de "
+            "Osakidetza (Donostia, Bidasoa, Zumarraga, Mendaro, Alto Deba) y Asunción Klinika (Tolosa, privada "
+            f"concertada). Tasa: accidentes / (IMD 2024 × {DIAS} días × 1 km), con IMD de las estaciones de aforo de la "
+            "Diputación Foral de Gipuzkoa; la IMD de una estación se aplica a todo su tramo y no la hay para todos. "
+            "Límites: tiempo de turismo sin tráfico, no de ambulancia; mide el traslado al hospital, no la llegada de "
+            "la ambulancia. Sin pesos: la priorización final la decide la persona.")
+
+
+NOMBRES = {"accidentes": "Accidentes por tramo", "trafico": "Vehículos al día (IMD 2024)",
+           "tasa": "Accidentes por millón de vehículos-km"}
+SCRIPT = """
+const m = L.map('m');
+const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+L.tileLayer(esri + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom: 16, attribution: 'Tiles &copy; Esri'}).addTo(m);
+L.tileLayer(esri + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxZoom: 16}).addTo(m);
+const max = Math.max(...T.map(t => t.v)), min = Math.min(...T.map(t => t.v));
+function color(v) {
+  const f = max === min ? 1 : Math.log(v / min) / Math.log(max / min);
+  return `rgb(${Math.round(255 - 75 * f)},${Math.round(210 * (1 - f))},0)`;
+}
+const fmt = v => v.toLocaleString('es-ES');
+T.forEach(t => L.circleMarker([t.lat, t.lon], {
+  radius: 5 + 20 * t.v / max, color: color(t.v), fillColor: color(t.v), fillOpacity: 0.75, weight: 1
+}).bindPopup(`<b>${t.road} km ${t.km}</b><br>${t.n} accidentes<br>${t.causas}<br>
+Municipio: ${t.municipio}<br>IMD 2024: ${t.imd === null ? 'sin dato' : fmt(t.imd) + ' veh/día'}<br>
+Tasa: ${t.tasa === null ? 'sin dato' : fmt(t.tasa) + ' por millón veh-km'}<br>
+Hospital más cercano: ${t.hosp}`).addTo(m));
+const leyenda = L.control({position: 'bottomright'});
+leyenda.onAdd = () => {
+  const d = L.DomUtil.create('div');
+  d.style.cssText = 'background:#fff;padding:6px 10px;border-radius:6px;font-size:12px';
+  d.innerHTML = `<b>${NOMBRE}</b> (escala log.)<div style="width:170px;height:10px;margin:4px 0;`
+    + `background:linear-gradient(to right,${color(min)},${color(max)})"></div>`
+    + `<div style="display:flex;justify-content:space-between"><span>${fmt(min)}</span><span>${fmt(max)}</span></div>`;
+  return d;
+};
+leyenda.addTo(m);
+m.fitBounds(L.latLngBounds(T.map(t => [t.lat, t.lon])), {padding: [20, 20], maxZoom: 13});
+"""
+
+
+def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm=-1, color_por="accidentes"):
+    """Devuelve (texto, html). html es None si no hay nada que dibujar."""
+    if color_por not in NOMBRES:
+        return 'color_por debe ser "accidentes", "trafico" o "tasa".', None
+    if color_por == "tasa" and lluvia_min_mm >= 0:
+        return ("No se puede calcular la tasa solo para días de lluvia: la IMD es una media anual y no hay tráfico "
+                "por día. Usa color_por='accidentes' con ese filtro."), None
+    acc, filtros = _accidentes().dropna(subset=["road", "km"]), []
+    if carretera:
+        acc = acc[acc["road"] == carretera]
+        filtros.append(f"carretera {carretera}")
+    if causa:
+        acc = acc[acc["cause"].str.lower() == causa.lower()]
+        filtros.append(f"causa {causa}")
+    if anio:
+        acc = acc[acc["fecha"].str.startswith(str(anio))]
+        filtros.append(f"año {anio}")
+    if lluvia_min_mm >= 0:
+        acc = acc[acc["precipitacion_mm"] >= lluvia_min_mm]
+        filtros.append(f"días con ≥{lluvia_min_mm} mm de lluvia")
+    desc = ", ".join(filtros) or "sin filtros"
+    if acc.empty:
+        causas = ", ".join(sorted(_accidentes()["cause"].dropna().unique()))
+        return f"No hay accidentes con estos filtros ({desc}). Causas disponibles: {causas}.", None
+    # Con filtro de año, la exposición es solo la de ese año
+    dias = {2023: 365, 2024: DIAS - 365}.get(anio, DIAS)
+    ind, tramos = _tramos().set_index(["road", "km"]), []
+    for (road, km), g in acc.groupby(["road", "km"]):
+        if len(g) < min_accidentes:
+            continue
+        i = ind.loc[(road, km)] if (road, km) in ind.index else None
+        imd = None if i is None or pd.isna(i["imd"]) else int(round(i["imd"]))
+        tasa = None if imd is None else round(len(g) / (imd * dias / 1e6), 2)
+        v = {"accidentes": len(g), "trafico": imd, "tasa": tasa}[color_por]
+        if v is None:
+            continue
+        tramos.append({
+            "road": road, "km": int(km), "n": len(g), "v": v, "imd": imd, "tasa": tasa,
+            "lat": round(g["latitude"].mean(), 5), "lon": round(g["longitude"].mean(), 5),
+            "causas": ", ".join(f"{c}: {n}" for c, n in g["cause"].value_counts().items()),
+            "municipio": g["cityTown"].mode().iloc[0] if g["cityTown"].notna().any() else "sin dato",
+            "hosp": "sin dato" if i is None else f"{i['min_hospital']} min ({i['hospital']})"})
+    if not tramos:
+        return (f"Ningún tramo de 1 km tiene {min_accidentes} o más accidentes con dato para '{color_por}' "
+                f"({desc}; {len(acc)} accidentes en total)."), None
+    tramos.sort(key=lambda t: -t["v"])
+    js = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
+    cdn = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min"
+    pagina = (
+        '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1"><title>ATLAS</title>'
+        f'<link rel="stylesheet" href="{cdn}.css"><script src="{cdn}.js"></script>'
+        '<style>html,body{height:100%;margin:0;font-family:sans-serif}body{display:flex;flex-direction:column}'
+        '#t{padding:8px 12px;font-size:13px;background:#fff;color:#222}#m{flex:1;background:#eef1f3}</style></head><body>'
+        f'<div id="t"><b>Tramos de 1 km con {min_accidentes}+ accidentes (2023-2024)</b><br>'
+        f'Color: {NOMBRES[color_por]}. Filtros: {html.escape(desc)}<br>'
+        'Fuente: incidencias de tráfico de Euskadi (no es el total de accidentes; 2024 hasta el 11 dic); '
+        'IMD 2024 de la Diputación Foral de Gipuzkoa. El municipio es el de la vía.</div><div id="m"></div>'
+        f'<script>const T = {js(tramos)};const NOMBRE = {js(NOMBRES[color_por])};{SCRIPT}</script></body></html>')
+    texto = (
+        f"Mapa generado y ya visible para la persona: {len(tramos)} tramos con {min_accidentes}+ accidentes, "
+        f"coloreados por {NOMBRES[color_por]}. Filtros: {desc}. Accidentes tras filtrar: {len(acc)}, de los que "
+        f"{sum(t['n'] for t in tramos)} están en los tramos mostrados.\n"
+        f"Fuentes: {TRAFICO} (2023-2024, hasta 11 dic 2024); IMD 2024 de las estaciones de aforo de la Diputación "
+        "Foral de Gipuzkoa; tiempos OSRM.\nCarretera\tPK\tMunicipio\tAccidentes\tIMD (veh/día)\tTasa por millón veh-km\n"
+        + "\n".join(f"{t['road']}\tkm {t['km']}\t{t['municipio']}\t{t['n']}\t{t['imd'] or 'sin dato'}\t"
+                    f"{'sin dato' if t['tasa'] is None else t['tasa']}" for t in tramos[:15]))
+    return texto, pagina
+
+
+@tool(response_format="content_and_artifact")
+def mapa_puntos_calientes(min_accidentes: int = 5, carretera: str = "", causa: str = "", anio: int = 0,
+                          lluvia_min_mm: float = -1, color_por: str = "accidentes"):
+    """Genera un mapa de tramos de 1 km de carretera con al menos min_accidentes accidentes en 2023-2024
+    y devuelve el ranking de tramos.
+    Filtros opcionales: carretera (p. ej. "N-1"), causa (p. ej. "Alcance", "Salida", "Atropello"),
+    anio (2023 o 2024; 0 = ambos), lluvia_min_mm (solo accidentes en días con al menos esa lluvia
+    en la estación de Euskalmet más cercana; -1 = sin filtro).
+    color_por: "accidentes" (nº de accidentes), "trafico" (IMD 2024, vehículos/día) o "tasa"
+    (accidentes por millón de vehículos-km). Con "trafico" o "tasa" solo salen tramos con IMD."""
+    return generar_mapa(min_accidentes, carretera, causa, anio, lluvia_min_mm, color_por)
+
+
+TOOLS = [consultar_accidentes, consultar_udalmap, cruzar_accidentes_udalmap, cruzar_indicadores_udalmap,
+         mapa_puntos_calientes, comparar_lluvia_accidentes, priorizar_tramos]

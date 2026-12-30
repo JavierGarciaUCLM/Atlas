@@ -1,0 +1,4 @@
+datos_brutos/
+.streamlit/secrets.toml
+__pycache__/
+.venv/
