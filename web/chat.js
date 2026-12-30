@@ -111,6 +111,8 @@ export function pintarTexto(texto, destino) {
   }
 }
 
+// Cada pregunta y su respuesta van juntas en un turno; el turno más reciente se coloca arriba
+let turno;
 function mensaje(clase, etiqueta) {
   const caja = document.createElement('div');
   caja.className = 'mensaje ' + clase;
@@ -118,7 +120,7 @@ function mensaje(clase, etiqueta) {
   quien.className = 'mensaje-quien';
   quien.textContent = etiqueta;
   caja.append(quien);
-  $('chat-mensajes').append(caja);
+  turno.append(caja);
   return caja;
 }
 
@@ -149,6 +151,9 @@ async function preguntar(pregunta, verMapa) {
   ocupado = true;
   $('chat-enviar').disabled = true;
   document.querySelectorAll('#chat-ejemplos button').forEach(b => { b.disabled = true; });
+  turno = document.createElement('div');
+  turno.className = 'turno';
+  $('chat-mensajes').prepend(turno);
   mensaje('mensaje-persona', 'Tu pregunta').append(Object.assign(document.createElement('p'), {textContent: pregunta}));
   $('chat-estado').textContent = 'Consultando los datos…';
   const caja = mensaje('mensaje-atlas', 'ATLAS');

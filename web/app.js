@@ -363,7 +363,7 @@ async function iniciar() {
 
   const m = D.meta, total = D.lluvia.find(r => !r.carretera);
   const cifras = [
-    [num(m.accidentes), 'accidentes registrados en 2023 y 2024'],
+    [num(m.accidentes), 'accidentes registrados de 2023 a 2026'],
     [num(calcularTramos(D, {min: 5, carretera: '', causa: '', anio: 0, lluvia: -1, color: 'accidentes'}).tramos.length),
       'tramos de 1 km con 5 accidentes o más'],
     [num(total.razon, 2), 'veces más accidentes por día cuando llueve'],
@@ -373,13 +373,15 @@ async function iniciar() {
     li.append(celda(valor, '', 'b'), celda(texto, '', 'span'));
     $('cifras').append(li);
   }
-  const fin = new Date(m.fin + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long'});
   const dia = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'});
   $('limite-huecos').textContent = 'La fuente no registró ninguna incidencia en todo Euskadi '
     + m.huecos.map(([a, b]) => `del ${dia(a)} al ${dia(b)}`).join(' ni ')
     + '. No son días sin accidentes sino días sin registro, y no se cuentan al calcular las tasas ni al comparar días con y sin lluvia.';
-  $('limite-fin').textContent = `El registro de 2024 termina el ${fin}: quitando los huecos, el periodo son ${num(m.dias[0])} días observados. `
-    + `En 2024 hay ${num(m.por_anio[2024])} accidentes registrados y en 2023, ${num(m.por_anio[2023])}.`;
+  $('limite-fin').textContent = 'El registro tiene dos partes: ' + m.periodos.map(([a, b]) => `del ${dia(a)} al ${dia(b)}`).join(' y ')
+    + `. Entre una y otra la fuente no tiene incidencias de ningún tipo. Quitando los huecos son ${num(m.dias[0])} días observados. `
+    + 'Accidentes registrados por año: ' + Object.entries(m.por_anio).map(([a, n]) => `${a}, ${num(n)}`).join('; ')
+    + '. Los años no son comparables entre sí: no cubren los mismos meses.';
+  for (const a of Object.keys(m.por_anio)) $('f-anio').add(new Option(a, a));
   $('limite-imd').textContent = `Hay dato de tráfico para ${num(m.tramos_con_imd)} de los ${num(m.tramos)} tramos con `
     + 'accidentes; en el resto no se puede calcular la tasa.';
 

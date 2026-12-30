@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 from scipy.stats import chi2
 
-from tools import (DATOS, DIAS, DIAS_ANIO, FIN, HUECOS, MIN_TASA, _accidentes, _corredores, _lluvia, _lluvia_bandas,
+from tools import (DATOS, DIAS, DIAS_ANIO, FIN, HUECOS, MIN_TASA, PERIODOS, _accidentes, _corredores, _lluvia, _lluvia_bandas,
                    _lluvia_causas, _referencia, _tramos)
 
 WEB = Path(__file__).parent / "web"
@@ -38,7 +38,7 @@ def generar():
     return {
         "meta": {"accidentes": len(_accidentes()), "fin": FIN, "min_tasa": MIN_TASA,
                  "por_anio": {int(k): int(v) for k, v in _accidentes()["fecha"].str[:4].value_counts().items()},
-                 "dias": {"0": DIAS, **{str(k): v for k, v in DIAS_ANIO.items()}}, "huecos": HUECOS,
+                 "dias": {"0": DIAS, **{str(k): v for k, v in DIAS_ANIO.items()}}, "huecos": HUECOS, "periodos": PERIODOS,
                  "referencia": _referencia(), "tramos": len(t), "tramos_con_imd": int(t["imd"].notna().sum()),
                  "sin_municipio": int(_accidentes()["cityTown"].isna().sum()),
                  "sin_lluvia": int(_accidentes()["precipitacion_mm"].isna().sum())},

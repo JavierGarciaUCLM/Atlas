@@ -1,7 +1,7 @@
 # ATLAS
 
 Accident Trends and Location Analysis System. Agente de datos y mapa sobre los accidentes registrados en las
-carreteras de Gipuzkoa (2023-2024). Nació en el Gipuzkoa AI Hackathon 2026 (equipo GIE Labs).
+carreteras de Gipuzkoa (2023-2026). Nació en el Gipuzkoa AI Hackathon 2026 (equipo GIE Labs).
 
 ## Ponerlo en marcha
 
@@ -86,7 +86,7 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
 
 - Incidencias de tráfico: https://api.euskadi.eus/traffic/v1.0/incidences
 - Udalmap: https://api.euskadi.eus/udalmap/indicators
-- Lecturas de estaciones de Euskalmet 2023 y 2024 (Open Data Euskadi)
+- Lecturas de estaciones de Euskalmet 2023 a 2026 (Open Data Euskadi)
 - Aforos de carreteras 2024, Diputación Foral de Gipuzkoa
 - Tiempos por carretera: OSRM sobre OpenStreetMap (© colaboradores de OpenStreetMap)
 
@@ -104,11 +104,13 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
 
 ## Límites
 
-Son accidentes registrados en la gestión de tráfico, no el total; 2024 termina el 11 de diciembre. La fuente no registró
-ninguna incidencia en todo Euskadi del 11 al 23 de octubre de 2023 ni del 4 al 20 de junio de 2024: esos 30 días no
-cuentan y el periodo son 681 días observados (`HUECOS` en `tools.py`). En el registro no figura ninguna incidencia de
+Son accidentes registrados en la gestión de tráfico, no el total. El registro tiene dos partes: del 1 de enero de
+2023 al 11 de diciembre de 2024 y del 29 de agosto de 2025 al 29 de diciembre de 2026 (`PERIODOS` en `tools.py`); entre
+una y otra la fuente no tiene incidencias de ningún tipo. Dentro de esos periodos tampoco registró nada del 11 al 23 de
+octubre de 2023, del 4 al 20 de junio de 2024 ni del 17 al 20 de enero de 2026 (`HUECOS`). Esos días no cuentan: el
+periodo son 1.165 días observados. El tráfico (IMD) es el de 2024 para todo el periodo. En el registro no figura ninguna incidencia de
 la AP-8, la GI-20, la A-15 ni la GI-11. No hay datos de víctimas ni de gravedad; `incidenceLevel` es el estado del
-tráfico. Se retiran seis registros repetidos (mismo instante, lugar, tipo y sentido). La relación con la
+tráfico. Se retiran nueve registros repetidos (mismo instante, lugar, tipo y sentido). La relación con la
 lluvia es una asociación, no una causa. La comparación de cada tramo con las «vías con tráfico parecido» usa como
 referencia la tasa conjunta de los tramos del mismo tercil de IMD, calculada solo con kilómetros que tienen algún
 accidente; con más de cien tramos, algunos salen por encima o por debajo por azar. Los tiempos al hospital son de turismo sin tráfico, no de ambulancia.

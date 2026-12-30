@@ -13,15 +13,15 @@ from langchain_core.tools import tool
 from scipy.stats import chi2
 
 DATOS = Path(__file__).parent / "datos"
-RUTA_ACCIDENTES = DATOS / "accidentes_gipuzkoa_2023_2024.csv"
-RUTA_LLUVIA = DATOS / "lluvia_diaria_gipuzkoa_2023_2024.csv"
+RUTA_ACCIDENTES = DATOS / "accidentes_gipuzkoa.csv"
+RUTA_LLUVIA = DATOS / "lluvia_diaria_gipuzkoa.csv"
 RUTA_TRAMOS = DATOS / "tramos_indicadores.csv"
-FIN = "2024-12-11"
+# Periodos con registro en la fuente. Entre el 12 dic 2024 y el 28 ago 2025 no hay incidencias de ningún tipo.
+PERIODOS = [("2023-01-01", "2024-12-11"), ("2025-08-29", "2026-12-29")]
+FIN = PERIODOS[-1][1]
 # Periodos en los que la fuente no registró ninguna incidencia en todo Euskadi (ni accidentes ni obras ni averías):
 # no son días sin accidentes, son días sin registro, y no cuentan como días observados.
-HUECOS = [("2023-10-11", "2023-10-23"), ("2024-06-04", "2024-06-20")]
-DIAS_ANIO = {2023: 352, 2024: 329}   # 365 − 13 días de hueco; 346 (hasta el 11 dic) − 17
-DIAS = sum(DIAS_ANIO.values())       # 681 días observados
+HUECOS = [("2023-10-11", "2023-10-23"), ("2024-06-04", "2024-06-20"), ("2026-01-17", "2026-01-20")]
 MIN_TASA = 5          # con menos accidentes en el tramo no se calcula la tasa
 CADUCIDAD_UDALMAP = 3600  # segundos que se reutiliza una respuesta de Udalmap
 UDALMAP = "https://api.euskadi.eus/udalmap/indicators/"
@@ -31,6 +31,16 @@ TRAFICO = "https://api.euskadi.eus/traffic/v1.0/incidences"
 def _en_hueco(fechas):
     """Para una serie de fechas 'AAAA-MM-DD', cuáles caen en un periodo sin registro."""
     return sum((fechas >= ini) & (fechas <= fin) for ini, fin in HUECOS).astype(bool)
+
+
+def _observado(fechas):
+    """Para una serie de fechas 'AAAA-MM-DD', cuáles son días con registro: dentro de un periodo y fuera de los huecos."""
+    return sum((fechas >= ini) & (fechas <= fin) for ini, fin in PERIODOS).astype(bool) & ~_en_hueco(fechas)
+
+
+_dias = pd.Series(pd.date_range(PERIODOS[0][0], FIN).strftime("%Y-%m-%d"))
+DIAS_ANIO = {int(y): int(n) for y, n in _dias[_observado(_dias)].str[:4].value_counts().sort_index().items()}
+DIAS = sum(DIAS_ANIO.values())   # días observados en total
 
 
 @lru_cache
@@ -84,7 +94,7 @@ def _tasa(n, imd, dias=DIAS):
 
 @tool
 def consultar_accidentes(sql: str) -> str:
-    """Consulta SQL (SQLite, solo SELECT) sobre los accidentes de 2023-2024. Úsala para recuentos y rankings.
+    """Consulta SQL (SQLite, solo SELECT) sobre los accidentes de 2023-2026. Úsala para recuentos y rankings.
     Tabla accidentes: incidenceId, startDate ('YYYY-MM-DD HH:MM:SS'), fecha, cause, incidenceLevel, cityTown,
     codigo_municipio, road, km (PK entero), pkStart, direction, latitude, longitude, estacion, precipitacion_mm.
     Tabla tramos: road, km, hospital, min_hospital, min_hospital_donostia, imd, tasa, ic_inf, ic_sup.
@@ -123,7 +133,7 @@ def consultar_udalmap(indicator_id: str) -> str:
 
 @tool
 def cruzar_accidentes_udalmap(indicator_id: str) -> str:
-    """Cruza los accidentes 2023-2024 por municipio con un indicador de Udalmap.
+    """Cruza los accidentes 2023-2026 por municipio con un indicador de Udalmap.
     Devuelve TSV con los 88 municipios: Municipio, Código, Accidentes, Valor, Año, ordenado por nº de accidentes."""
     try:
         nombre, v = _indicador(indicator_id)
@@ -134,7 +144,7 @@ def cruzar_accidentes_udalmap(indicator_id: str) -> str:
     filas = sorted(((m, c, int(n.get(c, 0)), x, y) for c, (m, x, y) in v.items()), key=lambda f: -f[2])
     sin_cruzar = sorted(set(n.index) - set(v))
     return (f"Indicador: {nombre}\nFuentes: {UDALMAP}{indicator_id} y {TRAFICO}\n"
-            f"Accidentes 2023-2024 (gestión de tráfico; 2024 termina el 11 dic). Sin municipio en origen: "
+            f"Accidentes 2023-2026 (gestión de tráfico; sin registro del 12 dic 2024 al 28 ago 2025). Sin municipio en origen: "
             f"{int(a['codigo_municipio'].isna().sum())}. Códigos sin cruzar: {sin_cruzar or 'ninguno'}\n"
             "Municipio\tCódigo\tAccidentes\tValor\tAño\n" + "\n".join("\t".join(map(str, f)) for f in filas))
 
@@ -164,7 +174,7 @@ def cruzar_indicadores_udalmap(indicator_ids: str) -> str:
 def _lluvia(carretera="", umbral_mm=1.0):
     """Cálculo de comparar_lluvia_accidentes. Devuelve un dict con las cifras o un str si no se puede comparar."""
     ll, acc = pd.read_csv(RUTA_LLUVIA), _accidentes()
-    ll = ll[(ll["fecha"] <= FIN) & ~_en_hueco(ll["fecha"])].dropna()
+    ll = ll[_observado(ll["fecha"])].dropna()
     if carretera:
         acc = acc[acc["road"] == carretera]
         if acc.empty:
@@ -216,7 +226,7 @@ BANDAS_LLUVIA = [(0, 0.1, "Sin lluvia"), (0.1, 1, "Menos de 1 mm"), (1, 5, "De 1
 def _dias_estacion(carretera=""):
     """Tabla estación-día (sin los días sin registro) con su lluvia y sus accidentes, y los accidentes usados."""
     ll, acc = pd.read_csv(RUTA_LLUVIA), _accidentes()
-    ll = ll[(ll["fecha"] <= FIN) & ~_en_hueco(ll["fecha"])].dropna()
+    ll = ll[_observado(ll["fecha"])].dropna()
     if carretera:
         acc = acc[acc["road"] == carretera]
     ll = ll[ll["estacion"].isin(acc["estacion"].unique())]
@@ -319,8 +329,7 @@ def _corredores(minimo=MIN_TASA):
 
 @tool
 def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> str:
-    """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, 2023-2024
-    (hasta el 11 dic 2024). Cada accidente se asigna a la estación de Euskalmet más cercana.
+    """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, 2023-2026. Cada accidente se asigna a la estación de Euskalmet más cercana.
     carretera: p. ej. "N-1"; vacío = todas. Devuelve tasas, razón lluvia/seco, IC95 bootstrap por días
     , la razón ajustada por mes (estacionalidad) y la razón emparejada por día de la semana."""
     r = _lluvia(carretera, umbral_mm)
@@ -336,7 +345,8 @@ def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> s
             f"{'no calculable' if r['emparejada'] is None else format(r['emparejada'], '.2f')}\n"
             "Por lluvia del día, veces frente a días sin lluvia: "
             + "; ".join(f"{b['banda'].lower()} {b['razon']:.2f}" for b in _lluvia_bandas(carretera)[1:]) + ".\n"
-            "Días sin registro en la fuente (11-23 oct 2023 y 4-20 jun 2024) excluidos.\n"
+            "Días sin registro en la fuente (11-23 oct 2023, 4-20 jun 2024 y 17-20 ene 2026) excluidos. "
+            "Hay lluvia hasta el 31 oct 2026: los accidentes posteriores no entran.\n"
             f"Fuentes: Euskalmet (lecturas de estaciones, Open Data Euskadi) y {TRAFICO}. "
             "Asociación, no causalidad; no controla por volumen de tráfico.")
 
@@ -344,7 +354,7 @@ def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> s
 @tool
 def priorizar_tramos(min_accidentes: int = 5, orden: str = "criterios", carretera: str = "",
                      umbral_lluvia_mm: float = 1.0) -> str:
-    """Prioriza tramos de 1 km de carretera (2023-2024) cruzando cuatro criterios, sin pesos:
+    """Prioriza tramos de 1 km de carretera (2023-2026) cruzando cuatro criterios, sin pesos:
     (1) accidentes totales, (2) accidentes en días con lluvia >= umbral_lluvia_mm,
     (3) minutos por carretera al hospital con urgencias más cercano (ruta OSRM, turismo sin tráfico) y
     (4) tasa de accidentes por millón de vehículos-km (IMD 2024 de la Diputación Foral de Gipuzkoa).
@@ -384,7 +394,7 @@ def priorizar_tramos(min_accidentes: int = 5, orden: str = "criterios", carreter
             f"R: tasa ≥{u['tasa']:.2f} accidentes por millón de vehículos-km).\n"
             "Carretera\tPK\tMunicipio de la vía\tAccidentes\tCon lluvia\tMin. hospital\tHospital más cercano\t"
             "Min. H. Donostia (referencia terciaria)\tTasa por millón veh-km (IC95)\tCriterios\tCuáles\n" + filas + "\n"
-            f"Fuentes: {TRAFICO} (2023-2024, hasta 11 dic 2024); Euskalmet (lluvia diaria, estación más cercana); "
+            f"Fuentes: {TRAFICO} (2023-2026, sin registro del 12 dic 2024 al 28 ago 2025); Euskalmet (lluvia diaria, estación más cercana); "
             "tiempos por carretera con OSRM (OpenStreetMap) al centro con urgencias más cercano: hospitales de "
             "Osakidetza (Donostia, Bidasoa, Zumarraga, Mendaro, Alto Deba) y Asunción Klinika (Tolosa, privada "
             f"concertada). Tasa: accidentes / (IMD 2024 × {DIAS} días observados × 1 km), con IMD de las estaciones de aforo de la "
@@ -493,16 +503,16 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
         f'<link rel="stylesheet" href="{cdn}.css"><script src="{cdn}.js"></script>'
         '<style>html,body{height:100%;margin:0;font-family:sans-serif}body{display:flex;flex-direction:column}'
         '#t{padding:8px 12px;font-size:13px;background:#fff;color:#222}#m{flex:1;background:#eef1f3}</style></head><body>'
-        f'<div id="t"><b>Tramos de 1 km con {min_accidentes}+ accidentes (2023-2024)</b><br>'
+        f'<div id="t"><b>Tramos de 1 km con {min_accidentes}+ accidentes (2023-2026)</b><br>'
         f'Color: {NOMBRES[color_por]}. Filtros: {html.escape(desc)}<br>'
-        'Fuente: incidencias de tráfico de Euskadi (no es el total de accidentes; 2024 hasta el 11 dic); '
+        'Fuente: incidencias de tráfico de Euskadi (no es el total de accidentes; sin registro del 12 dic 2024 al 28 ago 2025); '
         'IMD 2024 de la Diputación Foral de Gipuzkoa. El municipio es el de la vía.</div><div id="m"></div>'
         f'<script>const T = {js(tramos)};const NOMBRE = {js(NOMBRES[color_por])};{SCRIPT}</script></body></html>')
     texto = (
         f"Mapa generado; la persona lo abre con el botón «Ver este mapa» que aparece bajo tu respuesta: {len(tramos)} tramos con {min_accidentes}+ accidentes, "
         f"coloreados por {NOMBRES[color_por]}. Filtros: {desc}. Accidentes tras filtrar: {len(acc)}, de los que "
         f"{sum(t['n'] for t in tramos)} están en los tramos mostrados.{aviso}\n"
-        f"Fuentes: {TRAFICO} (2023-2024, hasta 11 dic 2024); IMD 2024 de las estaciones de aforo de la Diputación "
+        f"Fuentes: {TRAFICO} (2023-2026, sin registro del 12 dic 2024 al 28 ago 2025); IMD 2024 de las estaciones de aforo de la Diputación "
         "Foral de Gipuzkoa; tiempos OSRM. Última columna: el IC95 del tramo frente a la tasa conjunta de los tramos con "
         "tráfico parecido (tercil de IMD); con más de cien tramos, unos pocos saldrán «por encima» o «por debajo» por azar.\n"
         "Carretera\tPK\tMunicipio\tAccidentes\tIMD (veh/día)\tTasa por millón veh-km (IC95)\tFrente a tráfico parecido\n"
@@ -516,10 +526,10 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
 @tool(response_format="content_and_artifact")
 def mapa_puntos_calientes(min_accidentes: int = 5, carretera: str = "", causa: str = "", anio: int = 0,
                           lluvia_min_mm: float = -1, color_por: str = "accidentes"):
-    """Genera un mapa de tramos de 1 km de carretera con al menos min_accidentes accidentes en 2023-2024
+    """Genera un mapa de tramos de 1 km de carretera con al menos min_accidentes accidentes en 2023-2026
     y devuelve el ranking de tramos.
     Filtros opcionales: carretera (p. ej. "N-1"), causa (p. ej. "Alcance", "Salida", "Atropello"),
-    anio (2023 o 2024; 0 = ambos), lluvia_min_mm (solo accidentes en días con al menos esa lluvia
+    anio (2023 a 2026; 0 = todos), lluvia_min_mm (solo accidentes en días con al menos esa lluvia
     en la estación de Euskalmet más cercana; -1 = sin filtro).
     color_por: "accidentes" (nº de accidentes), "trafico" (IMD 2024, vehículos/día) o "tasa"
     (accidentes por millón de vehículos-km, con IC95). Con "trafico" o "tasa" solo salen tramos con IMD.
