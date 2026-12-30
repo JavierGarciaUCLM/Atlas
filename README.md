@@ -42,6 +42,11 @@ Para usar otro proveedor, instala su paquete de LangChain y cambia ATLAS_MODELO.
 - `tools.py`: las siete herramientas.
 - `datos/`: los tres CSV que usa la app, ya generados.
 - `1_descargar_accidentes.py` y `2_preparar_datos.py`: regeneran `datos/` desde las fuentes, sin claves.
+- `web/`: página estática (mapa, tablas, metodología y descargas). No necesita servidor propio ni LLM;
+  consulta Udalmap en vivo desde el navegador. Para verla en local:
+  `python -m http.server 8766 --directory web` y abre http://127.0.0.1:8766
+- `3_generar_web.py`: genera `web/datos.json` y copia los CSV descargables a `web/datos/`. Ejecútalo si cambia `datos/`.
+- `pruebas_web.mjs`: lo usa `pruebas.py` (con Node) para comprobar que la página calcula lo mismo que `tools.py`.
 - `pruebas.py`: compara los resultados con las cifras validadas en el hackathon y termina con código 1 si algo falla.
 
 ## Fuentes
@@ -51,6 +56,14 @@ Para usar otro proveedor, instala su paquete de LangChain y cambia ATLAS_MODELO.
 - Lecturas de estaciones de Euskalmet 2023 y 2024 (Open Data Euskadi)
 - Aforos de carreteras 2024, Diputación Foral de Gipuzkoa
 - Tiempos por carretera: OSRM sobre OpenStreetMap (© colaboradores de OpenStreetMap)
+
+## Licencia
+
+- Código: licencia MIT (archivo `LICENSE`), © 2026 GIE Labs.
+- Textos de la página y datos elaborados de `datos/` y `web/datos/`: Creative Commons Atribución 4.0
+  (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es), © 2026 GIE Labs.
+- `web/leaflet/`: copia de Leaflet 1.9.4, con su propia licencia BSD de dos cláusulas (`web/leaflet/LICENSE`).
+- Los datos de origen conservan la licencia de cada fuente; al reutilizarlos hay que citarlas (ver «Fuentes»).
 
 ## Límites
 

@@ -152,12 +152,8 @@ def cruzar_indicadores_udalmap(indicator_ids: str) -> str:
             + "\t".join(f"[{i}]" for i in ids) + "\n" + "\n".join("\t".join(f[1]) for f in filas))
 
 
-@tool
-def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> str:
-    """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, 2023-2024
-    (hasta el 11 dic 2024). Cada accidente se asigna a la estación de Euskalmet más cercana.
-    carretera: p. ej. "N-1"; vacío = todas. Devuelve tasas, razón lluvia/seco, IC95 bootstrap por días
-    y la razón ajustada por mes (estacionalidad)."""
+def _lluvia(carretera="", umbral_mm=1.0):
+    """Cálculo de comparar_lluvia_accidentes. Devuelve un dict con las cifras o un str si no se puede comparar."""
     ll, acc = pd.read_csv(RUTA_LLUVIA), _accidentes()
     ll = ll[ll["fecha"] <= FIN].dropna()
     if carretera:
@@ -185,12 +181,29 @@ def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> s
         b, db = m[~m.lluvia].n.sum(), (~m.lluvia).sum()
         num += a * db / (da + db)
         den += b * da / (da + db)
-    ajustada = f"{num / den:.2f}" if den else "no calculable"
-    fila = lambda k: f"{int(g.loc[k, 'dias'])}, accidentes: {int(g.loc[k, 'accidentes'])}, tasa: {tasa[k]:.3f}"
+    return {"carretera": carretera, "umbral_mm": umbral_mm, "accidentes": int(g["accidentes"].sum()),
+            "dias_lluvia": int(g.loc[True, "dias"]), "acc_lluvia": int(g.loc[True, "accidentes"]),
+            "tasa_lluvia": float(tasa[True]), "dias_seco": int(g.loc[False, "dias"]),
+            "acc_seco": int(g.loc[False, "accidentes"]), "tasa_seco": float(tasa[False]),
+            "razon": float(tasa[True] / tasa[False]), "ic_inf": float(lo), "ic_sup": float(hi),
+            "ajustada": float(num / den) if den else None}
+
+
+@tool
+def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> str:
+    """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, 2023-2024
+    (hasta el 11 dic 2024). Cada accidente se asigna a la estación de Euskalmet más cercana.
+    carretera: p. ej. "N-1"; vacío = todas. Devuelve tasas, razón lluvia/seco, IC95 bootstrap por días
+    y la razón ajustada por mes (estacionalidad)."""
+    r = _lluvia(carretera, umbral_mm)
+    if isinstance(r, str):
+        return r
+    ajustada = "no calculable" if r["ajustada"] is None else f"{r['ajustada']:.2f}"
+    fila = lambda k: f"{r['dias_' + k]}, accidentes: {r['acc_' + k]}, tasa: {r['tasa_' + k]:.3f}"
     return (f"Ámbito: {carretera or 'todas las carreteras'} · umbral lluvia: {umbral_mm} mm/día · "
-            f"accidentes analizados: {int(g['accidentes'].sum())}\n"
-            f"Días-estación con lluvia: {fila(True)}\nDías-estación sin lluvia: {fila(False)}\n"
-            f"Razón lluvia/seco: {tasa[True] / tasa[False]:.2f} (IC95 bootstrap por días: {lo:.2f}-{hi:.2f}); "
+            f"accidentes analizados: {r['accidentes']}\n"
+            f"Días-estación con lluvia: {fila('lluvia')}\nDías-estación sin lluvia: {fila('seco')}\n"
+            f"Razón lluvia/seco: {r['razon']:.2f} (IC95 bootstrap por días: {r['ic_inf']:.2f}-{r['ic_sup']:.2f}); "
             f"ajustada por mes: {ajustada}\n"
             f"Fuentes: Euskalmet (lecturas de estaciones, Open Data Euskadi) y {TRAFICO}. "
             "Asociación, no causalidad; no controla por volumen de tráfico.")

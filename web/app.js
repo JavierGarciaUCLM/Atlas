@@ -1,0 +1,253 @@
+import {calcularTramos, accidentesPorMunicipio} from './calculo.js';
+
+const UDALMAP = 'https://api.euskadi.eus/udalmap/indicators/';
+const FILAS = 15;
+const $ = id => document.getElementById(id);
+const num = (v, decimales = 0) => v.toLocaleString('es-ES',
+  {minimumFractionDigits: decimales, maximumFractionDigits: decimales, useGrouping: 'always'});
+const celda = (texto, clase, etiqueta = 'td') => {
+  const c = document.createElement(etiqueta);
+  if (clase) c.className = clase;
+  c.textContent = texto;
+  return c;
+};
+const SIN_TASA = {sin_imd: 'sin dato de tráfico', lluvia: 'no se calcula con filtro de lluvia',
+                  pocos: 'no se calcula con menos de 5 accidentes'};
+
+let D, mapa, capa, leyenda, todos = false, municipiosTodos = false, udalmap = null;
+
+function filtros() {
+  return {
+    color: document.querySelector('input[name=vista]:checked').value,
+    carretera: $('f-carretera').value, causa: $('f-causa').value, anio: Number($('f-anio').value),
+    lluvia: Number($('f-lluvia').value), min: Math.min(50, Math.max(1, Math.round(Number($('f-min').value)) || 1)),
+  };
+}
+
+function color(f) {
+  const a = [255, 224, 138], b = [128, 15, 47];
+  return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * f)).join(',') + ')';
+}
+
+function pintar() {
+  const f = filtros();
+  const tasa = f.color === 'tasa';
+  const r = calcularTramos(D, f);
+  const cuerpo = $('tabla').tBodies[0];
+  cuerpo.replaceChildren();
+  if (mapa) capa.clearLayers();
+  if (leyenda) leyenda.remove();
+  leyenda = null;
+  $('ver-todos').hidden = true;
+  if (mapa) $('leyenda').textContent = '';
+  $('nota-vista').textContent = tasa
+    ? 'Con pocos accidentes el intervalo es amplio. Si los intervalos de dos tramos se solapan, los datos no permiten '
+      + 'decir cuál de los dos es más peligroso.'
+    : 'El número de accidentes indica dónde se concentran, no qué tramo es más peligroso: para eso hay que tener en '
+      + 'cuenta el tráfico (vista «Dónde prevenir»).';
+
+  if (r.error) {
+    $('resumen').textContent = 'No se puede calcular la tasa solo para días de lluvia: el tráfico disponible es una '
+      + 'media anual. Quita el filtro de lluvia o cambia a «Dónde responder».';
+    return;
+  }
+  if (!r.tramos.length) {
+    $('resumen').textContent = `Ningún tramo tiene ${r.min} accidentes o más con estos filtros `
+      + `(${num(r.accidentes)} accidentes en total). Prueba a bajar el mínimo.`;
+    return;
+  }
+  const enTramos = r.tramos.reduce((s, t) => s + t.n, 0);
+  $('resumen').textContent = `${num(r.tramos.length)} tramos con ${r.min} accidentes o más. Reúnen ${num(enTramos)} de los `
+    + `${num(r.accidentes)} accidentes que cumplen los filtros.`
+    + (tasa && f.min < r.min ? ` El mínimo se ha subido a ${r.min}: con menos accidentes la tasa no se calcula.` : '');
+
+  if (mapa) pintarMapa(r, tasa);
+  pintarTabla(r, tasa);
+}
+
+function pintarMapa(r, tasa) {
+  // Mapa: el tamaño y el color crecen con el valor; el borde oscuro distingue los círculos claros del fondo
+  const max = r.tramos[0].v, min = r.tramos[r.tramos.length - 1].v;
+  const escala = v => max === min ? 1 : Math.log(v / min) / Math.log(max / min);
+  for (const t of [...r.tramos].reverse()) {
+    const p = document.createElement('div');
+    const linea = (texto, fuerte) => {
+      const e = document.createElement(fuerte ? 'strong' : 'span');
+      e.textContent = texto;
+      p.append(e, document.createElement('br'));
+    };
+    linea(`${t.road} km ${t.km}` + (t.municipio ? ` · ${t.municipio}` : ''), true);
+    linea(`${num(t.n)} accidentes (${t.causas.map(([c, n]) => `${c}: ${n}`).join(', ')})`);
+    linea('Tasa: ' + (t.tasa === null ? SIN_TASA[t.sinTasa]
+      : `${num(t.tasa, 2)} por millón de vehículos-km (IC95 ${num(t.ic[0], 2)}-${num(t.ic[1], 2)})`));
+    if (t.imd !== null) linea(`Tráfico: ${num(t.imd)} vehículos al día`);
+    if (t.hospital) linea(`Hospital más cercano: ${num(t.minHospital, 1)} min (${t.hospital})`);
+    L.circleMarker([t.lat, t.lon], {
+      radius: 6 + 18 * Math.sqrt(t.v / max), color: '#3a1010', weight: 1, fillColor: color(escala(t.v)), fillOpacity: .85,
+    }).bindPopup(p).addTo(capa);
+  }
+  mapa.fitBounds(capa.getBounds(), {padding: [24, 24], maxZoom: 13});
+  const unidad = tasa ? 'Accidentes por millón de vehículos-km' : 'Accidentes por tramo';
+  leyenda = L.control({position: 'bottomright'});
+  leyenda.onAdd = () => {
+    const d = L.DomUtil.create('div', 'leyenda');
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = `<b></b><i style="background:linear-gradient(to right,${color(0)},${color(1)})"></i><div><span></span><span></span></div>`;
+    d.querySelector('b').textContent = unidad;
+    const [a, b] = d.querySelectorAll('span');
+    a.textContent = num(min, tasa ? 2 : 0);
+    b.textContent = num(max, tasa ? 2 : 0);
+    return d;
+  };
+  leyenda.addTo(mapa);
+  $('leyenda').textContent = `En el mapa, cuanto más grande y más oscuro es el círculo, mayor es el valor (${unidad.toLowerCase()}). `
+    + 'Pulsa un círculo para ver el detalle. La tabla recoge los mismos tramos, de mayor a menor.';
+}
+
+function pintarTabla(r, tasa) {
+  const cuerpo = $('tabla').tBodies[0];
+  for (const t of todos ? r.tramos : r.tramos.slice(0, FILAS)) {
+    const tr = document.createElement('tr');
+    const tramo = celda(`${t.road} km ${t.km}`, '', 'th');
+    tramo.scope = 'row';
+    const hospital = celda(t.hospital ? num(t.minHospital, 1) : 'sin dato', 'num' + (tasa ? '' : ' destacada'));
+    if (t.hospital) hospital.append(celda(t.hospital, '', 'small'));
+    tr.append(
+      tramo, celda(t.municipio || 'sin dato'), celda(num(t.n), 'num' + (tasa ? '' : ' destacada')),
+      celda(t.tasa === null ? SIN_TASA[t.sinTasa] : `${num(t.tasa, 2)} (${num(t.ic[0], 2)}-${num(t.ic[1], 2)})`,
+        'num' + (tasa ? ' destacada' : '')),
+      celda(t.imd === null ? 'sin dato' : num(t.imd), 'num'), hospital,
+      celda(t.hospital ? num(t.minDonostia, 1) : 'sin dato', 'num'));
+    cuerpo.append(tr);
+  }
+  if (r.tramos.length > FILAS) {
+    $('ver-todos').hidden = false;
+    $('ver-todos').textContent = todos ? `Ver solo los ${FILAS} primeros` : `Ver los ${num(r.tramos.length)} tramos`;
+  }
+}
+
+function pintarLluvia() {
+  const cuerpo = $('tabla-lluvia').tBodies[0];
+  for (const r of D.lluvia) {
+    const tr = document.createElement('tr');
+    const ambito = celda(r.carretera || 'Todas las carreteras', '', 'th');
+    ambito.scope = 'row';
+    tr.append(ambito, celda(`${num(r.acc_lluvia)} en ${num(r.dias_lluvia)} días-estación`, 'num'),
+      celda(`${num(r.acc_seco)} en ${num(r.dias_seco)} días-estación`, 'num'),
+      celda(`${num(r.razon, 2)} (${num(r.ic_inf, 2)}-${num(r.ic_sup, 2)})`, 'num destacada'),
+      celda(r.ajustada === null ? 'no calculable' : num(r.ajustada, 2), 'num'));
+    cuerpo.append(tr);
+  }
+}
+
+async function cargarUdalmap() {
+  const id = $('indicador').value, nombre = $('indicador').selectedOptions[0].textContent;
+  const estado = $('estado-udalmap');
+  estado.className = 'resumen';
+  estado.textContent = 'Consultando Udalmap…';
+  udalmap = null;
+  pintarUdalmap();
+  try {
+    const control = new AbortController();
+    const reloj = setTimeout(() => control.abort(), 15000);
+    const resp = await fetch(UDALMAP + id, {signal: control.signal});
+    clearTimeout(reloj);
+    if (!resp.ok) throw new Error(resp.status);
+    const datos = await resp.json();
+    if (id !== $('indicador').value) return;  // se ha elegido otro indicador mientras tanto
+    const accidentes = accidentesPorMunicipio(D);
+    const texto = document.createElement('textarea');  // los nombres llegan con entidades HTML
+    udalmap = (datos.municipalities || []).filter(m => m.id.startsWith('20') && m.years && m.years[0]).map(m => {
+      const anios = m.years[0], ultimo = Object.keys(anios).sort().pop();
+      texto.innerHTML = m.name;
+      return {municipio: texto.value, accidentes: accidentes[m.id] || 0, valor: anios[ultimo], anio: ultimo};
+    }).sort((a, b) => b.accidentes - a.accidentes || a.municipio.localeCompare(b.municipio, 'es'));
+    if (!udalmap.length) throw new Error('sin datos');
+    $('col-indicador').textContent = nombre;
+    estado.textContent = `${udalmap.length} municipios. Consultado en Udalmap a las `
+      + new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) + '.';
+  } catch (e) {
+    udalmap = null;
+    estado.className = 'resumen error';
+    estado.textContent = 'Udalmap no responde en este momento. El resto de la página no depende de esta consulta: '
+      + 'vuelve a intentarlo eligiendo de nuevo el indicador.';
+  }
+  pintarUdalmap();
+}
+
+function pintarUdalmap() {
+  const cuerpo = $('tabla-udalmap').tBodies[0];
+  cuerpo.replaceChildren();
+  $('ver-municipios').hidden = true;
+  if (!udalmap) return;
+  for (const m of municipiosTodos ? udalmap : udalmap.slice(0, FILAS)) {
+    const tr = document.createElement('tr');
+    const nombre = celda(m.municipio, '', 'th');
+    nombre.scope = 'row';
+    const decimales = Number.isInteger(m.valor) ? 0 : 2;
+    tr.append(nombre, celda(num(m.accidentes), 'num'), celda(num(m.valor, decimales), 'num'), celda(m.anio, 'num'));
+    cuerpo.append(tr);
+  }
+  $('ver-municipios').hidden = false;
+  $('ver-municipios').textContent = municipiosTodos ? `Ver solo los ${FILAS} primeros` : `Ver los ${udalmap.length} municipios`;
+}
+
+function iniciarMapa() {
+  mapa = L.map('mapa', {scrollWheelZoom: false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17, attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(mapa);
+  capa = L.featureGroup().addTo(mapa);
+  mapa.on('focus', () => mapa.scrollWheelZoom.enable());
+  mapa.on('blur', () => mapa.scrollWheelZoom.disable());
+}
+
+async function iniciar() {
+  D = await (await fetch('datos.json')).json();
+  for (const c of D.carreteras) $('f-carretera').add(new Option(c, c));
+  for (const c of D.causas) $('f-causa').add(new Option(c, c));
+
+  const m = D.meta, total = D.lluvia.find(r => !r.carretera);
+  const cifras = [
+    [num(m.accidentes), 'accidentes registrados en 2023 y 2024'],
+    [num(calcularTramos(D, {min: 5, carretera: '', causa: '', anio: 0, lluvia: -1, color: 'accidentes'}).tramos.length),
+      'tramos de 1 km con 5 accidentes o más'],
+    [num(total.razon, 2), 'veces más accidentes por día cuando llueve'],
+  ];
+  for (const [valor, texto] of cifras) {
+    const li = document.createElement('li');
+    li.append(celda(valor, '', 'b'), celda(texto, '', 'span'));
+    $('cifras').append(li);
+  }
+  const fin = new Date(m.fin + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long'});
+  $('limite-fin').textContent = `El registro de 2024 termina el ${fin}: el periodo son ${num(m.dias[0])} días. `
+    + `En 2024 hay ${num(m.por_anio[2024])} accidentes registrados; el anuario oficial de tráfico recoge 2.690.`;
+  $('limite-imd').textContent = `Hay dato de tráfico para ${num(m.tramos_con_imd)} de los ${num(m.tramos)} tramos con `
+    + 'accidentes; en el resto no se puede calcular la tasa.';
+
+  if (new URLSearchParams(location.search).get('vista') === 'prevenir')
+    document.querySelector('input[name=vista][value=tasa]').checked = true;
+
+  if (window.L) iniciarMapa();
+  else {
+    $('mapa').hidden = true;
+    $('leyenda').textContent = 'El mapa no se ha podido cargar. La tabla recoge los mismos tramos.';
+  }
+
+  document.querySelectorAll('input[name=vista], #filtros select, #f-min')
+    .forEach(e => e.addEventListener('change', () => { todos = false; pintar(); }));
+  $('filtros').addEventListener('submit', e => e.preventDefault());
+  $('ver-todos').addEventListener('click', () => { todos = !todos; pintar(); });
+  $('ver-municipios').addEventListener('click', () => { municipiosTodos = !municipiosTodos; pintarUdalmap(); });
+  $('indicador').addEventListener('change', cargarUdalmap);
+
+  pintar();
+  pintarLluvia();
+  cargarUdalmap();
+}
+
+iniciar().catch(e => {
+  console.error(e);
+  $('resumen').className = 'resumen error';
+  $('resumen').textContent = 'No se han podido cargar los datos. Recarga la página.';
+});

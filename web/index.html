@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS · Accidentes en las carreteras de Gipuzkoa</title>
+<meta name="description" content="Dónde se concentran los accidentes registrados en las carreteras de Gipuzkoa, cuánto aumentan con lluvia y a cuántos minutos queda un hospital. Datos abiertos de 2023 y 2024.">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#decisiones">Saltar al contenido</a>
+
+<header class="cabecera">
+  <div class="ancho">
+    <p class="marca">ATLAS <span>Accident Trends and Location Analysis System</span></p>
+    <h1>¿Dónde hay que actuar en las carreteras de Gipuzkoa?</h1>
+    <p class="entrada">ATLAS cruza datos abiertos de accidentes, tráfico, lluvia y hospitales para responder a dos
+      preguntas distintas: <strong>dónde hacen falta recursos de emergencia</strong> y
+      <strong>dónde conviene prevenir</strong>. Enseña los datos y sus límites; la decisión es de las personas.</p>
+    <ul class="cifras" id="cifras" aria-label="Cifras principales"></ul>
+  </div>
+</header>
+
+<main class="ancho">
+  <section id="decisiones" aria-labelledby="t-decisiones">
+    <h2 id="t-decisiones">Dos decisiones, dos mapas</h2>
+    <p>El tramo con más accidentes no es necesariamente el más peligroso: por una carretera con mucho tráfico pasan
+      muchos más vehículos. Por eso la respuesta cambia según lo que se quiera decidir.</p>
+    <fieldset class="vistas">
+      <legend class="oculto">Qué decisión quieres apoyar</legend>
+      <label class="vista">
+        <input type="radio" name="vista" value="accidentes" checked>
+        <span class="vista-titulo">Dónde responder</span>
+        <span class="vista-texto">Recursos de emergencia. Importa <strong>cuántos accidentes</strong> hay en el
+          tramo y <strong>a cuántos minutos</strong> queda el hospital.</span>
+      </label>
+      <label class="vista">
+        <input type="radio" name="vista" value="tasa">
+        <span class="vista-titulo">Dónde prevenir</span>
+        <span class="vista-texto">Seguridad vial. Importa la <strong>tasa de accidentes por vehículo-km</strong>:
+          cuántos hay en relación con el tráfico que pasa.</span>
+      </label>
+    </fieldset>
+
+    <form class="filtros" id="filtros" aria-label="Filtros del mapa y de la tabla">
+      <label>Carretera <select id="f-carretera"><option value="">Todas</option></select></label>
+      <label>Tipo de accidente <select id="f-causa"><option value="">Todos</option></select></label>
+      <label>Año <select id="f-anio"><option value="0">2023 y 2024</option><option>2023</option><option>2024</option></select></label>
+      <label>Lluvia ese día
+        <select id="f-lluvia"><option value="-1">Cualquier día</option><option value="1">1 mm o más</option><option value="10">10 mm o más</option></select></label>
+      <label>Mínimo de accidentes por tramo <input id="f-min" type="number" min="1" max="50" value="5" inputmode="numeric"></label>
+    </form>
+
+    <p id="resumen" class="resumen" role="status" aria-live="polite"></p>
+
+    <div id="mapa" role="region" aria-label="Mapa de tramos. La misma información está en la tabla que sigue."></div>
+    <p class="nota" id="leyenda"></p>
+
+    <h3 id="t-tabla">Tramos de 1 km, en tabla</h3>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-tabla">
+      <table id="tabla">
+        <thead><tr>
+          <th scope="col">Tramo</th><th scope="col">Municipio de la vía</th>
+          <th scope="col" class="num">Accidentes</th>
+          <th scope="col" class="num">Tasa por millón de vehículos-km (IC95)</th>
+          <th scope="col" class="num">Vehículos al día</th>
+          <th scope="col" class="num">Minutos al hospital más cercano</th>
+          <th scope="col" class="num">Minutos al H. U. Donostia</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p><button type="button" id="ver-todos" class="boton" hidden></button></p>
+    <p class="nota" id="nota-vista"></p>
+  </section>
+
+  <section aria-labelledby="t-lluvia">
+    <h2 id="t-lluvia">Cuando llueve se registran más accidentes</h2>
+    <p>Se comparan los accidentes por día en días con 1 mm de lluvia o más y en días sin lluvia, según la estación de
+      Euskalmet más cercana a cada accidente. Es una <strong>asociación, no una causa</strong>: no se conoce cuánto
+      tráfico hubo cada día.</p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-lluvia">
+      <table id="tabla-lluvia">
+        <thead><tr>
+          <th scope="col">Ámbito</th><th scope="col" class="num">Accidentes con lluvia</th>
+          <th scope="col" class="num">Accidentes sin lluvia</th>
+          <th scope="col" class="num">Veces más accidentes por día con lluvia (IC95)</th>
+          <th scope="col" class="num">Ajustado por mes</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-municipios">
+    <h2 id="t-municipios">Contexto de cada municipio, en vivo</h2>
+    <p>Indicadores municipales de Udalmap, consultados ahora mismo en la API de Open Data Euskadi, junto a los
+      accidentes registrados en las carreteras de cada municipio. El accidente se cuenta donde está la vía, no donde
+      viven las personas implicadas: un municipio pequeño atravesado por una carretera principal tendrá muchos.</p>
+    <label class="suelto">Indicador
+      <select id="indicador">
+        <option value="162">Población total</option>
+        <option value="43">Población de 65 años o más (%)</option>
+        <option value="44">Población de 75 años o más (%)</option>
+        <option value="45">Dependencia demográfica (%)</option>
+        <option value="61">Renta disponible (€)</option>
+        <option value="13">Paro (%)</option>
+        <option value="79">Gasto social (€ por habitante)</option>
+        <option value="119">Plazas de residencia para mayores (‰ de 65 o más)</option>
+      </select>
+    </label>
+    <p id="estado-udalmap" class="resumen" role="status" aria-live="polite"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-municipios">
+      <table id="tabla-udalmap">
+        <thead><tr><th scope="col">Municipio</th><th scope="col" class="num">Accidentes 2023-2024</th>
+          <th scope="col" class="num" id="col-indicador">Indicador</th><th scope="col" class="num">Año del dato</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p><button type="button" id="ver-municipios" class="boton" hidden></button></p>
+  </section>
+
+  <section aria-labelledby="t-metodo">
+    <h2 id="t-metodo">Fuentes, método y límites</h2>
+    <h3>De dónde salen los datos</h3>
+    <ul>
+      <li><strong>Accidentes:</strong> incidencias de tráfico de Euskadi
+        (<a href="https://api.euskadi.eus/traffic/v1.0/incidences">API de tráfico, Open Data Euskadi</a>), años 2023 y 2024.</li>
+      <li><strong>Indicadores municipales:</strong> <a href="https://api.euskadi.eus/udalmap/indicators">API de Udalmap</a>,
+        consultada en vivo para los 88 municipios de Gipuzkoa.</li>
+      <li><strong>Lluvia:</strong> lecturas diarias de 17 estaciones de Euskalmet (Open Data Euskadi).</li>
+      <li><strong>Tráfico:</strong> intensidad media diaria (IMD) de 2024 de las estaciones de aforo de la Diputación Foral de
+        Gipuzkoa (Gipuzkoa Irekia).</li>
+      <li><strong>Minutos al hospital:</strong> ruta por carretera calculada con OSRM sobre OpenStreetMap, hasta los cinco
+        hospitales de Osakidetza con urgencias y Asunción Klinika (Tolosa).</li>
+    </ul>
+    <h3>Cómo se calcula</h3>
+    <ul>
+      <li>Cada tramo es un kilómetro de una carretera (por ejemplo, N-1 km 445).</li>
+      <li>La tasa son los accidentes divididos entre los vehículos-km recorridos en el tramo: IMD × días del periodo × 1 km.</li>
+      <li>La tasa solo se calcula con 5 accidentes o más y se acompaña de su intervalo de confianza del 95 %. Si los
+        intervalos de dos tramos se solapan, no se puede decir cuál de los dos es más peligroso.</li>
+      <li>No se calcula tasa solo para días de lluvia: la IMD es una media anual y no se sabe cuánto tráfico hubo cada día.</li>
+      <li>ATLAS no combina los criterios con pesos: muestra cada uno por separado.</li>
+    </ul>
+    <h3>Lo que estos datos no dicen</h3>
+    <ul id="limites">
+      <li>Son los accidentes registrados en la gestión del tráfico, <strong>no todos los accidentes</strong>.</li>
+      <li id="limite-fin"></li>
+      <li>Cada accidente se asigna a la estación de lluvia más cercana (a 3,4 km de mediana), no al punto exacto.</li>
+      <li id="limite-imd"></li>
+      <li>Los minutos al hospital son de un turismo sin tráfico. No son tiempos de ambulancia ni miden cuánto tarda en llegar la ayuda.</li>
+      <li>ATLAS no recomienda rutas ni horarios.</li>
+    </ul>
+    <h3>Descarga los datos</h3>
+    <ul>
+      <li><a href="datos/accidentes_gipuzkoa_2023_2024.csv" download>Accidentes con su lluvia (CSV)</a></li>
+      <li><a href="datos/tramos_indicadores.csv" download>Tramos: tráfico, tasa y minutos al hospital (CSV)</a></li>
+      <li><a href="datos/lluvia_diaria_gipuzkoa_2023_2024.csv" download>Lluvia diaria por estación (CSV)</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <p>ATLAS nació en el Gipuzkoa AI Hackathon 2026 (equipo GIE Labs). Datos: Open Data Euskadi, Gipuzkoa Irekia y
+      © colaboradores de OpenStreetMap.</p>
+    <p>© 2026 GIE Labs. Código con licencia MIT; textos y datos elaborados con licencia
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Los datos de origen conservan la
+      licencia de cada fuente.</p>
+  </div>
+</footer>
+
+<script src="leaflet/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

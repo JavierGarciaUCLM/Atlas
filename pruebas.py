@@ -43,5 +43,39 @@ ok("Udalmap, ID no numérico", consultar_udalmap.invoke({"indicator_id": "paro"}
 ok("Cruce 43", cruzar_accidentes_udalmap.invoke({"indicator_id": "43"}), "Andoain\t20009\t111", "ninguno")
 ok("Udalmap 104", consultar_udalmap.invoke({"indicator_id": "104"}), "Zestoa", "2007")
 ok("Indicadores", cruzar_indicadores_udalmap.invoke({"indicator_ids": "90,43"}), "[90]", "[43]")
+
+# La página estática calcula los tramos en el navegador (web/calculo.js): debe coincidir con generar_mapa.
+import json, re, shutil, subprocess, tempfile
+from importlib import import_module
+
+if shutil.which("node"):
+    generado = json.loads(json.dumps(import_module("3_generar_web").generar(), ensure_ascii=False))
+    en_disco = json.loads(open("web/datos.json", encoding="utf-8").read())
+    ok("web/datos.json al día", "igual" if generado == en_disco else "distinto: ejecuta python 3_generar_web.py", "igual")
+    casos = [dict(min=m, carretera=r, causa=c, anio=y, lluvia=ll, color=col) for m, r, c, y, ll, col in [
+        (5, "", "", 0, -1, "accidentes"), (5, "", "", 0, -1, "tasa"), (1, "", "", 0, -1, "tasa"),
+        (5, "", "", 0, -1, "trafico"), (3, "N-1", "", 0, 10, "accidentes"), (5, "", "", 2024, -1, "tasa"),
+        (2, "GI-631", "Salida", 2023, -1, "accidentes"), (1, "", "Atropello", 0, -1, "accidentes"),
+        (1, "", "", 0, 1, "tasa")]]
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+        json.dump(casos, f)
+    salida = json.loads(subprocess.run(["node", "pruebas_web.mjs", f.name], capture_output=True, text=True,
+                                       encoding="utf-8", check=True).stdout)
+    for c, js in zip(casos, salida["casos"]):
+        texto, pagina = generar_mapa(c["min"], c["carretera"], c["causa"], c["anio"], c["lluvia"], c["color"])
+        py = json.loads(re.search(r"const T = (\[.*?\]);const NOMBRE", pagina).group(1)) if pagina else []
+        cerca = lambda x, y: (x is None and y is None) or (x is not None and y is not None and abs(x - y) < 0.011)
+        igual = len(py) == len(js["tramos"]) and all(
+            (p["road"], p["km"], p["n"], p["imd"], p["municipio"]) == (j["road"], j["km"], j["n"], j["imd"], j["municipio"] or "sin dato")
+            and cerca(p["tasa"], j["tasa"]) and cerca(p["v"], j["v"]) and abs(p["lat"] - j["lat"]) < 1e-4
+            and all(cerca(x, y) for x, y in zip(p["ic"] or [], j["ic"] or []))
+            for p, j in zip(sorted(py, key=lambda t: (t["road"], t["km"])), sorted(js["tramos"], key=lambda t: (t["road"], t["km"]))))
+        orden = [t["v"] for t in js["tramos"]] == sorted((t["v"] for t in js["tramos"]), reverse=True)
+        ok(f"Web = mapa {list(c.values())}", f"{len(py)} tramos, " + ("coinciden" if igual and orden else "NO coinciden"), "coinciden")
+    por_municipio = import_module("tools")._accidentes()["codigo_municipio"].value_counts()
+    ok("Web: accidentes por municipio", "igual" if salida["municipios"] == {k: int(v) for k, v in por_municipio.items()} else "distinto", "igual")
+else:
+    print("AVISO: no se ha encontrado Node; no se comprueba web/calculo.js")
+
 print(f"\n{'TODO OK' if not fallos else 'FALLAN ' + str(len(fallos))}: {len(fallos)} fallos")
 sys.exit(1 if fallos else 0)
