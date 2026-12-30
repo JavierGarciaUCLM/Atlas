@@ -58,6 +58,9 @@ def main(anios):
     a = d[d.incidenceType == "Accidente"].copy()
     a["startDate"] = pd.to_datetime(a.startDate, format="ISO8601", errors="coerce")
     a["road"] = a.road.str.strip()
+    # la fuente repite algunos registros con identificadores consecutivos: mismo instante, lugar, tipo y sentido
+    a = a.sort_values("incidenceId", key=lambda s: s.astype(int)).drop_duplicates(
+        ["startDate", "road", "pkStart", "cause", "direction"])
     a.drop(columns=["incidenceType", "province"]).to_csv("datos_brutos/accidentes.csv", index=False)
     print(f"OK: {len(d)} incidencias, {len(a)} accidentes, páginas fallidas: {fallos}")
 

@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<a class="saltar" href="#decisiones">Saltar al contenido</a>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 
 <header class="cabecera">
   <div class="ancho">
-    <p class="marca">ATLAS <span>Accident Trends and Location Analysis System</span></p>
+    <p class="marca">ATLAS <span lang="en">Accident Trends and Location Analysis System</span></p>
     <h1>¿Dónde hay que actuar en las carreteras de Gipuzkoa?</h1>
     <p class="entrada">ATLAS cruza datos abiertos de accidentes, tráfico, lluvia y hospitales para responder a dos
       preguntas distintas: <strong>dónde hacen falta recursos de emergencia</strong> y
@@ -24,7 +24,7 @@
   </div>
 </header>
 
-<main class="ancho">
+<main class="ancho" id="contenido" tabindex="-1">
 
   <section id="chat" class="chat" aria-labelledby="t-chat" hidden>
     <p class="chat-etiqueta">Asistente de datos</p>
@@ -45,7 +45,7 @@
       <button type="button" class="boton">¿A qué horas hay más accidentes en la N-634?</button>
     </div>
     <p id="chat-estado" class="oculto" role="status" aria-live="polite"></p>
-    <div id="chat-mensajes" class="mensajes"></div>
+    <div id="chat-mensajes" class="mensajes" role="log" aria-label="Conversación con ATLAS"></div>
     <p id="chat-restantes" class="chat-nota" role="status"></p>
     <p class="chat-nota">Las respuestas las redacta un modelo de inteligencia artificial (Claude, de Anthropic) y pueden
       contener errores; las cifras salen de las herramientas de ATLAS, no del modelo. Tu pregunta se envía a Anthropic
@@ -85,6 +85,7 @@
 
     <div id="mapa" role="region" aria-label="Mapa de tramos. La misma información está en la tabla que sigue."></div>
     <p class="nota" id="leyenda"></p>
+    <p class="nota" id="ayuda-mapa">El mapa se puede mover con las flechas del teclado y ampliar con las teclas + y −. Todo lo que muestra está también en la tabla.</p>
 
     <h3 id="t-tabla">Tramos de 1 km, en tabla</h3>
     <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-tabla">
@@ -108,7 +109,8 @@
     <h2 id="t-lluvia">Cuando llueve se registran más accidentes</h2>
     <p>Se comparan los accidentes por día en días con 1 mm de lluvia o más y en días sin lluvia, según la estación de
       Euskalmet más cercana a cada accidente. Es una <strong>asociación, no una causa</strong>: no se conoce cuánto
-      tráfico hubo cada día.</p>
+      tráfico hubo cada día. La última columna repite la comparación emparejando cada día de lluvia con días secos de la
+      misma estación y el mismo día de la semana, una o dos semanas antes o después.</p>
     <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-lluvia">
       <table id="tabla-lluvia">
         <thead><tr>
@@ -116,6 +118,7 @@
           <th scope="col" class="num">Accidentes sin lluvia</th>
           <th scope="col" class="num">Veces más accidentes por día con lluvia (IC95)</th>
           <th scope="col" class="num">Ajustado por mes</th>
+          <th scope="col" class="num">Con días emparejados</th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -175,17 +178,37 @@
     </ul>
     <h3>Lo que estos datos no dicen</h3>
     <ul id="limites">
-      <li>Son los accidentes registrados en la gestión del tráfico, <strong>no todos los accidentes</strong>.</li>
+      <li>Son los accidentes registrados en la gestión del tráfico, <strong>no todos los accidentes</strong>: algo más de
+        un tercio de los que contabiliza la Dirección de Tráfico del Gobierno Vasco en Gipuzkoa (2.863 en 2023 y 2.690 en
+        2024, según su <a href="https://bideoak2.euskadi.eus/2025/12/31/news_107194/2025_trafiko_balantzea_balance.pdf">balance
+        de accidentalidad de 2025</a>).</li>
+      <li><strong>Faltan carreteras enteras.</strong> En el registro no figura ninguna incidencia de la AP-8, la GI-20,
+        la A-15 ni la GI-11, y de la N-1 solo entre los km 406 y 454. No significa que no tengan accidentes: la fuente no
+        las cubre. Lo que ATLAS muestra vale para las carreteras que sí aparecen.</li>
+      <li id="limite-huecos"></li>
       <li id="limite-fin"></li>
+      <li>La fuente no recoge víctimas ni gravedad: todos los accidentes cuentan igual.</li>
+      <li>El kilómetro se registra sin decimales y la posición en el mapa es la del punto kilométrico, no la del
+        accidente. Se han retirado seis registros repetidos (mismo instante, lugar, tipo y sentido).</li>
       <li>Cada accidente se asigna a la estación de lluvia más cercana (a 3,4 km de mediana), no al punto exacto.</li>
       <li id="limite-imd"></li>
       <li>Los minutos al hospital son de un turismo sin tráfico. No son tiempos de ambulancia ni miden cuánto tarda en llegar la ayuda.</li>
       <li>ATLAS no recomienda rutas ni horarios.</li>
     </ul>
+    <h3>Accesibilidad</h3>
+    <ul>
+      <li>Toda la información del mapa está también en tablas, que se pueden leer con lector de pantalla y recorrer con el teclado.</li>
+      <li>La página funciona con teclado, respeta el tamaño de letra del navegador y la preferencia de reducir animaciones, y se adapta al móvil.</li>
+      <li>El color nunca es la única señal: en el mapa, el valor se indica también con el tamaño del círculo.</li>
+      <li>La comprobación antibots y las teselas del mapa son servicios de terceros (Cloudflare y OpenStreetMap).</li>
+    </ul>
     <h3>Descarga los datos</h3>
     <ul>
       <li><a href="datos/accidentes_gipuzkoa_2023_2024.csv" download>Accidentes con su lluvia (CSV)</a></li>
-      <li><a href="datos/tramos_indicadores.csv" download>Tramos: tráfico, tasa y minutos al hospital (CSV)</a></li>
+      <li><a href="datos/tramos_trafico_tasa.csv" download>Tramos: tráfico y tasa (CSV)</a></li>
+      <li><a href="datos/tramos_minutos_hospital.csv" download>Tramos: minutos al hospital (CSV)</a>, calculados sobre
+        OpenStreetMap y por eso con licencia <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
+        (© colaboradores de OpenStreetMap)</li>
       <li><a href="datos/lluvia_diaria_gipuzkoa_2023_2024.csv" download>Lluvia diaria por estación (CSV)</a></li>
     </ul>
   </section>
@@ -196,7 +219,7 @@
     <p>ATLAS nació en el Gipuzkoa AI Hackathon 2026 (equipo GIE Labs). Datos: Open Data Euskadi, Gipuzkoa Irekia y
       © colaboradores de OpenStreetMap.</p>
     <p>© 2026 GIE Labs. Código con licencia MIT; textos y datos elaborados con licencia
-      <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Los datos de origen conservan la
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, salvo los minutos al hospital, que derivan de OpenStreetMap y van con licencia ODbL 1.0. Los datos de origen conservan la
       licencia de cada fuente.</p>
   </div>
 </footer>

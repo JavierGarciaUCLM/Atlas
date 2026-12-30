@@ -97,11 +97,18 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
   (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es), © 2026 GIE Labs.
 - `web/leaflet/`: copia de Leaflet 1.9.4, con su propia licencia BSD de dos cláusulas (`web/leaflet/LICENSE`).
 - `web/fonts/`: tipografía Archivo (Omnibus-Type), con licencia SIL Open Font License 1.1.
+- Minutos al hospital (columnas `hospital`, `min_hospital`, `km_hospital` y `min_hospital_donostia` de
+  `datos/tramos_indicadores.csv`, y `web/datos/tramos_minutos_hospital.csv`): se calculan con OSRM sobre OpenStreetMap
+  (`2_preparar_datos.py`) y van con licencia ODbL 1.0, © colaboradores de OpenStreetMap.
 - Los datos de origen conservan la licencia de cada fuente; al reutilizarlos hay que citarlas (ver «Fuentes»).
 
 ## Límites
 
-Son accidentes registrados en la gestión de tráfico, no el total; 2024 termina el 11 de diciembre. La relación con la
+Son accidentes registrados en la gestión de tráfico, no el total; 2024 termina el 11 de diciembre. La fuente no registró
+ninguna incidencia en todo Euskadi del 11 al 23 de octubre de 2023 ni del 4 al 20 de junio de 2024: esos 30 días no
+cuentan y el periodo son 681 días observados (`HUECOS` en `tools.py`). En el registro no figura ninguna incidencia de
+la AP-8, la GI-20, la A-15 ni la GI-11. No hay datos de víctimas ni de gravedad; `incidenceLevel` es el estado del
+tráfico. Se retiran seis registros repetidos (mismo instante, lugar, tipo y sentido). La relación con la
 lluvia es una asociación, no una causa. Los tiempos al hospital son de turismo sin tráfico, no de ambulancia.
 La tasa por vehículo-km solo se calcula en tramos con 5 o más accidentes, va con su IC95 y no se calcula con
 filtro de lluvia, porque la IMD es una media anual.

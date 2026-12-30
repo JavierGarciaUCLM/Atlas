@@ -17,6 +17,49 @@ const SIN_TASA = {sin_imd: 'sin dato de tráfico', lluvia: 'no se calcula con fi
 
 let D, mapa, capa, leyenda, todos = false, municipiosTodos = false, udalmap = null;
 
+// Orden de las tablas: el valor por el que se ordena cada columna. Sin orden elegido, cada tabla sale como llega.
+const COLUMNAS = {
+  'tabla': [t => `${t.road} ${String(t.km).padStart(4, '0')}`, t => t.municipio || null, t => t.n, t => t.tasa, t => t.imd,
+            t => t.hospital ? t.minHospital : null, t => t.hospital ? t.minDonostia : null],
+  'tabla-lluvia': [r => r.carretera, r => r.acc_lluvia, r => r.acc_seco, r => r.razon, r => r.ajustada, r => r.emparejada],
+  'tabla-udalmap': [m => m.municipio, m => m.accidentes, m => m.valor, m => Number(m.anio)],
+};
+const orden = {};
+
+function ordenar(id, filas) {
+  const o = orden[id];
+  if (!o) return filas;
+  const valor = COLUMNAS[id][o.col];
+  return [...filas].sort((a, b) => {
+    const x = valor(a), y = valor(b);
+    if (x === null || x === undefined) return (y === null || y === undefined) ? 0 : 1;  // sin dato, siempre al final
+    if (y === null || y === undefined) return -1;
+    return (typeof x === 'string' ? x.localeCompare(y, 'es', {numeric: true}) : x - y) * o.dir;
+  });
+}
+
+// Convierte cada cabecera en un botón que ordena por esa columna, alternando ascendente y descendente
+function iniciarOrden(repintar) {
+  for (const id of Object.keys(COLUMNAS)) {
+    [...$(id).tHead.rows[0].cells].forEach((th, col) => {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'orden';
+      boton.textContent = th.textContent;
+      boton.title = 'Ordenar por esta columna';
+      th.replaceChildren(boton);
+      boton.addEventListener('click', () => {
+        const texto = col === 0 || (id === 'tabla' && col === 1);
+        const actual = orden[id];
+        orden[id] = {col, dir: actual && actual.col === col ? -actual.dir : (texto ? 1 : -1)};
+        [...th.parentNode.cells].forEach(c => c.removeAttribute('aria-sort'));
+        th.setAttribute('aria-sort', orden[id].dir === 1 ? 'ascending' : 'descending');
+        repintar[id]();
+      });
+    });
+  }
+}
+
 function filtros() {
   return {
     color: document.querySelector('input[name=vista]:checked').value,
@@ -123,7 +166,8 @@ function pintarMapa(r, tasa) {
 
 function pintarTabla(r, tasa) {
   const cuerpo = $('tabla').tBodies[0];
-  for (const t of todos ? r.tramos : r.tramos.slice(0, FILAS)) {
+  const tramos = ordenar('tabla', r.tramos);
+  for (const t of todos ? tramos : tramos.slice(0, FILAS)) {
     const tr = document.createElement('tr');
     const tramo = celda(`${t.road} km ${t.km}`, '', 'th');
     tramo.scope = 'row';
@@ -145,14 +189,16 @@ function pintarTabla(r, tasa) {
 
 function pintarLluvia() {
   const cuerpo = $('tabla-lluvia').tBodies[0];
-  for (const r of D.lluvia) {
+  cuerpo.replaceChildren();
+  for (const r of ordenar('tabla-lluvia', D.lluvia)) {
     const tr = document.createElement('tr');
     const ambito = celda(r.carretera || 'Todas las carreteras', '', 'th');
     ambito.scope = 'row';
     tr.append(ambito, celda(`${num(r.acc_lluvia)} en ${num(r.dias_lluvia)} días-estación`, 'num'),
       celda(`${num(r.acc_seco)} en ${num(r.dias_seco)} días-estación`, 'num'),
       celda(`${num(r.razon, 2)} (${num(r.ic_inf, 2)}-${num(r.ic_sup, 2)})`, 'num destacada'),
-      celda(r.ajustada === null ? 'no calculable' : num(r.ajustada, 2), 'num'));
+      celda(r.ajustada === null ? 'no calculable' : num(r.ajustada, 2), 'num'),
+      celda(r.emparejada === null ? 'no calculable' : num(r.emparejada, 2), 'num'));
     cuerpo.append(tr);
   }
 }
@@ -180,7 +226,7 @@ async function cargarUdalmap() {
       return {municipio: texto.value, accidentes: accidentes[m.id] || 0, valor: anios[ultimo], anio: ultimo};
     }).sort((a, b) => b.accidentes - a.accidentes || a.municipio.localeCompare(b.municipio, 'es'));
     if (!udalmap.length) throw new Error('sin datos');
-    $('col-indicador').textContent = nombre;
+    ($('col-indicador').querySelector('button') || $('col-indicador')).textContent = nombre;
     estado.textContent = `${udalmap.length} municipios. Consultado en Udalmap a las `
       + new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) + '.';
   } catch (e) {
@@ -197,7 +243,8 @@ function pintarUdalmap() {
   cuerpo.replaceChildren();
   $('ver-municipios').hidden = true;
   if (!udalmap) return;
-  for (const m of municipiosTodos ? udalmap : udalmap.slice(0, FILAS)) {
+  const municipios = ordenar('tabla-udalmap', udalmap);
+  for (const m of municipiosTodos ? municipios : municipios.slice(0, FILAS)) {
     const tr = document.createElement('tr');
     const nombre = celda(m.municipio, '', 'th');
     nombre.scope = 'row';
@@ -210,7 +257,11 @@ function pintarUdalmap() {
 }
 
 function iniciarMapa() {
-  mapa = L.map('mapa', {scrollWheelZoom: false});
+  // En pantallas táctiles el mapa no se arrastra con un dedo, para poder deslizar la página por encima
+  const tactil = window.matchMedia('(pointer: coarse)').matches;
+  mapa = L.map('mapa', {scrollWheelZoom: false, zoomControl: false, dragging: !tactil});
+  if (tactil) $('ayuda-mapa').textContent = 'Para mover o ampliar el mapa, usa dos dedos. Todo lo que muestra está también en la tabla.';
+  L.control.zoom({zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar'}).addTo(mapa);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 17, attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(mapa);
@@ -237,8 +288,12 @@ async function iniciar() {
     $('cifras').append(li);
   }
   const fin = new Date(m.fin + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long'});
-  $('limite-fin').textContent = `El registro de 2024 termina el ${fin}: el periodo son ${num(m.dias[0])} días. `
-    + `En 2024 hay ${num(m.por_anio[2024])} accidentes registrados; el anuario oficial de tráfico recoge 2.690.`;
+  const dia = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'});
+  $('limite-huecos').textContent = 'La fuente no registró ninguna incidencia en todo Euskadi '
+    + m.huecos.map(([a, b]) => `del ${dia(a)} al ${dia(b)}`).join(' ni ')
+    + '. No son días sin accidentes sino días sin registro, y no se cuentan al calcular las tasas ni al comparar días con y sin lluvia.';
+  $('limite-fin').textContent = `El registro de 2024 termina el ${fin}: quitando los huecos, el periodo son ${num(m.dias[0])} días observados. `
+    + `En 2024 hay ${num(m.por_anio[2024])} accidentes registrados y en 2023, ${num(m.por_anio[2023])}.`;
   $('limite-imd').textContent = `Hay dato de tráfico para ${num(m.tramos_con_imd)} de los ${num(m.tramos)} tramos con `
     + 'accidentes; en el resto no se puede calcular la tasa.';
 
@@ -259,6 +314,7 @@ async function iniciar() {
   $('indicador').addEventListener('change', cargarUdalmap);
 
   pintar();
+  iniciarOrden({'tabla': pintar, 'tabla-lluvia': pintarLluvia, 'tabla-udalmap': pintarUdalmap});
   pintarLluvia();
   cargarUdalmap();
   iniciarChat(verMapa);

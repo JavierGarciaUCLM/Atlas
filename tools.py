@@ -17,11 +17,20 @@ RUTA_ACCIDENTES = DATOS / "accidentes_gipuzkoa_2023_2024.csv"
 RUTA_LLUVIA = DATOS / "lluvia_diaria_gipuzkoa_2023_2024.csv"
 RUTA_TRAMOS = DATOS / "tramos_indicadores.csv"
 FIN = "2024-12-11"
-DIAS = 711
+# Periodos en los que la fuente no registró ninguna incidencia en todo Euskadi (ni accidentes ni obras ni averías):
+# no son días sin accidentes, son días sin registro, y no cuentan como días observados.
+HUECOS = [("2023-10-11", "2023-10-23"), ("2024-06-04", "2024-06-20")]
+DIAS_ANIO = {2023: 352, 2024: 329}   # 365 − 13 días de hueco; 346 (hasta el 11 dic) − 17
+DIAS = sum(DIAS_ANIO.values())       # 681 días observados
 MIN_TASA = 5          # con menos accidentes en el tramo no se calcula la tasa
 CADUCIDAD_UDALMAP = 3600  # segundos que se reutiliza una respuesta de Udalmap
 UDALMAP = "https://api.euskadi.eus/udalmap/indicators/"
 TRAFICO = "https://api.euskadi.eus/traffic/v1.0/incidences"
+
+
+def _en_hueco(fechas):
+    """Para una serie de fechas 'AAAA-MM-DD', cuáles caen en un periodo sin registro."""
+    return sum((fechas >= ini) & (fechas <= fin) for ini, fin in HUECOS).astype(bool)
 
 
 @lru_cache
@@ -155,7 +164,7 @@ def cruzar_indicadores_udalmap(indicator_ids: str) -> str:
 def _lluvia(carretera="", umbral_mm=1.0):
     """Cálculo de comparar_lluvia_accidentes. Devuelve un dict con las cifras o un str si no se puede comparar."""
     ll, acc = pd.read_csv(RUTA_LLUVIA), _accidentes()
-    ll = ll[ll["fecha"] <= FIN].dropna()
+    ll = ll[(ll["fecha"] <= FIN) & ~_en_hueco(ll["fecha"])].dropna()
     if carretera:
         acc = acc[acc["road"] == carretera]
         if acc.empty:
@@ -181,7 +190,18 @@ def _lluvia(carretera="", umbral_mm=1.0):
         b, db = m[~m.lluvia].n.sum(), (~m.lluvia).sum()
         num += a * db / (da + db)
         den += b * da / (da + db)
+    # Comprobación emparejada: cada día-estación con lluvia frente a los días secos de la misma estación y el mismo
+    # día de la semana, 7 o 14 días antes o después. Compensa la estación del año y el día de la semana.
+    s = t.assign(d=pd.to_datetime(t["fecha"])).set_index(["estacion", "d"])
+    con = s[s["lluvia"]].reset_index()
+    ctrl = pd.concat([con[["estacion", "d"]].assign(k=k, dc=con["d"] + pd.Timedelta(days=k)) for k in (-14, -7, 7, 14)])
+    ctrl = ctrl.merge(s.reset_index()[["estacion", "d", "n", "lluvia"]].rename(columns={"d": "dc", "n": "nc"}),
+                      on=["estacion", "dc"])
+    ctrl = ctrl[~ctrl["lluvia"]].groupby(["estacion", "d"])["nc"].mean().rename("control").reset_index()
+    pares = con.merge(ctrl, on=["estacion", "d"])
+    emparejada = float(pares["n"].sum() / pares["control"].sum()) if len(pares) and pares["control"].sum() else None
     return {"carretera": carretera, "umbral_mm": umbral_mm, "accidentes": int(g["accidentes"].sum()),
+            "emparejada": emparejada, "pares": int(len(pares)),
             "dias_lluvia": int(g.loc[True, "dias"]), "acc_lluvia": int(g.loc[True, "accidentes"]),
             "tasa_lluvia": float(tasa[True]), "dias_seco": int(g.loc[False, "dias"]),
             "acc_seco": int(g.loc[False, "accidentes"]), "tasa_seco": float(tasa[False]),
@@ -194,7 +214,7 @@ def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> s
     """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, 2023-2024
     (hasta el 11 dic 2024). Cada accidente se asigna a la estación de Euskalmet más cercana.
     carretera: p. ej. "N-1"; vacío = todas. Devuelve tasas, razón lluvia/seco, IC95 bootstrap por días
-    y la razón ajustada por mes (estacionalidad)."""
+    , la razón ajustada por mes (estacionalidad) y la razón emparejada por día de la semana."""
     r = _lluvia(carretera, umbral_mm)
     if isinstance(r, str):
         return r
@@ -204,7 +224,9 @@ def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> s
             f"accidentes analizados: {r['accidentes']}\n"
             f"Días-estación con lluvia: {fila('lluvia')}\nDías-estación sin lluvia: {fila('seco')}\n"
             f"Razón lluvia/seco: {r['razon']:.2f} (IC95 bootstrap por días: {r['ic_inf']:.2f}-{r['ic_sup']:.2f}); "
-            f"ajustada por mes: {ajustada}\n"
+            f"ajustada por mes: {ajustada}; emparejada (mismo día de la semana y estación, ±7 o ±14 días): "
+            f"{'no calculable' if r['emparejada'] is None else format(r['emparejada'], '.2f')}\n"
+            "Días sin registro en la fuente (11-23 oct 2023 y 4-20 jun 2024) excluidos.\n"
             f"Fuentes: Euskalmet (lecturas de estaciones, Open Data Euskadi) y {TRAFICO}. "
             "Asociación, no causalidad; no controla por volumen de tráfico.")
 
@@ -255,7 +277,7 @@ def priorizar_tramos(min_accidentes: int = 5, orden: str = "criterios", carreter
             f"Fuentes: {TRAFICO} (2023-2024, hasta 11 dic 2024); Euskalmet (lluvia diaria, estación más cercana); "
             "tiempos por carretera con OSRM (OpenStreetMap) al centro con urgencias más cercano: hospitales de "
             "Osakidetza (Donostia, Bidasoa, Zumarraga, Mendaro, Alto Deba) y Asunción Klinika (Tolosa, privada "
-            f"concertada). Tasa: accidentes / (IMD 2024 × {DIAS} días × 1 km), con IMD de las estaciones de aforo de la "
+            f"concertada). Tasa: accidentes / (IMD 2024 × {DIAS} días observados × 1 km), con IMD de las estaciones de aforo de la "
             "Diputación Foral de Gipuzkoa; la IMD de una estación se aplica a todo su tramo y no la hay para todos. "
             "Límites: tiempo de turismo sin tráfico, no de ambulancia; mide el traslado al hospital, no la llegada de "
             "la ambulancia. Sin pesos: la priorización final la decide la persona.")
@@ -323,7 +345,7 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
         causas = ", ".join(sorted(_accidentes()["cause"].dropna().unique()))
         return f"No hay accidentes con estos filtros ({desc}). Causas disponibles: {causas}.", None
     # Con filtro de año, la exposición es solo la de ese año
-    dias = {2023: 365, 2024: DIAS - 365}.get(anio, DIAS)
+    dias = DIAS_ANIO.get(anio, DIAS)
     ind, tramos = _tramos().set_index(["road", "km"]), []
     for (road, km), g in acc.groupby(["road", "km"]):
         if len(g) < min_accidentes:

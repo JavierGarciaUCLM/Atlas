@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 from scipy.stats import chi2
 
-from tools import DATOS, DIAS, FIN, MIN_TASA, _accidentes, _lluvia, _tramos
+from tools import DATOS, DIAS, DIAS_ANIO, FIN, HUECOS, MIN_TASA, _accidentes, _lluvia, _tramos
 
 WEB = Path(__file__).parent / "web"
 CARRETERAS_LLUVIA = ["", "N-1", "N-634", "GI-631"]
@@ -34,7 +34,7 @@ def generar():
     return {
         "meta": {"accidentes": len(_accidentes()), "fin": FIN, "min_tasa": MIN_TASA,
                  "por_anio": {int(k): int(v) for k, v in _accidentes()["fecha"].str[:4].value_counts().items()},
-                 "dias": {"0": DIAS, "2023": 365, "2024": DIAS - 365},
+                 "dias": {"0": DIAS, **{str(k): v for k, v in DIAS_ANIO.items()}}, "huecos": HUECOS,
                  "tramos": len(t), "tramos_con_imd": int(t["imd"].notna().sum()),
                  "sin_municipio": int(_accidentes()["cityTown"].isna().sum()),
                  "sin_lluvia": int(_accidentes()["precipitacion_mm"].isna().sum())},
@@ -48,6 +48,13 @@ if __name__ == "__main__":
     d = generar()
     (WEB / "datos.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for f in DATOS.glob("*.csv"):
-        shutil.copy(f, WEB / "datos" / f.name)
+        if f.name != "tramos_indicadores.csv":
+            shutil.copy(f, WEB / "datos" / f.name)
+    # Los minutos al hospital derivan de OpenStreetMap (licencia ODbL): se publican en un fichero aparte
+    t = _tramos()
+    t[["road", "km", "imd", "tasa", "ic_inf", "ic_sup"]].to_csv(WEB / "datos" / "tramos_trafico_tasa.csv", index=False, lineterminator="\n")
+    t[["road", "km", "hospital", "min_hospital", "km_hospital", "min_hospital_donostia"]].to_csv(
+        WEB / "datos" / "tramos_minutos_hospital.csv", index=False, lineterminator="\n")
+    (WEB / "datos" / "tramos_indicadores.csv").unlink(missing_ok=True)
     print(f"web/datos.json: {len(d['accidentes'])} accidentes, {len(d['tramos'])} tramos, "
           f"{(WEB / 'datos.json').stat().st_size // 1024} KB")

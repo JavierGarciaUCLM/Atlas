@@ -11,7 +11,7 @@ IMD_URL = "https://api.gipuzkoairekia.eus/dataset/recurso/7dca40ef-df71-4cec-84d
 ESTACIONES = ["C017", "C023", "C026", "C028", "C029", "C043", "C058", "C077", "C078", "C080", "C0D1", "C0DC",
               "C0DD", "C0E9", "C0EC", "C0F0", "C0E7"]
 FIN = "2024-12-11"       # último día con accidentes registrados en 2024
-DIAS = 711               # del 1 ene 2023 al 11 dic 2024
+DIAS = 681               # del 1 ene 2023 al 11 dic 2024, sin los 30 días en que la fuente no registró nada (HUECOS en tools.py)
 HOSPITALES = [("Hospital Universitario Donostia", 43.2925689, -1.9688988),
               ("Hospital Bidasoa", 43.3421670, -1.8140919), ("Hospital Zumarraga", 43.0836702, -2.3128803),
               ("Hospital Mendaro", 43.2502911, -2.3852461), ("Hospital Alto Deba", 43.0631730, -2.4828394),

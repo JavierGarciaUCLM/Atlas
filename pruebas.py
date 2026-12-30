@@ -1,4 +1,4 @@
-"""Comprueba las herramientas contra las cifras validadas en el hackathon. Uso: python pruebas.py
+"""Comprueba las herramientas contra las cifras de referencia (sin duplicados y con 681 días observados). Uso: python pruebas.py
 No usa ningún LLM. Las tres últimas comprobaciones consultan Udalmap y necesitan red.
 Termina con código 1 si alguna falla."""
 import sys
@@ -17,22 +17,22 @@ def ok(nombre, texto, *esperado, ausente=()):
 
 
 sql = lambda q: consultar_accidentes.invoke({"sql": q})
-ok("Accidentes por año", sql("select substr(fecha,1,4) y, count(*) from accidentes group by y"), "2023\t1014", "2024\t960")
+ok("Accidentes por año", sql("select substr(fecha,1,4) y, count(*) from accidentes group by y"), "2023\t1009", "2024\t959")
 ok("Carreteras", sql("select road, count(*) n from accidentes group by road order by n desc limit 5"),
-   "N-1\t652", "N-634\t334", "GI-631\t152", "GI-627\t132", "AP-1\t85")
-ok("Hora punta", sql("select strftime('%H',startDate) h, count(*) n from accidentes group by h order by n desc limit 1"), "13\t153")
-ok("Jueves", sql("select strftime('%w',startDate) d, count(*) n from accidentes group by d order by n desc limit 1"), "4\t329")
+   "N-1\t651", "N-634\t334", "GI-631\t152", "GI-627\t130", "AP-1\t85")
+ok("Hora punta", sql("select strftime('%H',startDate) h, count(*) n from accidentes group by h order by n desc limit 1"), "13\t152")
+ok("Jueves", sql("select strftime('%w',startDate) d, count(*) n from accidentes group by d order by n desc limit 1"), "4\t327")
 ok("SQL solo lectura", sql("delete from accidentes"), "ERROR")
 ok("SQL sin adjuntar ficheros", sql("attach database '/tmp/x.db' as x"), "ERROR")
 ok("SQL sin blobs gigantes", sql("select length(zeroblob(300000000))"), "ERROR")
 ok("SQL sin cadenas gigantes", sql("select length(hex(zeroblob(600000)))"), "ERROR")
-ok("Lluvia N-1", comparar_lluvia_accidentes.invoke({"carretera": "N-1"}), "393", "254", "2.47", "2.03-3.02", "2.41")
-ok("Lluvia total", comparar_lluvia_accidentes.invoke({}), "1.82", "1.79")
-ok("Lluvia 10 mm", comparar_lluvia_accidentes.invoke({"umbral_mm": 10}), "1.97", "1.88")
+ok("Lluvia N-1", comparar_lluvia_accidentes.invoke({"carretera": "N-1"}), "393", "253", "2.48", "2.06-2.99", "2.41", "2.28", "excluidos")
+ok("Lluvia total", comparar_lluvia_accidentes.invoke({}), "1.83", "1.79")
+ok("Lluvia 10 mm", comparar_lluvia_accidentes.invoke({"umbral_mm": 10}), "1.97", "1.87")
 ok("Prioridad", priorizar_tramos.invoke({}), "GI-631\tkm 1\tZestoa\t11\t6\t16.8", "4\tALHR", "14.5")
-ok("Tasa", priorizar_tramos.invoke({"orden": "tasa", "min_accidentes": 1}), "5.52 (1.79-12.89)", "5.01 (2.40-9.21)", "4.20 (2.24-7.19)")
-ok("Mapa accidentes", generar_mapa()[0], "134 tramos", "1297", "N-1\tkm 445\tAduna\t45")
-ok("Mapa tasa", generar_mapa(color_por="tasa")[0], "127 tramos", "GI-2630\tkm 7", "5.52 (1.79-12.89)", "5.01 (2.40-9.21)")
+ok("Tasa", priorizar_tramos.invoke({"orden": "tasa", "min_accidentes": 1}), "5.77 (1.87-13.46)", "5.23 (2.51-9.62)", "4.39 (2.34-7.50)")
+ok("Mapa accidentes", generar_mapa()[0], "134 tramos", "1294", "N-1\tkm 445\tAduna\t45")
+ok("Mapa tasa", generar_mapa(color_por="tasa")[0], "127 tramos", "GI-2630\tkm 7", "5.77 (1.87-13.46)", "5.23 (2.51-9.62)")
 ok("Mapa tasa, mínimo 5", generar_mapa(1, color_por="tasa")[0], "127 tramos", "5+ accidentes", "se ha subido a 5",
    ausente=["GI-3391"])
 ok("Mapa sin tasa con pocos casos", generar_mapa(1, "GI-3391")[0], "no se calcula con menos de 5")

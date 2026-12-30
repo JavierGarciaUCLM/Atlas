@@ -45,7 +45,7 @@ chat = lambda cuerpo, **k: cliente.post("/api/chat", json=cuerpo, **k)
 m = con([llamada("consultar_accidentes", {"sql": "select count(*) n from accidentes"}), AIMessage(content="Hay 1.974.")])
 r = chat({"pregunta": "¿Cuántos accidentes hay?"})
 ok("Respuesta con herramienta", r.status_code == 200 and r.json()["respuesta"] == "Hay 1.974." and r.json()["mapa"] is None, r.text)
-ok("La herramienta devolvió el dato real", "1974" in str(m.recibido[1][-1].content), m.recibido[1][-1].content[:80])
+ok("La herramienta devolvió el dato real", "1968" in str(m.recibido[1][-1].content), m.recibido[1][-1].content[:80])
 ok("Cuenta las llamadas al modelo", r.json()["uso"]["llamadas"] == 2, r.json()["uso"])
 
 # Mapa: la página recibe filtros, no HTML

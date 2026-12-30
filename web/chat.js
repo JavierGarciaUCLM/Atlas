@@ -126,6 +126,7 @@ function mensaje(clase, etiqueta) {
 function pintarEspera(caja) {
   const fila = document.createElement('div');
   fila.className = 'espera';
+  fila.setAttribute('aria-hidden', 'true');  // el estado ya se anuncia en #chat-estado
   const puas = document.createElement('span');
   puas.className = 'espera-puas';
   puas.setAttribute('aria-hidden', 'true');
