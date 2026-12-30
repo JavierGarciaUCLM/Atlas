@@ -953,7 +953,7 @@
      "casos": 155,
      "tasa": 0.51,
      "ic": [
-      0.44,
+      0.43,
       0.6
      ]
     },
@@ -1032,8 +1032,8 @@
     {
      "grupo": "Todos los km",
      "km": 651,
-     "casos": 1828,
-     "tasa": 0.81,
+     "casos": 1831,
+     "tasa": 0.82,
      "ic": [
       0.78,
       0.85
@@ -1052,7 +1052,7 @@
     {
      "grupo": "Con rotonda",
      "km": 95,
-     "casos": 476,
+     "casos": 477,
      "tasa": 0.73,
      "ic": [
       0.66,
@@ -1062,17 +1062,17 @@
     {
      "grupo": "Con enlace",
      "km": 138,
-     "casos": 615,
+     "casos": 616,
      "tasa": 0.76,
      "ic": [
-      0.7,
+      0.71,
       0.83
      ]
     },
     {
      "grupo": "Curvas: pocas (2 a 203 grados por km)",
      "km": 220,
-     "casos": 1049,
+     "casos": 1050,
      "tasa": 0.77,
      "ic": [
       0.72,
@@ -1082,7 +1082,7 @@
     {
      "grupo": "Curvas: intermedias (204 a 429 grados por km)",
      "km": 216,
-     "casos": 549,
+     "casos": 550,
      "tasa": 0.86,
      "ic": [
       0.79,
@@ -1092,17 +1092,17 @@
     {
      "grupo": "Curvas: muchas (432 a 1183 grados por km)",
      "km": 215,
-     "casos": 230,
-     "tasa": 0.96,
+     "casos": 231,
+     "tasa": 0.97,
      "ic": [
-      0.84,
+      0.85,
       1.1
      ]
     },
     {
      "grupo": "Pendiente: suave (0 a 1,2 %)",
      "km": 231,
-     "casos": 1042,
+     "casos": 1043,
      "tasa": 0.78,
      "ic": [
       0.74,
@@ -1112,11 +1112,11 @@
     {
      "grupo": "Pendiente: intermedia (1,3 a 3 %)",
      "km": 203,
-     "casos": 560,
+     "casos": 562,
      "tasa": 0.86,
      "ic": [
       0.79,
-      0.93
+      0.94
      ]
     },
     {
