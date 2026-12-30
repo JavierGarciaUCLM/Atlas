@@ -1,10 +1,13 @@
-"""Genera los datos de la página estática: web/datos.json y los CSV descargables de web/datos/.
+"""Genera los datos de la página estática (web/datos.json), los CSV descargables de web/datos/ y, con sitio.py,
+una página por carretera y los datos en formatos abiertos (web/carretera/, web/v1/, web/catalogo.jsonld).
 No necesita red ni claves. Uso: python 3_generar_web.py"""
 import json
 import shutil
 from pathlib import Path
 
 import pandas as pd
+
+import sitio
 from scipy.stats import chi2
 
 from tools import (ANIOS, DATOS, DIAS, DIAS_ANIO, FIN, HUECOS, LLUVIA_HASTA, MIN_TASA, PERIODO, PERIODOS, _accidentes, _corredores, _lluvia, _lluvia_bandas,
@@ -78,5 +81,6 @@ if __name__ == "__main__":
     k, hospital = _kilometros(), ["hospital", "min_hospital", "min_hospital_donostia"]
     k.drop(columns=hospital + ["radar_kmh"]).to_csv(WEB / "datos" / "kilometros_ficha.csv", index=False, lineterminator="\n")
     k[["road", "km"] + hospital].to_csv(WEB / "datos" / "kilometros_minutos_hospital.csv", index=False, lineterminator="\n")
+    print(f"Páginas y datos abiertos: {sitio.escribir(WEB)} ficheros")
     print(f"web/datos.json: {len(d['accidentes'])} accidentes, {len(d['tramos'])} tramos, "
           f"{(WEB / 'datos.json').stat().st_size // 1024} KB")

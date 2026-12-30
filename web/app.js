@@ -77,7 +77,7 @@ function filtros() {
 }
 
 // Aplica al mapa y a la tabla los filtros que propone el asistente, ignorando los valores que no existan
-function verMapa(f) {
+function aplicar(f) {
   const elegir = (id, valor) => { if ([...$(id).options].some(o => o.value === String(valor))) $(id).value = String(valor); };
   document.querySelector(`input[name=vista][value=${f.vista === 'tasa' ? 'tasa' : 'accidentes'}]`).checked = true;
   elegir('f-carretera', f.carretera || '');
@@ -85,10 +85,36 @@ function verMapa(f) {
   elegir('f-anio', f.anio || 0);
   elegir('f-lluvia', f.vista === 'tasa' ? -1 : f.lluvia >= 10 ? 10 : f.lluvia >= 0 ? 1 : -1);
   $('f-min').value = Math.min(50, Math.max(1, Math.round(Number(f.min)) || 5));
+}
+
+function verMapa(f) {
+  aplicar(f);
   todos = false;
   pintar();
+  history.replaceState(null, '', enlace());
   $('decisiones').scrollIntoView();
   $('resumen').focus();
+}
+
+// La vista actual como dirección, para compartirla. Solo lleva lo que no es el valor por defecto.
+function enlace() {
+  const f = filtros(), p = new URLSearchParams();
+  if (f.color === 'tasa') p.set('vista', 'prevenir');
+  for (const k of ['carretera', 'causa']) if (f[k]) p.set(k, f[k]);
+  if (f.anio) p.set('anio', f.anio);
+  if (f.lluvia >= 0) p.set('lluvia', f.lluvia);
+  if (f.min !== 5) p.set('min', f.min);
+  return `/${p.size ? '?' + p : ''}#t-decisiones`;
+}
+
+async function copiarEnlace() {
+  const url = location.origin + enlace();
+  try {
+    await navigator.clipboard.writeText(url);
+    $('enlace-copiado').textContent = 'Enlace copiado: abre el mapa y la tabla con estos mismos filtros.';
+  } catch {
+    $('enlace-copiado').textContent = `No se ha podido copiar. El enlace es ${url}`;
+  }
 }
 
 function color(f) {
@@ -101,6 +127,9 @@ function pintar() {
   const tasa = f.color === 'tasa';
   const r = calcularTramos(D, f);
   const cuerpo = $('tabla').tBodies[0];
+  $('enlace-copiado').textContent = '';
+  $('ver-ficha').href = f.carretera ? `/carretera/${f.carretera}` : '/carreteras';
+  $('ver-ficha').textContent = f.carretera ? `Ver la página de la ${f.carretera}` : 'Ver todas las carreteras';
   cuerpo.replaceChildren();
   if (mapa) capa.clearLayers();
   if (leyenda) leyenda.remove();
@@ -124,7 +153,7 @@ function pintar() {
     return;
   }
   const enTramos = r.tramos.reduce((s, t) => s + t.n, 0);
-  $('resumen').textContent = `${num(r.tramos.length)} tramos con ${r.min} accidentes o más. Reúnen ${num(enTramos)} de los `
+  $('resumen').textContent = `${num(r.tramos.length)} ${r.tramos.length === 1 ? 'tramo' : 'tramos'} con ${r.min} accidentes o más. ${r.tramos.length === 1 ? 'Reúne' : 'Reúnen'} ${num(enTramos)} de los `
     + `${num(r.accidentes)} accidentes que cumplen los filtros.`
     + (tasa && f.min < r.min ? ` El mínimo se ha subido a ${r.min}: con menos accidentes la tasa no se calcula.` : '');
 
@@ -540,8 +569,9 @@ async function iniciar() {
   $('limite-imd').textContent = `Hay dato de tráfico para ${num(m.tramos_con_imd)} de los ${num(m.tramos)} tramos con `
     + 'accidentes; en el resto no se puede calcular la tasa.';
 
-  if (new URLSearchParams(location.search).get('vista') === 'prevenir')
-    document.querySelector('input[name=vista][value=tasa]').checked = true;
+  const p = new URLSearchParams(location.search);
+  aplicar({vista: p.get('vista') === 'prevenir' ? 'tasa' : '', carretera: p.get('carretera'), causa: p.get('causa'),
+           anio: p.get('anio'), lluvia: p.has('lluvia') ? Number(p.get('lluvia')) : -1, min: p.get('min')});
 
   if (window.L) iniciarMapa();
   else {
@@ -550,7 +580,12 @@ async function iniciar() {
   }
 
   document.querySelectorAll('input[name=vista], #filtros select, #f-min')
-    .forEach(e => e.addEventListener('change', () => { todos = false; pintar(); }));
+    .forEach(e => e.addEventListener('change', () => {
+      todos = false;
+      pintar();
+      history.replaceState(null, '', enlace());
+    }));
+  $('copiar-enlace').addEventListener('click', copiarEnlace);
   $('filtros').addEventListener('submit', e => e.preventDefault());
   $('ver-todos').addEventListener('click', () => { todos = !todos; pintar(); });
   $('ver-municipios').addEventListener('click', () => { municipiosTodos = !municipiosTodos; pintarUdalmap(); });
@@ -567,6 +602,8 @@ async function iniciar() {
   iniciarAhora(D, nuevoMapa);
   cargarUdalmap();
   iniciarChat(verMapa);
+  // las tablas se acaban de rellenar: vuelve a la sección que pide el enlace
+  if (/^#t-[a-z-]+$/.test(location.hash)) $(location.hash.slice(1))?.scrollIntoView();
 }
 
 iniciar().catch(e => {

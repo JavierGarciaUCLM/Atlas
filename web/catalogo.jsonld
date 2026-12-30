@@ -1,0 +1,562 @@
+{
+ "@context": {
+  "dcat": "http://www.w3.org/ns/dcat#",
+  "dct": "http://purl.org/dc/terms/",
+  "foaf": "http://xmlns.com/foaf/0.1/",
+  "xsd": "http://www.w3.org/2001/XMLSchema#"
+ },
+ "@type": "dcat:Catalog",
+ "@id": "https://atlas.javiergarciatercero.es/datos-abiertos",
+ "dct:title": {
+  "@language": "es",
+  "@value": "Datos abiertos de ATLAS"
+ },
+ "dct:description": {
+  "@language": "es",
+  "@value": "Accidentes registrados en las carreteras de Gipuzkoa cruzados con tráfico, lluvia y hospitales."
+ },
+ "dct:publisher": {
+  "@type": "foaf:Agent",
+  "@id": "https://atlas.javiergarciatercero.es/#gie-labs",
+  "foaf:name": "GIE Labs"
+ },
+ "foaf:homepage": {
+  "@id": "https://atlas.javiergarciatercero.es/"
+ },
+ "dct:license": {
+  "@id": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "dct:language": {
+  "@id": "http://publications.europa.eu/resource/authority/language/SPA"
+ },
+ "dct:modified": {
+  "@type": "xsd:date",
+  "@value": "2026-12-31"
+ },
+ "dcat:service": {
+  "@type": "dcat:DataService",
+  "@id": "https://atlas.javiergarciatercero.es/v1/openapi.json",
+  "dct:title": {
+   "@language": "es",
+   "@value": "API de datos de ATLAS"
+  },
+  "dcat:endpointURL": {
+   "@id": "https://atlas.javiergarciatercero.es/v1/"
+  },
+  "dcat:endpointDescription": {
+   "@id": "https://atlas.javiergarciatercero.es/v1/openapi.json"
+  },
+  "dct:license": {
+   "@id": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "dcat:servesDataset": [
+   {
+    "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#tramos"
+   }
+  ]
+ },
+ "dcat:dataset": [
+  {
+   "@type": "dcat:Dataset",
+   "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#tramos",
+   "dct:identifier": "tramos",
+   "dct:title": {
+    "@language": "es",
+    "@value": "Tramos de 1 km: accidentes, tráfico y tasa"
+   },
+   "dct:description": {
+    "@language": "es",
+    "@value": "Accidentes registrados por tramo de 1 km, vehículos al día y accidentes por millón de vehículos-km con su intervalo de confianza."
+   },
+   "dcat:keyword": [
+    {
+     "@language": "es",
+     "@value": "accidentes"
+    },
+    {
+     "@language": "es",
+     "@value": "carreteras"
+    },
+    {
+     "@language": "es",
+     "@value": "tráfico"
+    },
+    {
+     "@language": "es",
+     "@value": "seguridad vial"
+    }
+   ],
+   "dcat:theme": {
+    "@id": "http://publications.europa.eu/resource/authority/data-theme/TRAN"
+   },
+   "dct:publisher": {
+    "@id": "https://atlas.javiergarciatercero.es/#gie-labs"
+   },
+   "dct:language": {
+    "@id": "http://publications.europa.eu/resource/authority/language/SPA"
+   },
+   "dct:spatial": {
+    "@id": "http://data.europa.eu/nuts/code/ES212"
+   },
+   "dct:accrualPeriodicity": {
+    "@id": "http://publications.europa.eu/resource/authority/frequency/WEEKLY"
+   },
+   "dct:temporal": {
+    "@type": "dct:PeriodOfTime",
+    "dcat:startDate": {
+     "@type": "xsd:date",
+     "@value": "2023-01-01"
+    },
+    "dcat:endDate": {
+     "@type": "xsd:date",
+     "@value": "2026-12-30"
+    }
+   },
+   "dct:modified": {
+    "@type": "xsd:date",
+    "@value": "2026-12-31"
+   },
+   "dct:source": [
+    {
+     "@id": "https://api.euskadi.eus/traffic/v1.0/incidences"
+    },
+    {
+     "@id": "https://www.gipuzkoairekia.eus"
+    }
+   ],
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/v1/tramos.geojson",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Tramos (GeoJSON)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/v1/tramos.geojson"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/application/geo+json"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/GEOJSON"
+     }
+    },
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/v1/carreteras.json",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Lista de carreteras (JSON)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/v1/carreteras.json"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/application/json"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/JSON"
+     }
+    },
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/datos/tramos_trafico_tasa.csv",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Tráfico y tasa por tramo (CSV)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos/tramos_trafico_tasa.csv"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/text/csv"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/CSV"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#accidentes",
+   "dct:identifier": "accidentes",
+   "dct:title": {
+    "@language": "es",
+    "@value": "Accidentes registrados, con la lluvia de su estación más cercana"
+   },
+   "dct:description": {
+    "@language": "es",
+    "@value": "Un accidente por fila: fecha y hora, tipo, carretera, km, municipio, coordenadas, lluvia y estado estimado de la calzada."
+   },
+   "dcat:keyword": [
+    {
+     "@language": "es",
+     "@value": "accidentes"
+    },
+    {
+     "@language": "es",
+     "@value": "carreteras"
+    },
+    {
+     "@language": "es",
+     "@value": "lluvia"
+    }
+   ],
+   "dcat:theme": {
+    "@id": "http://publications.europa.eu/resource/authority/data-theme/TRAN"
+   },
+   "dct:publisher": {
+    "@id": "https://atlas.javiergarciatercero.es/#gie-labs"
+   },
+   "dct:language": {
+    "@id": "http://publications.europa.eu/resource/authority/language/SPA"
+   },
+   "dct:spatial": {
+    "@id": "http://data.europa.eu/nuts/code/ES212"
+   },
+   "dct:accrualPeriodicity": {
+    "@id": "http://publications.europa.eu/resource/authority/frequency/WEEKLY"
+   },
+   "dct:temporal": {
+    "@type": "dct:PeriodOfTime",
+    "dcat:startDate": {
+     "@type": "xsd:date",
+     "@value": "2023-01-01"
+    },
+    "dcat:endDate": {
+     "@type": "xsd:date",
+     "@value": "2026-12-30"
+    }
+   },
+   "dct:modified": {
+    "@type": "xsd:date",
+    "@value": "2026-12-31"
+   },
+   "dct:source": [
+    {
+     "@id": "https://api.euskadi.eus/traffic/v1.0/incidences"
+    },
+    {
+     "@id": "https://opendata.euskadi.eus"
+    }
+   ],
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/datos/accidentes_gipuzkoa.csv",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Accidentes (CSV)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos/accidentes_gipuzkoa.csv"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/text/csv"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/CSV"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#lluvia",
+   "dct:identifier": "lluvia",
+   "dct:title": {
+    "@language": "es",
+    "@value": "Lluvia diaria por estación"
+   },
+   "dct:description": {
+    "@language": "es",
+    "@value": "Precipitación diaria de las estaciones de Euskalmet más cercanas a los accidentes."
+   },
+   "dcat:keyword": [
+    {
+     "@language": "es",
+     "@value": "lluvia"
+    },
+    {
+     "@language": "es",
+     "@value": "meteorología"
+    }
+   ],
+   "dcat:theme": {
+    "@id": "http://publications.europa.eu/resource/authority/data-theme/TRAN"
+   },
+   "dct:publisher": {
+    "@id": "https://atlas.javiergarciatercero.es/#gie-labs"
+   },
+   "dct:language": {
+    "@id": "http://publications.europa.eu/resource/authority/language/SPA"
+   },
+   "dct:spatial": {
+    "@id": "http://data.europa.eu/nuts/code/ES212"
+   },
+   "dct:accrualPeriodicity": {
+    "@id": "http://publications.europa.eu/resource/authority/frequency/MONTHLY"
+   },
+   "dct:temporal": {
+    "@type": "dct:PeriodOfTime",
+    "dcat:startDate": {
+     "@type": "xsd:date",
+     "@value": "2023-01-01"
+    },
+    "dcat:endDate": {
+     "@type": "xsd:date",
+     "@value": "2026-10-31"
+    }
+   },
+   "dct:modified": {
+    "@type": "xsd:date",
+    "@value": "2026-12-31"
+   },
+   "dct:source": [
+    {
+     "@id": "https://opendata.euskadi.eus"
+    }
+   ],
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/datos/lluvia_diaria_gipuzkoa.csv",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Lluvia diaria (CSV)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos/lluvia_diaria_gipuzkoa.csv"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/text/csv"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/CSV"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#hospitales",
+   "dct:identifier": "hospitales",
+   "dct:title": {
+    "@language": "es",
+    "@value": "Minutos en coche al hospital"
+   },
+   "dct:description": {
+    "@language": "es",
+    "@value": "Minutos hasta el hospital más cercano y hasta el H. U. Donostia. No son tiempos de ambulancia."
+   },
+   "dcat:keyword": [
+    {
+     "@language": "es",
+     "@value": "hospitales"
+    },
+    {
+     "@language": "es",
+     "@value": "carreteras"
+    }
+   ],
+   "dcat:theme": {
+    "@id": "http://publications.europa.eu/resource/authority/data-theme/TRAN"
+   },
+   "dct:publisher": {
+    "@id": "https://atlas.javiergarciatercero.es/#gie-labs"
+   },
+   "dct:language": {
+    "@id": "http://publications.europa.eu/resource/authority/language/SPA"
+   },
+   "dct:spatial": {
+    "@id": "http://data.europa.eu/nuts/code/ES212"
+   },
+   "dct:accrualPeriodicity": {
+    "@id": "http://publications.europa.eu/resource/authority/frequency/IRREG"
+   },
+   "dct:temporal": {
+    "@type": "dct:PeriodOfTime",
+    "dcat:startDate": {
+     "@type": "xsd:date",
+     "@value": "2023-01-01"
+    },
+    "dcat:endDate": {
+     "@type": "xsd:date",
+     "@value": "2026-12-30"
+    }
+   },
+   "dct:modified": {
+    "@type": "xsd:date",
+    "@value": "2026-12-31"
+   },
+   "dct:source": [
+    {
+     "@id": "https://www.openstreetmap.org"
+    }
+   ],
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/datos/tramos_minutos_hospital.csv",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Desde los tramos con accidentes (CSV)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos/tramos_minutos_hospital.csv"
+     },
+     "dct:license": {
+      "@id": "https://opendatacommons.org/licenses/odbl/1-0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/text/csv"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/CSV"
+     }
+    },
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/datos/kilometros_minutos_hospital.csv",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Desde cada kilómetro (CSV)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos/kilometros_minutos_hospital.csv"
+     },
+     "dct:license": {
+      "@id": "https://opendatacommons.org/licenses/odbl/1-0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/text/csv"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/CSV"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#kilometros",
+   "dct:identifier": "kilometros",
+   "dct:title": {
+    "@language": "es",
+    "@value": "Ficha de cada kilómetro"
+   },
+   "dct:description": {
+    "@language": "es",
+    "@value": "Túneles, puentes, rotondas, enlaces, curvas, pendiente y tráfico de cada kilómetro."
+   },
+   "dcat:keyword": [
+    {
+     "@language": "es",
+     "@value": "carreteras"
+    },
+    {
+     "@language": "es",
+     "@value": "trazado"
+    }
+   ],
+   "dcat:theme": {
+    "@id": "http://publications.europa.eu/resource/authority/data-theme/TRAN"
+   },
+   "dct:publisher": {
+    "@id": "https://atlas.javiergarciatercero.es/#gie-labs"
+   },
+   "dct:language": {
+    "@id": "http://publications.europa.eu/resource/authority/language/SPA"
+   },
+   "dct:spatial": {
+    "@id": "http://data.europa.eu/nuts/code/ES212"
+   },
+   "dct:accrualPeriodicity": {
+    "@id": "http://publications.europa.eu/resource/authority/frequency/IRREG"
+   },
+   "dct:temporal": {
+    "@type": "dct:PeriodOfTime",
+    "dcat:startDate": {
+     "@type": "xsd:date",
+     "@value": "2023-01-01"
+    },
+    "dcat:endDate": {
+     "@type": "xsd:date",
+     "@value": "2026-12-30"
+    }
+   },
+   "dct:modified": {
+    "@type": "xsd:date",
+    "@value": "2026-12-31"
+   },
+   "dct:source": [
+    {
+     "@id": "https://www.gipuzkoairekia.eus"
+    }
+   ],
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/datos/kilometros_ficha.csv",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Ficha por kilómetro (CSV)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos/kilometros_ficha.csv"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/text/csv"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/CSV"
+     }
+    }
+   ]
+  }
+ ]
+}

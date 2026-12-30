@@ -9,6 +9,7 @@ URL = "https://api.euskadi.eus/traffic/v1.0/incidences/byYear/{y}/byLocation/43.
 CAMPOS = ["incidenceId", "startDate", "cause", "incidenceLevel", "cityTown", "road", "pkStart", "direction",
           "latitude", "longitude"]
 CACHE = "datos_brutos/anual"
+OESTE = -2.65   # Gipuzkoa queda entera al este de esta longitud
 
 
 def anio(y):
@@ -27,6 +28,9 @@ def anio(y):
 def accidentes(d):
     """Los accidentes de Gipuzkoa de una tabla de incidencias, sin repetidos."""
     a = d[(d.incidenceType == "Accidente") & (d.province.fillna("").str.strip().str.upper() == "GIPUZKOA")].copy()
+    # la fuente marca como de Gipuzkoa algún accidente que está fuera (uno en 2026: N-634 km 101, en Bizkaia)
+    la, lo = pd.to_numeric(a.latitude, errors="coerce"), pd.to_numeric(a.longitude, errors="coerce")
+    a = a[~((lo < OESTE) & (la > 0))]
     a["startDate"] = pd.to_datetime(a.startDate, format="ISO8601", errors="coerce")
     a["road"] = a.road.str.strip()
     # la fuente repite algunos registros con identificadores consecutivos: mismo instante, lugar, tipo y sentido

@@ -60,6 +60,18 @@ Necesita dos secretos en el repositorio (Settings → Secrets and variables → 
 `pruebas.py` y `pruebas_servidor.py` comprueban el código con una copia fija de los datos (`datos_prueba/`), para que las cifras
 de referencia no cambien cada semana.
 
+### Páginas por carretera y datos abiertos
+
+`sitio.py` (lo llama `3_generar_web.py`) escribe en `web/` una página por carretera (`/carretera/N-1`), la lista (`/carreteras`), los
+datos en JSON y GeoJSON (`/v1/`), su descripción OpenAPI 3.1 (`/v1/openapi.json`), el catálogo DCAT (`/catalogo.jsonld`) y el mapa del
+sitio. Son ficheros estáticos: no se editan a mano. La documentación para quien los reutilice está en `/datos-abiertos`. Si cambia un
+campo de `/v1/` de forma incompatible, se publica como `/v2/`.
+
+### Pruebas en cada cambio
+
+`python pruebas_todas.py` lanza a la vez todas las comprobaciones (necesita Node y `pip install jsonschema`). GitHub hace lo mismo en
+cada subida (`.github/workflows/pruebas.yml`), sin claves y sin publicar nada.
+
 ### El chat
 
 El chat se publica aparte, en la carpeta `chat/`, y no tiene dirección pública: solo se llega a él desde la página
@@ -82,11 +94,15 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
 
 - `servidor.py`: servidor del chat (`/api/chat`); en local sirve también `web/`. Acota el coste de cada pregunta.
 - `pruebas_servidor.py`: comprueba el servidor con un modelo simulado.
+- `8_actualizar.py`: añade los accidentes y la lluvia nuevos sin tocar el histórico.
+- `sitio.py`: páginas por carretera y datos abiertos en formatos estándar.
+- `pruebas_todas.py`: lanza todas las pruebas. `pruebas_datos.py` comprueba los datos antes de publicarlos; `pruebas_sitio.py`, las páginas,
+  los enlaces y los datos abiertos; `pruebas_ahora.mjs`, las incidencias en vivo.
 - `chat/`: puerta del chat en Cloudflare (topes, verificación antibots y contenedor) y `Dockerfile` del servidor.
 - `functions/api/`: pasa `/api/*` de la página a la puerta del chat.
 - `agente.py`: prompt y modelo.
 - `tools.py`: las siete herramientas.
-- `datos/`: los tres CSV que usa la app, ya generados.
+- `datos/`: los datos que usa la app, ya generados. `datos_prueba/`: copia fija para las pruebas.
 - `1_descargar_accidentes.py` y `2_preparar_datos.py`: regeneran `datos/` desde las fuentes, sin claves.
 - `4_descargar_trafico.py` y `5_cruces.py`: descargan el tráfico medido cada 30 minutos (Gipuzkoa Irekia) y calculan
   `datos/cruces.json` (lluvia por vehículo-km, estado de la calzada por hora, riesgo por franja, desprendimientos y

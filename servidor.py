@@ -127,8 +127,15 @@ async def chat(request):
     })
 
 
+class Web(StaticFiles):
+    """Como Cloudflare Pages: /carreteras sirve carreteras.html."""
+    def lookup_path(self, path):
+        r = super().lookup_path(path)
+        return r if r[1] else super().lookup_path(path + ".html")
+
+
 rutas = [Route("/api/estado", estado, methods=["GET"]), Route("/api/chat", chat, methods=["POST"])]
 WEB = Path(__file__).parent / "web"
 if WEB.is_dir():  # en local se sirve también la página; en el contenedor solo existe la API
-    rutas.append(Mount("/", StaticFiles(directory=WEB, html=True)))
+    rutas.append(Mount("/", Web(directory=WEB, html=True)))
 app = Starlette(routes=rutas)

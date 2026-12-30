@@ -1,0 +1,371 @@
+"""Páginas por carretera y datos abiertos en formatos estándar, a partir de los mismos cálculos que usa el asistente.
+Son ficheros estáticos dentro de web/. Los escribe 3_generar_web.py; pruebas_sitio.py los comprueba. Sin red ni claves."""
+import json
+import re
+from html import escape
+
+import pandas as pd
+
+import tools
+from tools import ANUARIO, DIAS, FIN, MIN_TASA, PERIODO, SUMAS, TRAFICO, fecha_texto
+
+SITIO = "https://atlas.javiergarciatercero.es"
+CC, ODBL = "https://creativecommons.org/licenses/by/4.0/", "https://opendatacommons.org/licenses/odbl/1-0/"
+IMD = "https://www.gipuzkoairekia.eus"
+NOMBRE = re.compile(r"[A-Z]+-\d+[A-Z]?")   # deja fuera los ramales de enlace del anuario (GI-636-H, N-1-445)
+MIN_LLUVIA = 40     # accidentes para comparar días con y sin lluvia, el mismo mínimo que por tipo de accidente
+MIN_VICTIMAS = 5    # accidentes con víctimas para dar página a una carretera que el registro no cubre
+CLASES = {"alta": "Por encima", "baja": "Por debajo", "no_concluyente": "No se distingue"}
+CLASES_API = {"alta": "por_encima", "baja": "por_debajo", "no_concluyente": "no_se_distingue"}
+
+
+def num(v, dec=0):
+    return f"{v:,.{dec}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+
+
+def cuantos(n, uno, varios):
+    return f"{num(n)} {uno if n == 1 else varios}"
+
+
+def tramos():
+    """Una fila por km con accidentes: las mismas cifras que el mapa sin filtros."""
+    a = tools._accidentes().dropna(subset=["road", "km"])
+    ind = tools._tramos().set_index(["road", "km"])
+    filas = []
+    for (road, km), g in a.groupby(["road", "km"]):
+        i, n = ind.loc[(road, km)], len(g)
+        imd = None if pd.isna(i.imd) else float(i.imd)
+        f = {"carretera": road, "km": int(km), "accidentes": n, "imd": imd, "tasa": None, "ic": None, "clase": None,
+             "lat": round(float(g.latitude.mean()), 5), "lon": round(float(g.longitude.mean()), 5),
+             "municipio": None, "hospital": i.hospital, "min": float(i.min_hospital)}
+        m = g.cityTown.dropna().value_counts()
+        if len(m):
+            f["municipio"] = sorted(m[m == m.max()].index)[0]   # el más frecuente; en empate, por orden alfabético
+        if imd and n >= MIN_TASA:
+            t, lo, hi = tools._tasa(n, imd)
+            f["tasa"], f["ic"] = round(t, 2), [round(lo, 2), round(hi, 2)]
+            f["clase"] = tools._clase(imd, f["ic"])
+        filas.append(f)
+    return filas
+
+
+# ---------- datos abiertos ----------
+
+def publico(t):
+    """Los campos de un tramo que se publican. Sin minutos al hospital: derivan de OpenStreetMap y van aparte, con ODbL."""
+    return {"km": t["km"], "municipio": t["municipio"], "accidentes": t["accidentes"],
+            "vehiculos_dia": None if t["imd"] is None else round(t["imd"]), "tasa": t["tasa"], "tasa_ic95": t["ic"],
+            "comparacion": CLASES_API.get(t["clase"]), "latitud": t["lat"], "longitud": t["lon"]}
+
+
+def cabecera():
+    return {"periodos": [list(p) for p in tools.PERIODOS], "dias_observados": DIAS, "actualizado": PERIODO["actualizado"],
+            "licencia": CC, "atribucion": "ATLAS (GIE Labs), con datos de Open Data Euskadi y Gipuzkoa Irekia"}
+
+
+def ficha(road, filas):
+    a = tools._accidentes()
+    a = a[a.road == road]
+    r = tools._lluvia(road) if len(a) >= MIN_LLUVIA else ""
+    return {"carretera": road, **cabecera(), "accidentes": len(a),
+            "por_anio": {k: int(v) for k, v in a.fecha.str[:4].value_counts().sort_index().items()},
+            "por_tipo": {k: int(v) for k, v in a.cause.value_counts().sort_index().sort_values(ascending=False, kind="stable").items()},
+            "lluvia": None if isinstance(r, str) else {"razon": round(r["razon"], 2), "ic95": [round(r["ic_inf"], 2), round(r["ic_sup"], 2)],
+                                                       "accidentes_con_lluvia": r["acc_lluvia"], "accidentes_sin_lluvia": r["acc_seco"]},
+            "tramos": [publico(t) for t in filas]}
+
+
+def geojson(ts):
+    return {"type": "FeatureCollection", **cabecera(), "features": [
+        {"type": "Feature", "id": f"{t['carretera']}_{t['km']}", "geometry": {"type": "Point", "coordinates": [t["lon"], t["lat"]]},
+         "properties": {"carretera": t["carretera"], **{k: v for k, v in publico(t).items() if k not in ("latitud", "longitud")}}} for t in ts]}
+
+
+def openapi():
+    nulo = lambda tipo, **k: {"type": [tipo, "null"], **k}
+    ic = {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "Intervalo de confianza del 95 %: límite inferior y superior."}
+    tramo = {"km": {"type": "integer", "description": "Punto kilométrico: el tramo va de ese km al siguiente."},
+             "municipio": nulo("string", description="Municipio más frecuente en los accidentes del tramo."),
+             "accidentes": {"type": "integer"}, "vehiculos_dia": nulo("integer", description="Intensidad media diaria. null si no hay dato."),
+             "tasa": nulo("number", description=f"Accidentes por millón de vehículos-km. null con menos de {MIN_TASA} accidentes o sin dato de tráfico."),
+             "tasa_ic95": ic, "comparacion": {"type": ["string", "null"], "enum": [*CLASES_API.values(), None],
+                                              "description": "El intervalo de la tasa frente a la tasa conjunta de las vías con tráfico parecido."}}
+    comun = {"periodos": {"type": "array", "items": {"type": "array", "items": {"type": "string", "format": "date"}}, "description": "Fechas con registro en la fuente."},
+             "dias_observados": {"type": "integer"}, "actualizado": {"type": "string", "format": "date"},
+             "licencia": {"type": "string", "format": "uri"}, "atribucion": {"type": "string"}}
+    obj = lambda p, req=None: {"type": "object", "required": req or list(p), "properties": p}
+    lista = lambda x: {"type": "array", "items": x}
+    contadores = {"type": "object", "additionalProperties": {"type": "integer"}}
+    ref = lambda n: {"$ref": f"#/components/schemas/{n}"}
+    ok = lambda n, tipo="application/json": {"200": {"description": "Correcto", "content": {tipo: {"schema": ref(n)}}}}
+    return {
+        "openapi": "3.1.0",
+        "info": {"title": "Datos abiertos de ATLAS", "version": "1.0.0", "license": {"name": "CC BY 4.0", "url": CC},
+                 "description": "Accidentes registrados en las carreteras de Gipuzkoa por tramo de 1 km, con el tráfico y la tasa. Son ficheros "
+                                "estáticos, sin clave ni registro, que se actualizan cada semana. El número de accidentes no mide el peligro, "
+                                "y con intervalos solapados no se puede decir qué tramo es más peligroso."},
+        "servers": [{"url": SITIO}],
+        "paths": {
+            "/v1/carreteras.json": {"get": {"operationId": "carreteras", "summary": "Carreteras con accidentes registrados", "responses": ok("Carreteras")}},
+            "/v1/carreteras/{carretera}.json": {"get": {
+                "operationId": "carretera", "summary": "Una carretera: accidentes por año y tipo, lluvia y tramos de 1 km",
+                "parameters": [{"name": "carretera", "in": "path", "required": True, "schema": {"type": "string"}, "example": "N-1",
+                                "description": "Nombre tal como aparece en /v1/carreteras.json, en mayúsculas."}],
+                "responses": {**ok("Carretera"), "404": {"description": "La carretera no está en el registro"}}}},
+            "/v1/tramos.geojson": {"get": {"operationId": "tramos", "summary": "Todos los tramos de 1 km con accidentes, en GeoJSON",
+                                           "responses": ok("Tramos", "application/geo+json")}}},
+        "components": {"schemas": {
+            "Carreteras": obj({**comun, "carreteras": lista(obj({"carretera": {"type": "string"}, "accidentes": {"type": "integer"},
+                               "tramos": {"type": "integer"}, "datos": {"type": "string", "format": "uri"}, "pagina": {"type": "string", "format": "uri"}}))}),
+            "Carretera": obj({"carretera": {"type": "string"}, **comun, "accidentes": {"type": "integer"}, "por_anio": contadores, "por_tipo": contadores,
+                              "lluvia": {"type": ["object", "null"], "description": "Veces más accidentes por día con 1 mm o más que sin lluvia. Asociación, no causa. null con menos de " + str(MIN_LLUVIA) + " accidentes.",
+                                         "properties": {"razon": {"type": "number"}, "ic95": ic, "accidentes_con_lluvia": {"type": "integer"},
+                                                        "accidentes_sin_lluvia": {"type": "integer"}}},
+                              "tramos": lista(obj({**tramo, "latitud": {"type": "number"}, "longitud": {"type": "number"}}))}),
+            "Tramos": obj({"type": {"const": "FeatureCollection"}, **comun, "features": lista(obj({
+                "type": {"const": "Feature"}, "id": {"type": "string"},
+                "geometry": obj({"type": {"const": "Point"}, "coordinates": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}}),
+                "properties": obj({"carretera": {"type": "string"}, **tramo})}))})}}}
+
+
+def dcat():
+    """Catálogo DCAT 3 en JSON-LD, con el vocabulario europeo de temas, frecuencias y formatos."""
+    ue = "http://publications.europa.eu/resource/authority/"
+    es = lambda t: {"@language": "es", "@value": t}
+    fecha = lambda f: {"@type": "xsd:date", "@value": f}
+    tipos = {"csv": ("text/csv", "CSV"), "geojson": ("application/geo+json", "GEOJSON"), "json": ("application/json", "JSON")}
+
+    def dist(ruta, titulo, licencia=CC):
+        mime, formato = tipos[ruta.rsplit(".", 1)[1]]
+        return {"@type": "dcat:Distribution", "@id": f"{SITIO}{ruta}", "dct:title": es(titulo), "dcat:accessURL": {"@id": f"{SITIO}/datos-abiertos"},
+                "dcat:downloadURL": {"@id": f"{SITIO}{ruta}"}, "dct:license": {"@id": licencia},
+                "dcat:mediaType": {"@id": f"https://www.iana.org/assignments/media-types/{mime}"}, "dct:format": {"@id": f"{ue}file-type/{formato}"}}
+
+    def conjunto(ident, titulo, texto, claves, fuentes, dists, desde, hasta, frecuencia="WEEKLY"):
+        return {"@type": "dcat:Dataset", "@id": f"{SITIO}/datos-abiertos#{ident}", "dct:identifier": ident, "dct:title": es(titulo),
+                "dct:description": es(texto), "dcat:keyword": [es(c) for c in claves], "dcat:theme": {"@id": f"{ue}data-theme/TRAN"},
+                "dct:publisher": {"@id": f"{SITIO}/#gie-labs"}, "dct:language": {"@id": f"{ue}language/SPA"},
+                "dct:spatial": {"@id": "http://data.europa.eu/nuts/code/ES212"}, "dct:accrualPeriodicity": {"@id": f"{ue}frequency/{frecuencia}"},
+                "dct:temporal": {"@type": "dct:PeriodOfTime", "dcat:startDate": fecha(desde), "dcat:endDate": fecha(hasta)},
+                "dct:modified": fecha(PERIODO["actualizado"]), "dct:source": [{"@id": f} for f in fuentes], "dcat:distribution": dists}
+
+    inicio = tools.PERIODOS[0][0]
+    return {
+        "@context": {"dcat": "http://www.w3.org/ns/dcat#", "dct": "http://purl.org/dc/terms/", "foaf": "http://xmlns.com/foaf/0.1/", "xsd": "http://www.w3.org/2001/XMLSchema#"},
+        "@type": "dcat:Catalog", "@id": f"{SITIO}/datos-abiertos", "dct:title": es("Datos abiertos de ATLAS"),
+        "dct:description": es("Accidentes registrados en las carreteras de Gipuzkoa cruzados con tráfico, lluvia y hospitales."),
+        "dct:publisher": {"@type": "foaf:Agent", "@id": f"{SITIO}/#gie-labs", "foaf:name": "GIE Labs"}, "foaf:homepage": {"@id": f"{SITIO}/"},
+        "dct:license": {"@id": CC}, "dct:language": {"@id": f"{ue}language/SPA"}, "dct:modified": fecha(PERIODO["actualizado"]),
+        "dcat:service": {"@type": "dcat:DataService", "@id": f"{SITIO}/v1/openapi.json", "dct:title": es("API de datos de ATLAS"),
+                         "dcat:endpointURL": {"@id": f"{SITIO}/v1/"}, "dcat:endpointDescription": {"@id": f"{SITIO}/v1/openapi.json"},
+                         "dct:license": {"@id": CC}, "dcat:servesDataset": [{"@id": f"{SITIO}/datos-abiertos#tramos"}]},
+        "dcat:dataset": [
+            conjunto("tramos", "Tramos de 1 km: accidentes, tráfico y tasa",
+                     "Accidentes registrados por tramo de 1 km, vehículos al día y accidentes por millón de vehículos-km con su intervalo de confianza.",
+                     ["accidentes", "carreteras", "tráfico", "seguridad vial"], [TRAFICO, IMD],
+                     [dist("/v1/tramos.geojson", "Tramos (GeoJSON)"), dist("/v1/carreteras.json", "Lista de carreteras (JSON)"),
+                      dist("/datos/tramos_trafico_tasa.csv", "Tráfico y tasa por tramo (CSV)")], inicio, FIN),
+            conjunto("accidentes", "Accidentes registrados, con la lluvia de su estación más cercana",
+                     "Un accidente por fila: fecha y hora, tipo, carretera, km, municipio, coordenadas, lluvia y estado estimado de la calzada.",
+                     ["accidentes", "carreteras", "lluvia"], [TRAFICO, "https://opendata.euskadi.eus"], [dist("/datos/accidentes_gipuzkoa.csv", "Accidentes (CSV)")], inicio, FIN),
+            conjunto("lluvia", "Lluvia diaria por estación", "Precipitación diaria de las estaciones de Euskalmet más cercanas a los accidentes.",
+                     ["lluvia", "meteorología"], ["https://opendata.euskadi.eus"], [dist("/datos/lluvia_diaria_gipuzkoa.csv", "Lluvia diaria (CSV)")],
+                     inicio, tools.LLUVIA_HASTA, "MONTHLY"),
+            conjunto("hospitales", "Minutos en coche al hospital", "Minutos hasta el hospital más cercano y hasta el H. U. Donostia. No son tiempos de ambulancia.",
+                     ["hospitales", "carreteras"], ["https://www.openstreetmap.org"],
+                     [dist("/datos/tramos_minutos_hospital.csv", "Desde los tramos con accidentes (CSV)", ODBL),
+                      dist("/datos/kilometros_minutos_hospital.csv", "Desde cada kilómetro (CSV)", ODBL)], inicio, FIN, "IRREG"),
+            conjunto("kilometros", "Ficha de cada kilómetro", "Túneles, puentes, rotondas, enlaces, curvas, pendiente y tráfico de cada kilómetro.",
+                     ["carreteras", "trazado"], [IMD], [dist("/datos/kilometros_ficha.csv", "Ficha por kilómetro (CSV)")], inicio, FIN, "IRREG")]}
+
+
+# ---------- páginas ----------
+
+def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada):
+    t, d = escape(titulo), escape(descripcion)
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{t}</title>
+<meta name="description" content="{d}">
+<meta name="theme-color" content="#131211">
+<link rel="canonical" href="{SITIO}{ruta}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ATLAS">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:url" content="{SITIO}{ruta}">
+<meta property="og:image" content="{SITIO}/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ATLAS: ¿Dónde hay que actuar en las carreteras de Gipuzkoa?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="ancho">
+    <p class="marca"><a href="/">ATLAS</a> <span lang="en">Accident Trends and Location Analysis System</span></p>
+    <h1>{escape(encabezado)}</h1>
+    <p class="entrada">{entrada}</p>
+  </div>
+</header>
+<nav class="indice indice-corto" aria-label="ATLAS">
+  <ul class="ancho">
+    <li><a href="/">Mapa y asistente</a></li>
+    <li><a href="/carreteras">Carreteras</a></li>
+    <li><a href="/datos-abiertos">Datos abiertos</a></li>
+  </ul>
+</nav>
+<main class="ancho" id="contenido" tabindex="-1">
+{cuerpo}
+</main>
+<footer class="pie">
+  <div class="ancho">
+    <p>Datos actualizados el {fecha_texto(PERIODO['actualizado'])}, con accidentes hasta el {fecha_texto(FIN)}. Fuentes: Open Data Euskadi,
+      Gipuzkoa Irekia y © colaboradores de OpenStreetMap.</p>
+    <p>© 2026 GIE Labs. Textos y datos elaborados con licencia <a href="{CC}deed.es">CC BY 4.0</a>, salvo los minutos al hospital,
+      que derivan de OpenStreetMap y van con licencia ODbL 1.0.</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+def tabla(ident, titulo, columnas, filas):
+    """columnas: [(texto, es_numero)]; la primera celda de cada fila es su cabecera. Las celdas llegan ya escapadas."""
+    cab = "".join(f'<th scope="col"{" class=num" if n else ""}>{c}</th>' for c, n in columnas)
+    cuerpo = "\n".join("<tr>" + f'<th scope="row">{f[0]}</th>' + "".join(
+        f'<td{" class=num" if columnas[i][1] else ""}>{v}</td>' for i, v in enumerate(f) if i) + "</tr>" for f in filas)
+    return (f'<h2 id="{ident}">{titulo}</h2>\n<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="{ident}">\n<table>\n'
+            f"<thead><tr>{cab}</tr></thead>\n<tbody>\n{cuerpo}\n</tbody>\n</table>\n</div>")
+
+
+def barras(filas):
+    """Accidentes km a km a lo largo de la carretera. La tabla que sigue lleva las mismas cifras."""
+    ini, fin = filas[0]["km"], filas[-1]["km"]
+    total, tope = fin - ini + 1, max(f["accidentes"] for f in filas)
+    ancho, alto, base = max(900, total * 12), 190, 160
+    paso, y = (ancho - 40) / total, lambda n: round(base - 135 * n / tope, 1)
+    cada = next(c for c in (1, 2, 5, 10, 20, 50) if total / c <= 14)
+    s = [f'<line x1="34" x2="{ancho}" y1="{y(v)}" y2="{y(v)}"/><text x="28" y="{y(v) + 4}" text-anchor="end">{v}</text>' for v in sorted({0, tope})]
+    s += [f'<rect x="{34 + (f["km"] - ini) * paso + 1:.1f}" y="{y(f["accidentes"])}" width="{min(paso - 2, 40):.1f}" height="{base - y(f["accidentes"]):.1f}">'
+          f'<title>km {f["km"]}: {cuantos(f["accidentes"], "accidente", "accidentes")}</title></rect>' for f in filas]
+    s += [f'<text x="{34 + (k - ini) * paso + min(paso, 42) / 2:.1f}" y="{base + 18}" text-anchor="middle">{k}</text>' for k in range(ini, fin + 1) if k % cada == 0 or total == 1]
+    return (f'<div class="tabla-caja barras" tabindex="0" role="region" aria-label="Gráfico de accidentes por kilómetro. La tabla lleva las mismas cifras.">'
+            f'<svg viewBox="0 0 {ancho} {alto}" width="{ancho}" height="{alto}" aria-hidden="true">{"".join(s)}</svg></div>'
+            '<p class="nota">Accidentes registrados en cada punto kilométrico.</p>')
+
+
+def victimas(road):
+    v = tools._victimas()
+    v = v[v.road == road]
+    if v.empty:
+        return ""
+    t, anios = v.groupby("anio")[SUMAS].sum(), f"{tools._victimas().anio.min()} a {tools._victimas().anio.max()}"
+    filas = [[str(a), *(num(x) for x in r)] for a, r in zip(t.index, t.values.tolist())] + [["Total", *(num(x) for x in t.sum())]]
+    return tabla("victimas", "Accidentes con víctimas", [("Año", 0), ("Accidentes con víctimas", 1), ("Fallecidas", 1), ("Heridas graves", 1), ("Heridas leves", 1)], filas) + \
+        (f'\n<p class="nota">De {anios}, según el <a href="{ANUARIO}">Anuario Estadístico de Accidentes de Tráfico de Euskadi</a>. Es otra fuente y otro '
+         "periodo que el registro de incidencias, así que las dos cifras no se pueden restar ni sumar.</p>")
+
+
+def pagina_carretera(road, f, filas):
+    r, n = escape(road), f["accidentes"]
+    peor = sorted(filas, key=lambda t: (-t["accidentes"], t["km"]))[0]
+    desde = tools.PERIODOS[0][0][:4]
+    entrada = (f"<strong>{cuantos(n, 'accidente registrado', 'accidentes registrados')}</strong> desde {desde}, en {cuantos(len(filas), 'kilómetro distinto', 'kilómetros distintos')}."
+               + (f" El kilómetro con más accidentes es el <strong>{peor['km']}</strong>, con {peor['accidentes']}." if peor["accidentes"] >= MIN_TASA else ""))
+    p = [f'<p class="acciones"><a class="boton" href="/?carretera={r}&amp;min=1#t-decisiones">Ver la {r} en el mapa</a> '
+         f'<a class="boton" href="/v1/carreteras/{r}.json">Descargar sus datos (JSON)</a></p>']
+    if len(filas) > 1:
+        p.append('<h2 id="kilometros">Dónde ocurren</h2>\n' + barras(filas))
+    corredores = [c for c in tools._corredores() if c["road"] == road]
+    p.append(tabla("tramos", "Kilómetro a kilómetro", [("Km", 0), ("Municipio de la vía", 0), ("Accidentes", 1), ("Tasa por millón de vehículos-km (IC95)", 1),
+                   ("Frente a vías con tráfico parecido", 0), ("Vehículos al día", 1), ("Minutos al hospital más cercano", 1)],
+                   [[f"{r} km {t['km']}", escape(t["municipio"] or "sin dato"), num(t["accidentes"]),
+                     f"{num(t['tasa'], 2)} ({num(t['ic'][0], 2)}-{num(t['ic'][1], 2)})" if t["ic"] else
+                     "sin dato de tráfico" if t["imd"] is None else f"no se calcula con menos de {MIN_TASA} accidentes",
+                     CLASES.get(t["clase"], "—"), "sin dato" if t["imd"] is None else num(t["imd"]),
+                     f"{num(t['min'], 1)}<small>{escape(t['hospital'])}</small>"] for t in filas]))
+    p.append('<p class="nota">El número de accidentes indica dónde se concentran, no qué tramo es más peligroso: para eso hay que tener en cuenta el tráfico. '
+             "Si los intervalos de dos tramos se solapan, los datos no permiten decir cuál es más peligroso. Los minutos son en coche y sin tráfico: "
+             "no son tiempos de ambulancia.</p>")
+    for c in corredores:
+        p.append(f"<p>Del km {c['km_ini']} al {c['km_fin']}, seguidos: {c['n']} accidentes y una tasa de <strong>{num(c['tasa'], 2)}</strong> por millón de "
+                 f"vehículos-km (IC95 {num(c['ic'][0], 2)}-{num(c['ic'][1], 2)}). Frente a vías con tráfico parecido: {CLASES[c['clase']].lower()}.</p>")
+    if f["lluvia"]:
+        ll = f["lluvia"]
+        p.append(f'<h2 id="lluvia">Con lluvia</h2>\n<p>Por día con 1 mm de lluvia o más se registran <strong>{num(ll["razon"], 2)} veces</strong> los accidentes de un día '
+                 f'sin lluvia (IC95 {num(ll["ic95"][0], 2)}-{num(ll["ic95"][1], 2)}): {ll["accidentes_con_lluvia"]} con lluvia y {ll["accidentes_sin_lluvia"]} sin ella.'
+                 + (" El intervalo incluye el 1, así que con estos datos no se distingue una diferencia." if ll["ic95"][0] <= 1 <= ll["ic95"][1] else "")
+                 + f' Es una asociación, no una causa. Lluvia medida hasta el {fecha_texto(tools.LLUVIA_HASTA)}.</p>')
+    p.append(tabla("tipos", "Tipos de accidente", [("Tipo", 0), ("Accidentes", 1)], [[escape(k), num(v)] for k, v in f["por_tipo"].items()]))
+    p.append(victimas(road))
+    p.append(f'<p class="nota">Registro de incidencias de la <a href="{TRAFICO}">API de tráfico de Open Data Euskadi</a>, con '
+             f'<a href="/#t-metodo">estos límites</a>. Por año: ' + "; ".join(f"{k}, {num(v)}" for k, v in f["por_anio"].items())
+             + ". Los años no cubren los mismos meses, así que no son comparables.</p>")
+    return pagina(f"/carretera/{road}", f"Accidentes en la {road} · ATLAS",
+                  f"{cuantos(n, 'accidente registrado', 'accidentes registrados')} en la {road} (Gipuzkoa) desde {desde}, kilómetro a kilómetro, con el tráfico y los minutos al hospital.",
+                  "\n".join(x for x in p if x), f"Accidentes en la {road}", entrada)
+
+
+def pagina_solo_anuario(road):
+    v = tools._victimas()
+    n = int(v[v.road == road].accidentes_victimas.sum())
+    return pagina(f"/carretera/{road}", f"Accidentes con víctimas en la {road} · ATLAS",
+                  f"{num(n)} accidentes con víctimas en la {road} (Gipuzkoa) de {v.anio.min()} a {v.anio.max()}, según el anuario oficial.",
+                  f'<p>El registro de incidencias que usa el mapa de ATLAS <strong>no cubre la {escape(road)}</strong>. No significa que no tenga accidentes: '
+                  "el anuario oficial de tráfico recoge los que tuvieron víctimas.</p>\n" + victimas(road),
+                  f"Accidentes en la {road}", f"<strong>{num(n)} accidentes con víctimas</strong> de {v.anio.min()} a {v.anio.max()}.")
+
+
+def generar():
+    """Todos los ficheros del sitio que se calculan: {ruta dentro de web/: texto}."""
+    ts, js = tramos(), lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    por = {}
+    for t in ts:
+        por.setdefault(t["carretera"], []).append(t)
+    if malos := [r for r in por if not NOMBRE.fullmatch(r)]:
+        raise SystemExit(f"Nombres de carretera que no valen como dirección: {malos}")
+    v = tools._victimas().groupby("road").accidentes_victimas.sum()
+    solo_anuario = [r for r in v[v >= MIN_VICTIMAS].index if NOMBRE.fullmatch(r) and r not in por]
+    fichas = {r: ficha(r, filas) for r, filas in por.items()}
+    orden = sorted(por, key=lambda r: (-fichas[r]["accidentes"], r))
+    s = {f"v1/carreteras/{r}.json": js(f) for r, f in fichas.items()}
+    s["v1/carreteras.json"] = js({**cabecera(), "carreteras": [{"carretera": r, "accidentes": fichas[r]["accidentes"], "tramos": len(por[r]),
+                                                              "datos": f"{SITIO}/v1/carreteras/{r}.json", "pagina": f"{SITIO}/carretera/{r}"} for r in orden]})
+    s["v1/tramos.geojson"], s["v1/openapi.json"] = js(geojson(ts)), json.dumps(openapi(), ensure_ascii=False, indent=1)
+    s["catalogo.jsonld"] = json.dumps(dcat(), ensure_ascii=False, indent=1)
+    s |= {f"carretera/{r}.html": pagina_carretera(r, fichas[r], por[r]) for r in por}
+    s |= {f"carretera/{r}.html": pagina_solo_anuario(r) for r in solo_anuario}
+    enlace = lambda r: f'<a href="/carretera/{r}">{r}</a>'
+    s["carreteras.html"] = pagina(
+        "/carreteras", "Todas las carreteras · ATLAS", "Accidentes registrados en cada carretera de Gipuzkoa, con una página para cada una.",
+        tabla("registro", "Con accidentes en el registro", [("Carretera", 0), ("Accidentes registrados", 1), ("Kilómetros con accidentes", 1)],
+              [[enlace(r), num(fichas[r]["accidentes"]), num(len(por[r]))] for r in orden])
+        + '\n<p class="nota">Una carretera larga o con mucho tráfico tiene más accidentes sin ser por eso más peligrosa.</p>\n'
+        + tabla("anuario", "Solo en el anuario oficial", [("Carretera", 0), (f"Accidentes con víctimas, {tools._victimas().anio.min()}-{tools._victimas().anio.max()}", 1)],
+                [[enlace(r), num(int(v[r]))] for r in sorted(solo_anuario, key=lambda r: (-v[r], r))])
+        + '\n<p class="nota">El registro de incidencias no cubre estas carreteras. Las dos columnas de accidentes vienen de fuentes distintas y no se pueden comparar.</p>',
+        "Carretera a carretera", f"{len(por) + len(solo_anuario)} carreteras de Gipuzkoa, cada una con su página.")
+    rutas = ["/", "/carreteras", "/datos-abiertos"] + [f"/carretera/{r}" for r in sorted(list(por) + solo_anuario)]
+    s["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                        + "".join(f"<url><loc>{SITIO}{r}</loc><lastmod>{PERIODO['actualizado']}</lastmod></url>\n" for r in rutas) + "</urlset>\n")
+    return s
+
+
+def escribir(web):
+    s = generar()
+    for carpeta in ("carretera", "v1/carreteras"):    # fuera las de carreteras que ya no salen
+        for f in (web / carpeta).glob("*"):
+            if f"{carpeta}/{f.name}" not in s:
+                f.unlink()
+    for ruta, texto in s.items():
+        (web / ruta).parent.mkdir(parents=True, exist_ok=True)
+        (web / ruta).write_text(texto, encoding="utf-8", newline="\n")
+    return len(s)

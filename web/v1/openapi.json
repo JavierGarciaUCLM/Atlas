@@ -1,0 +1,484 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Datos abiertos de ATLAS",
+  "version": "1.0.0",
+  "license": {
+   "name": "CC BY 4.0",
+   "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "description": "Accidentes registrados en las carreteras de Gipuzkoa por tramo de 1 km, con el tráfico y la tasa. Son ficheros estáticos, sin clave ni registro, que se actualizan cada semana. El número de accidentes no mide el peligro, y con intervalos solapados no se puede decir qué tramo es más peligroso."
+ },
+ "servers": [
+  {
+   "url": "https://atlas.javiergarciatercero.es"
+  }
+ ],
+ "paths": {
+  "/v1/carreteras.json": {
+   "get": {
+    "operationId": "carreteras",
+    "summary": "Carreteras con accidentes registrados",
+    "responses": {
+     "200": {
+      "description": "Correcto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Carreteras"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/carreteras/{carretera}.json": {
+   "get": {
+    "operationId": "carretera",
+    "summary": "Una carretera: accidentes por año y tipo, lluvia y tramos de 1 km",
+    "parameters": [
+     {
+      "name": "carretera",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "N-1",
+      "description": "Nombre tal como aparece en /v1/carreteras.json, en mayúsculas."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Correcto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Carretera"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "La carretera no está en el registro"
+     }
+    }
+   }
+  },
+  "/v1/tramos.geojson": {
+   "get": {
+    "operationId": "tramos",
+    "summary": "Todos los tramos de 1 km con accidentes, en GeoJSON",
+    "responses": {
+     "200": {
+      "description": "Correcto",
+      "content": {
+       "application/geo+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Tramos"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Carreteras": {
+    "type": "object",
+    "required": [
+     "periodos",
+     "dias_observados",
+     "actualizado",
+     "licencia",
+     "atribucion",
+     "carreteras"
+    ],
+    "properties": {
+     "periodos": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date"
+       }
+      },
+      "description": "Fechas con registro en la fuente."
+     },
+     "dias_observados": {
+      "type": "integer"
+     },
+     "actualizado": {
+      "type": "string",
+      "format": "date"
+     },
+     "licencia": {
+      "type": "string",
+      "format": "uri"
+     },
+     "atribucion": {
+      "type": "string"
+     },
+     "carreteras": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "carretera",
+        "accidentes",
+        "tramos",
+        "datos",
+        "pagina"
+       ],
+       "properties": {
+        "carretera": {
+         "type": "string"
+        },
+        "accidentes": {
+         "type": "integer"
+        },
+        "tramos": {
+         "type": "integer"
+        },
+        "datos": {
+         "type": "string",
+         "format": "uri"
+        },
+        "pagina": {
+         "type": "string",
+         "format": "uri"
+        }
+       }
+      }
+     }
+    }
+   },
+   "Carretera": {
+    "type": "object",
+    "required": [
+     "carretera",
+     "periodos",
+     "dias_observados",
+     "actualizado",
+     "licencia",
+     "atribucion",
+     "accidentes",
+     "por_anio",
+     "por_tipo",
+     "lluvia",
+     "tramos"
+    ],
+    "properties": {
+     "carretera": {
+      "type": "string"
+     },
+     "periodos": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date"
+       }
+      },
+      "description": "Fechas con registro en la fuente."
+     },
+     "dias_observados": {
+      "type": "integer"
+     },
+     "actualizado": {
+      "type": "string",
+      "format": "date"
+     },
+     "licencia": {
+      "type": "string",
+      "format": "uri"
+     },
+     "atribucion": {
+      "type": "string"
+     },
+     "accidentes": {
+      "type": "integer"
+     },
+     "por_anio": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "por_tipo": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "lluvia": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "Veces más accidentes por día con 1 mm o más que sin lluvia. Asociación, no causa. null con menos de 40 accidentes.",
+      "properties": {
+       "razon": {
+        "type": "number"
+       },
+       "ic95": {
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Intervalo de confianza del 95 %: límite inferior y superior."
+       },
+       "accidentes_con_lluvia": {
+        "type": "integer"
+       },
+       "accidentes_sin_lluvia": {
+        "type": "integer"
+       }
+      }
+     },
+     "tramos": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "km",
+        "municipio",
+        "accidentes",
+        "vehiculos_dia",
+        "tasa",
+        "tasa_ic95",
+        "comparacion",
+        "latitud",
+        "longitud"
+       ],
+       "properties": {
+        "km": {
+         "type": "integer",
+         "description": "Punto kilométrico: el tramo va de ese km al siguiente."
+        },
+        "municipio": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "Municipio más frecuente en los accidentes del tramo."
+        },
+        "accidentes": {
+         "type": "integer"
+        },
+        "vehiculos_dia": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Intensidad media diaria. null si no hay dato."
+        },
+        "tasa": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "description": "Accidentes por millón de vehículos-km. null con menos de 5 accidentes o sin dato de tráfico."
+        },
+        "tasa_ic95": {
+         "type": [
+          "array",
+          "null"
+         ],
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Intervalo de confianza del 95 %: límite inferior y superior."
+        },
+        "comparacion": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "enum": [
+          "por_encima",
+          "por_debajo",
+          "no_se_distingue",
+          null
+         ],
+         "description": "El intervalo de la tasa frente a la tasa conjunta de las vías con tráfico parecido."
+        },
+        "latitud": {
+         "type": "number"
+        },
+        "longitud": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    }
+   },
+   "Tramos": {
+    "type": "object",
+    "required": [
+     "type",
+     "periodos",
+     "dias_observados",
+     "actualizado",
+     "licencia",
+     "atribucion",
+     "features"
+    ],
+    "properties": {
+     "type": {
+      "const": "FeatureCollection"
+     },
+     "periodos": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date"
+       }
+      },
+      "description": "Fechas con registro en la fuente."
+     },
+     "dias_observados": {
+      "type": "integer"
+     },
+     "actualizado": {
+      "type": "string",
+      "format": "date"
+     },
+     "licencia": {
+      "type": "string",
+      "format": "uri"
+     },
+     "atribucion": {
+      "type": "string"
+     },
+     "features": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "type",
+        "id",
+        "geometry",
+        "properties"
+       ],
+       "properties": {
+        "type": {
+         "const": "Feature"
+        },
+        "id": {
+         "type": "string"
+        },
+        "geometry": {
+         "type": "object",
+         "required": [
+          "type",
+          "coordinates"
+         ],
+         "properties": {
+          "type": {
+           "const": "Point"
+          },
+          "coordinates": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 2,
+           "maxItems": 2
+          }
+         }
+        },
+        "properties": {
+         "type": "object",
+         "required": [
+          "carretera",
+          "km",
+          "municipio",
+          "accidentes",
+          "vehiculos_dia",
+          "tasa",
+          "tasa_ic95",
+          "comparacion"
+         ],
+         "properties": {
+          "carretera": {
+           "type": "string"
+          },
+          "km": {
+           "type": "integer",
+           "description": "Punto kilométrico: el tramo va de ese km al siguiente."
+          },
+          "municipio": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Municipio más frecuente en los accidentes del tramo."
+          },
+          "accidentes": {
+           "type": "integer"
+          },
+          "vehiculos_dia": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "Intensidad media diaria. null si no hay dato."
+          },
+          "tasa": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Accidentes por millón de vehículos-km. null con menos de 5 accidentes o sin dato de tráfico."
+          },
+          "tasa_ic95": {
+           "type": [
+            "array",
+            "null"
+           ],
+           "items": {
+            "type": "number"
+           },
+           "minItems": 2,
+           "maxItems": 2,
+           "description": "Intervalo de confianza del 95 %: límite inferior y superior."
+          },
+          "comparacion": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "enum": [
+            "por_encima",
+            "por_debajo",
+            "no_se_distingue",
+            null
+           ],
+           "description": "El intervalo de la tasa frente a la tasa conjunta de las vías con tráfico parecido."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

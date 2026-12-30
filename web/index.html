@@ -6,6 +6,19 @@
 <title>ATLAS · Accidentes en las carreteras de Gipuzkoa</title>
 <meta name="description" content="Dónde se concentran los accidentes registrados en las carreteras de Gipuzkoa, cuánto aumentan con lluvia y a cuántos minutos queda un hospital. Datos abiertos desde 2023, actualizados cada semana.">
 <meta name="theme-color" content="#131211">
+<link rel="canonical" href="https://atlas.javiergarciatercero.es/">
+<link rel="alternate" type="application/ld+json" href="/catalogo.jsonld" title="Catálogo DCAT de los datos abiertos">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ATLAS">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="ATLAS · Accidentes en las carreteras de Gipuzkoa">
+<meta property="og:description" content="Dónde se concentran los accidentes registrados en las carreteras de Gipuzkoa, cuánto aumentan con lluvia y a cuántos minutos queda un hospital. Datos abiertos desde 2023, actualizados cada semana.">
+<meta property="og:url" content="https://atlas.javiergarciatercero.es/">
+<meta property="og:image" content="https://atlas.javiergarciatercero.es/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ATLAS: ¿Dónde hay que actuar en las carreteras de Gipuzkoa?">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="stylesheet" href="estilo.css">
@@ -121,6 +134,9 @@
     </form>
 
     <p id="resumen" class="resumen" role="status" aria-live="polite" tabindex="-1"></p>
+    <p class="acciones"><button type="button" id="copiar-enlace" class="boton">Copiar enlace a esta vista</button>
+      <a id="ver-ficha" class="boton" href="/carreteras">Ver todas las carreteras</a></p>
+    <p id="enlace-copiado" class="nota" role="status"></p>
 
     <div id="mapa" role="region" aria-label="Mapa de tramos. La misma información está en la tabla que sigue."></div>
     <p class="nota" id="leyenda"></p>
@@ -487,6 +503,8 @@
       <li>La comprobación antibots y las teselas del mapa son servicios de terceros (Cloudflare y OpenStreetMap).</li>
     </ul>
     <h3>Descarga los datos</h3>
+    <p>También en GeoJSON y JSON, con una API abierta y un catálogo DCAT: <a href="/datos-abiertos">datos abiertos de ATLAS</a>.
+      Y con <a href="/carreteras">una página por carretera</a>.</p>
     <ul>
       <li><a href="datos/accidentes_gipuzkoa.csv" download>Accidentes con su lluvia (CSV)</a></li>
       <li><a href="datos/tramos_trafico_tasa.csv" download>Tramos: tráfico y tasa (CSV)</a></li>

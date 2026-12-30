@@ -30,19 +30,17 @@ jobs:
         with: { python-version: "3.14", cache: pip }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
         with: { node-version: "24" }
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt jsonschema==4.26.0
       - name: Descargar lo nuevo
         run: python 8_actualizar.py && python 3_generar_web.py
-      - name: Comprobar los datos
-        run: python pruebas_datos.py
-      - name: Comprobar el código
-        run: python pruebas.py && python pruebas_servidor.py && node chat/pruebas_limites.mjs && node chat/pruebas_contenedor.mjs && node pruebas_ahora.mjs
+      - name: Comprobar los datos y el código
+        run: python pruebas_todas.py
       - name: Guardar los datos
         if: env.PUBLICAR == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add datos web/datos web/datos.json
+          git add datos web
           git commit -m "Datos: actualización semanal"
           git push
       - name: Publicar el asistente

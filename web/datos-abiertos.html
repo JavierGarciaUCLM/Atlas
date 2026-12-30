@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos abiertos · ATLAS</title>
+<meta name="description" content="Accidentes por tramo de 1 km en las carreteras de Gipuzkoa, con tráfico y tasa, en GeoJSON, JSON y CSV. Sin clave ni registro.">
+<meta name="theme-color" content="#131211">
+<link rel="canonical" href="https://atlas.javiergarciatercero.es/datos-abiertos">
+<link rel="alternate" type="application/ld+json" href="/catalogo.jsonld" title="Catálogo DCAT">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ATLAS">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Datos abiertos · ATLAS">
+<meta property="og:description" content="Accidentes por tramo de 1 km en las carreteras de Gipuzkoa, con tráfico y tasa. Sin clave ni registro.">
+<meta property="og:url" content="https://atlas.javiergarciatercero.es/datos-abiertos">
+<meta property="og:image" content="https://atlas.javiergarciatercero.es/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ATLAS: ¿Dónde hay que actuar en las carreteras de Gipuzkoa?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="ancho">
+    <p class="marca"><a href="/">ATLAS</a> <span lang="en">Accident Trends and Location Analysis System</span></p>
+    <h1>Datos abiertos</h1>
+    <p class="entrada">ATLAS se hace con datos abiertos y devuelve los suyos: limpios, cruzados y por tramo de 1 km. Sin clave ni registro.</p>
+  </div>
+</header>
+<nav class="indice indice-corto" aria-label="ATLAS">
+  <ul class="ancho">
+    <li><a href="/">Mapa y asistente</a></li>
+    <li><a href="/carreteras">Carreteras</a></li>
+    <li><a href="/datos-abiertos">Datos abiertos</a></li>
+  </ul>
+</nav>
+<main class="ancho" id="contenido" tabindex="-1">
+  <h2 id="mapas">Para mapas y hojas de cálculo</h2>
+  <ul>
+    <li><a href="/v1/tramos.geojson" download>Tramos con accidentes, tráfico y tasa (GeoJSON)</a>. Se abre en QGIS y en otros programas de mapas.</li>
+    <li><a href="/datos/tramos_trafico_tasa.csv" download>Tramos: tráfico y tasa (CSV)</a></li>
+    <li><a href="/datos/accidentes_gipuzkoa.csv" download>Accidentes con su lluvia (CSV)</a></li>
+    <li><a href="/datos/lluvia_diaria_gipuzkoa.csv" download>Lluvia diaria por estación (CSV)</a></li>
+    <li><a href="/datos/kilometros_ficha.csv" download>Ficha de cada kilómetro (CSV)</a></li>
+    <li><a href="/datos/tramos_minutos_hospital.csv" download>Minutos al hospital desde los tramos con accidentes (CSV, licencia ODbL)</a></li>
+    <li><a href="/datos/kilometros_minutos_hospital.csv" download>Minutos al hospital desde cada kilómetro (CSV, licencia ODbL)</a></li>
+  </ul>
+  <h2 id="api">Para programas</h2>
+  <p>Direcciones fijas que devuelven JSON y se pueden leer desde cualquier web:</p>
+  <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="api">
+    <table>
+      <thead><tr><th scope="col">Dirección</th><th scope="col">Qué devuelve</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="/v1/carreteras.json">/v1/carreteras.json</a></th><td>La lista de carreteras con accidentes registrados.</td></tr>
+        <tr><th scope="row"><a href="/v1/carreteras/N-1.json">/v1/carreteras/N-1.json</a></th><td>Una carretera: accidentes por año y tipo, lluvia y cada tramo de 1 km. Cambia N-1 por otra de la lista.</td></tr>
+        <tr><th scope="row"><a href="/v1/tramos.geojson">/v1/tramos.geojson</a></th><td>Todos los tramos con sus coordenadas.</td></tr>
+        <tr><th scope="row"><a href="/v1/openapi.json">/v1/openapi.json</a></th><td>La descripción de la API en el estándar OpenAPI 3.1.</td></tr>
+        <tr><th scope="row"><a href="/catalogo.jsonld">/catalogo.jsonld</a></th><td>El catálogo de los datos en el estándar DCAT, para otros portales de datos abiertos.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2 id="condiciones">Cómo usarlos</h2>
+  <ul>
+    <li>Licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>: puedes usarlos para lo que quieras, también
+      para fines comerciales, citando «ATLAS (GIE Labs), con datos de Open Data Euskadi y Gipuzkoa Irekia».</li>
+    <li>Los minutos al hospital derivan de OpenStreetMap y van con licencia <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
+      (© colaboradores de OpenStreetMap).</li>
+    <li>Se actualizan cada semana. Cada fichero JSON lleva la fecha y los periodos que cubre.</li>
+    <li>El número de accidentes no mide el peligro de un tramo. Antes de usarlos, lee <a href="/#t-metodo">el método y los límites</a>.</li>
+    <li>Las víctimas y los radares no se ofrecen aquí porque sus páginas de origen no declaran una licencia abierta. Las víctimas están en
+      el <a href="https://www.trafikoa.euskadi.eus/anuario-estadistico-de-accidentes-de-trafico/webtraf00-content/es/">anuario oficial</a>.</li>
+  </ul>
+</main>
+<footer class="pie">
+  <div class="ancho">
+    <p>© 2026 GIE Labs. El código de ATLAS también es abierto, con licencia MIT: <a href="https://github.com/JavierGarciaUCLM/atlas">github.com/JavierGarciaUCLM/atlas</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

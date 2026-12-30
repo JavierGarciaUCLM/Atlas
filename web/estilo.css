@@ -137,6 +137,17 @@ select, input[type=number] {
 .leyenda i { display: block; width: 10rem; height: .6rem; margin: .25rem 0; border: 1px solid var(--tinta); }
 .leyenda div { display: flex; justify-content: space-between; }
 
+.acciones { display: flex; flex-wrap: wrap; gap: .5rem; max-width: none; }
+a.boton { display: inline-flex; align-items: center; text-decoration: none; }
+#enlace-copiado:empty { display: none; }
+.marca a { color: inherit; font-weight: inherit; text-decoration: none; }
+.indice-corto ul { justify-content: flex-start; gap: 1.75rem; }
+.barras { padding: .75rem .5rem .25rem; }
+.barras svg { display: block; }
+.barras rect { fill: var(--oxido); }
+.barras line { stroke: var(--linea); }
+.barras text { fill: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; }
+
 /* ---------- tablas ---------- */
 .tabla-caja { overflow-x: auto; border: 2px solid var(--tinta); border-radius: var(--radio); margin: .5rem 0; background: var(--ficha); }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }

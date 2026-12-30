@@ -7,7 +7,7 @@
   "carreteras": 30,
   "semanas": 167,
   "vkm_millones": 5397,
-  "accidentes_periodo": 3224,
+  "accidentes_periodo": 3223,
   "accidentes_medidos": 1762,
   "por_carretera": {
    "N-1": 949,
@@ -353,24 +353,24 @@
  },
  "lluvia_trafico": {
   "estaciones": 80,
-  "dias_estacion": 39234,
+  "dias_estacion": 39198,
   "acc_lluvia": 913,
-  "acc_seco": 703,
+  "acc_seco": 702,
   "vkm_lluvia_millones": 973.1,
-  "vkm_seco_millones": 1746.6,
+  "vkm_seco_millones": 1744.8,
   "razon_vkm": 2.33,
   "ic": [
-   2.09,
+   2.08,
    2.61
   ],
-  "razon_dia": 2.19,
+  "razon_dia": 2.18,
   "trafico_lluvia_sobre_seco": 0.96
  },
  "calzada": {
   "filas": [
    {
     "estado": "Seca",
-    "acc": 1760,
+    "acc": 1759,
     "horas": 335908,
     "razon": 1.0,
     "ic": null
@@ -392,7 +392,7 @@
     "razon": 2.4,
     "ic": [
      2.09,
-     2.72
+     2.73
     ]
    },
    {
@@ -426,13 +426,13 @@
     ]
    }
   ],
-  "accidentes": 3088
+  "accidentes": 3087
  },
  "peligros": {
   "recuento": {
    "Avería": 4790,
-   "Desprendimiento": 2516,
-   "Caída de objetos": 1527,
+   "Desprendimiento": 2518,
+   "Caída de objetos": 1528,
    "Gasoil": 401,
    "Aceite": 178,
    "Agua": 171,
@@ -444,8 +444,8 @@
   "desprendimientos": [
    {
     "banda": "Sin lluvia",
-    "casos": 504,
-    "dias": 8830,
+    "casos": 503,
+    "dias": 8813,
     "razon": 1.0,
     "ic": null
    },
@@ -456,7 +456,7 @@
     "razon": 1.63,
     "ic": [
      1.26,
-     2.09
+     2.05
     ]
    },
    {
@@ -465,36 +465,36 @@
     "dias": 2836,
     "razon": 3.49,
     "ic": [
-     2.61,
-     4.57
+     2.56,
+     4.59
     ]
    },
    {
     "banda": "De 20 a 50 mm",
     "casos": 487,
     "dias": 915,
-    "razon": 9.32,
+    "razon": 9.33,
     "ic": [
-     6.75,
-     12.54
+     6.67,
+     12.32
     ]
    },
    {
     "banda": "50 mm o más",
     "casos": 195,
     "dias": 121,
-    "razon": 28.23,
+    "razon": 28.24,
     "ic": [
-     15.99,
-     42.36
+     16.5,
+     42.18
     ]
    }
   ],
   "averias": [
    {
     "banda": "Sin lluvia",
-    "casos": 2216,
-    "dias": 8830,
+    "casos": 2213,
+    "dias": 8813,
     "razon": 1.0,
     "ic": null
    },
@@ -504,7 +504,7 @@
     "dias": 6045,
     "razon": 0.88,
     "ic": [
-     0.82,
+     0.81,
      0.96
     ]
    },
@@ -515,7 +515,7 @@
     "razon": 0.98,
     "ic": [
      0.89,
-     1.09
+     1.08
     ]
    },
    {
@@ -524,7 +524,7 @@
     "dias": 915,
     "razon": 0.97,
     "ic": [
-     0.8,
+     0.82,
      1.14
     ]
    },
@@ -534,8 +534,8 @@
     "dias": 121,
     "razon": 1.09,
     "ic": [
-     0.71,
-     1.47
+     0.72,
+     1.44
     ]
    }
   ],
@@ -687,9 +687,9 @@
    {
     "road": "N-1",
     "km": 449,
-    "n": 14,
+    "n": 15,
     "lat": 43.23555,
-    "lon": -2.02921,
+    "lon": -2.02917,
     "municipio": "Andoain"
    },
    {
@@ -1311,10 +1311,10 @@
   "frente_al_resto": {
    "razon": 1.8,
    "ic": [
-    1.38,
-    2.23
+    1.39,
+    2.27
    ],
-   "dias_base": 403,
+   "dias_base": 402,
    "por_dia_base": 2.84
   },
   "frente_a_lluvia": {
@@ -1329,7 +1329,7 @@
   "puertos": 30
  },
  "encadenados": {
-  "accidentes": 3331,
+  "accidentes": 3333,
   "encadenados": 91,
   "control_medio": 19.2,
   "control": [
