@@ -52,7 +52,7 @@
       <label>Mínimo de accidentes por tramo <input id="f-min" type="number" min="1" max="50" value="5" inputmode="numeric"></label>
     </form>
 
-    <p id="resumen" class="resumen" role="status" aria-live="polite"></p>
+    <p id="resumen" class="resumen" role="status" aria-live="polite" tabindex="-1"></p>
 
     <div id="mapa" role="region" aria-label="Mapa de tramos. La misma información está en la tabla que sigue."></div>
     <p class="nota" id="leyenda"></p>
@@ -73,6 +73,28 @@
     </div>
     <p><button type="button" id="ver-todos" class="boton" hidden></button></p>
     <p class="nota" id="nota-vista"></p>
+  </section>
+
+  <section id="chat" aria-labelledby="t-chat" hidden>
+    <h2 id="t-chat">Pregunta a ATLAS</h2>
+    <p>Un asistente consulta estos mismos datos y te responde con cifras, fuentes y límites. Puedes preguntar por una
+      carretera, un municipio, la lluvia o los hospitales.</p>
+    <div id="chat-ejemplos" class="ejemplos" role="group" aria-label="Preguntas de ejemplo">
+      <button type="button" class="boton">¿Hay más accidentes cuando llueve en la N-1?</button>
+      <button type="button" class="boton">¿Qué tramos con más accidentes quedan más lejos de un hospital?</button>
+      <button type="button" class="boton">¿En qué tramos es mayor la tasa por vehículo-km?</button>
+      <button type="button" class="boton">¿A qué horas hay más accidentes en la N-634?</button>
+    </div>
+    <div id="chat-mensajes" class="mensajes"></div>
+    <p id="chat-estado" class="oculto" role="status" aria-live="polite"></p>
+    <form id="chat-formulario" class="chat-formulario">
+      <label for="chat-pregunta">Tu pregunta</label>
+      <textarea id="chat-pregunta" rows="2" maxlength="500" required></textarea>
+      <button type="submit" id="chat-enviar" class="boton boton-principal">Preguntar</button>
+    </form>
+    <p class="nota">Las respuestas las redacta un modelo de inteligencia artificial (Claude, de Anthropic) y pueden
+      contener errores; las cifras salen de las herramientas de ATLAS, no del modelo. Tu pregunta se envía a Anthropic
+      para generar la respuesta: no escribas datos personales.</p>
   </section>
 
   <section aria-labelledby="t-lluvia">

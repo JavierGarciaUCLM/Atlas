@@ -1,4 +1,5 @@
 import {calcularTramos, accidentesPorMunicipio} from './calculo.js';
+import {iniciarChat} from './chat.js';
 
 const UDALMAP = 'https://api.euskadi.eus/udalmap/indicators/';
 const FILAS = 15;
@@ -22,6 +23,21 @@ function filtros() {
     carretera: $('f-carretera').value, causa: $('f-causa').value, anio: Number($('f-anio').value),
     lluvia: Number($('f-lluvia').value), min: Math.min(50, Math.max(1, Math.round(Number($('f-min').value)) || 1)),
   };
+}
+
+// Aplica al mapa y a la tabla los filtros que propone el asistente, ignorando los valores que no existan
+function verMapa(f) {
+  const elegir = (id, valor) => { if ([...$(id).options].some(o => o.value === String(valor))) $(id).value = String(valor); };
+  document.querySelector(`input[name=vista][value=${f.vista === 'tasa' ? 'tasa' : 'accidentes'}]`).checked = true;
+  elegir('f-carretera', f.carretera || '');
+  elegir('f-causa', D.causas.find(c => c.toLowerCase() === String(f.causa).toLowerCase()) || '');
+  elegir('f-anio', f.anio || 0);
+  elegir('f-lluvia', f.vista === 'tasa' ? -1 : f.lluvia >= 10 ? 10 : f.lluvia >= 0 ? 1 : -1);
+  $('f-min').value = Math.min(50, Math.max(1, Math.round(Number(f.min)) || 5));
+  todos = false;
+  pintar();
+  $('decisiones').scrollIntoView();
+  $('resumen').focus();
 }
 
 function color(f) {
@@ -245,6 +261,7 @@ async function iniciar() {
   pintar();
   pintarLluvia();
   cargarUdalmap();
+  iniciarChat(verMapa);
 }
 
 iniciar().catch(e => {

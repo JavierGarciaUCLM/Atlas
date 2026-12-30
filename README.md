@@ -12,19 +12,23 @@ En Windows (PowerShell):
 
     python -m venv .venv
     .\.venv\Scripts\python -m pip install -r requirements.txt
-    .\.venv\Scripts\python pruebas.py          # todas las comprobaciones deben salir OK; no usa ningún LLM
+    .\.venv\Scripts\python pruebas.py            # todas las comprobaciones deben salir OK; no usa ningún LLM
+    .\.venv\Scripts\python pruebas_servidor.py   # el chat con un modelo simulado; tampoco usa ningún LLM
     $env:ATLAS_MODELO = "anthropic:claude-haiku-5-5"
     $env:ANTHROPIC_API_KEY = "tu_clave"
-    .\.venv\Scripts\python -m streamlit run app.py
+    .\.venv\Scripts\python -m uvicorn servidor:app --port 8000
+
+Abre http://127.0.0.1:8000: es la misma página, con la sección «Pregunta a ATLAS». Sin las dos variables, la página
+funciona igual pero sin esa sección.
 
 En Linux o macOS:
 
     python -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
-    python pruebas.py
+    python pruebas.py && python pruebas_servidor.py
     export ATLAS_MODELO="anthropic:claude-haiku-5-5"
     export ANTHROPIC_API_KEY="tu_clave"
-    streamlit run app.py
+    python -m uvicorn servidor:app --port 8000
 
 Para usar otro proveedor, instala su paquete de LangChain y cambia ATLAS_MODELO.
 
@@ -41,12 +45,13 @@ el despliegue. Para usar un subdominio propio con el DNS en otro proveedor: prim
 Cloudflare (proyecto → Custom domains) y después se crea en el proveedor de DNS un registro CNAME que apunte a la
 dirección `pages.dev`. `web/_headers` fija las cabeceras de seguridad.
 
-El chat todavía se ejecuta aparte con Streamlit (`app.py`) y necesita `ATLAS_MODELO` y `ANTHROPIC_API_KEY`.
-Nunca subas la clave y ponle un límite de gasto.
+El chat todavía no está publicado: de momento solo funciona en local con `servidor.py`.
+Nunca subas la clave y ponle un límite de gasto en la consola del proveedor.
 
 ## Archivos
 
-- `app.py`: la web (mapa y chat).
+- `servidor.py`: servidor del chat (`/api/chat`); en local sirve también `web/`. Acota el coste de cada pregunta.
+- `pruebas_servidor.py`: comprueba el servidor con un modelo simulado.
 - `agente.py`: prompt y modelo.
 - `tools.py`: las siete herramientas.
 - `datos/`: los tres CSV que usa la app, ya generados.

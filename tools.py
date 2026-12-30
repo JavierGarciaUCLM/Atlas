@@ -366,7 +366,7 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
         'IMD 2024 de la Diputación Foral de Gipuzkoa. El municipio es el de la vía.</div><div id="m"></div>'
         f'<script>const T = {js(tramos)};const NOMBRE = {js(NOMBRES[color_por])};{SCRIPT}</script></body></html>')
     texto = (
-        f"Mapa generado y ya visible para la persona: {len(tramos)} tramos con {min_accidentes}+ accidentes, "
+        f"Mapa generado; la persona lo abre con el botón «Ver este mapa» que aparece bajo tu respuesta: {len(tramos)} tramos con {min_accidentes}+ accidentes, "
         f"coloreados por {NOMBRES[color_por]}. Filtros: {desc}. Accidentes tras filtrar: {len(acc)}, de los que "
         f"{sum(t['n'] for t in tramos)} están en los tramos mostrados.{aviso}\n"
         f"Fuentes: {TRAFICO} (2023-2024, hasta 11 dic 2024); IMD 2024 de las estaciones de aforo de la Diputación "
