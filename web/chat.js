@@ -203,6 +203,7 @@ export async function iniciarChat(verMapa) {
     $('chat-pregunta').maxLength = estado.max_pregunta;
   } catch { return; }  // sin servidor de chat, la sección no se muestra
   $('chat').hidden = false;
+  $('indice-chat').hidden = false;
   if (verificacion) activarVerificacion(verificacion);
   $('chat-formulario').addEventListener('submit', e => { e.preventDefault(); preguntar($('chat-pregunta').value, verMapa); });
   $('chat-pregunta').addEventListener('keydown', e => {

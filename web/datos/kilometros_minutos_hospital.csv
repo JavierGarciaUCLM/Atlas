@@ -1,0 +1,1143 @@
+road,km,hospital,min_hospital,min_hospital_donostia
+A-15,140,"Asunción Klinika (Tolosa, concertada)",17.7,26.0
+A-15,141,"Asunción Klinika (Tolosa, concertada)",17.1,25.4
+A-15,142,"Asunción Klinika (Tolosa, concertada)",20.2,24.6
+A-15,143,"Asunción Klinika (Tolosa, concertada)",19.5,23.9
+A-15,144,"Asunción Klinika (Tolosa, concertada)",18.8,23.3
+A-15,145,"Asunción Klinika (Tolosa, concertada)",18.1,22.6
+A-15,146,"Asunción Klinika (Tolosa, concertada)",17.4,21.9
+A-15,147,"Asunción Klinika (Tolosa, concertada)",16.8,21.2
+A-15,148,"Asunción Klinika (Tolosa, concertada)",16.1,20.6
+A-15,149,"Asunción Klinika (Tolosa, concertada)",21.6,30.6
+A-15,150,"Asunción Klinika (Tolosa, concertada)",14.8,19.2
+A-15,151,"Asunción Klinika (Tolosa, concertada)",23.0,32.0
+A-15,152,"Asunción Klinika (Tolosa, concertada)",13.2,17.7
+A-15,153,"Asunción Klinika (Tolosa, concertada)",12.6,17.1
+A-15,154,"Asunción Klinika (Tolosa, concertada)",11.9,16.3
+A-15,155,"Asunción Klinika (Tolosa, concertada)",11.1,15.6
+A-15,156,"Asunción Klinika (Tolosa, concertada)",10.7,15.5
+A-15,159,Hospital Universitario Donostia,11.9,11.9
+A-15,160,Hospital Universitario Donostia,11.0,11.0
+A-15,161,Hospital Universitario Donostia,10.3,10.3
+A-15,162,Hospital Universitario Donostia,9.7,9.7
+A-15,163,Hospital Universitario Donostia,11.8,11.8
+A-15,164,Hospital Universitario Donostia,8.4,8.4
+A-15,165,Hospital Universitario Donostia,9.1,9.1
+A-15,166,Hospital Universitario Donostia,9.8,9.8
+A-15,167,Hospital Universitario Donostia,8.6,8.6
+A-15,168,Hospital Universitario Donostia,5.5,5.5
+AP-1,114,Hospital Alto Deba,15.9,55.9
+AP-1,115,Hospital Alto Deba,28.2,68.2
+AP-1,116,Hospital Alto Deba,28.8,68.9
+AP-1,117,Hospital Alto Deba,29.5,69.5
+AP-1,118,Hospital Alto Deba,30.1,70.1
+AP-1,119,Hospital Alto Deba,30.7,70.7
+AP-1,120,Hospital Alto Deba,12.3,52.3
+AP-1,121,Hospital Alto Deba,11.7,51.7
+AP-1,122,Hospital Alto Deba,32.6,72.6
+AP-1,123,Hospital Alto Deba,10.4,50.4
+AP-1,124,Hospital Alto Deba,11.4,53.3
+AP-1,125,Hospital Alto Deba,12.1,53.9
+AP-1,126,Hospital Alto Deba,8.5,48.6
+AP-1,127,Hospital Alto Deba,7.9,47.9
+AP-1,128,Hospital Alto Deba,7.3,47.3
+AP-1,129,Hospital Alto Deba,6.7,46.7
+AP-1,130,Hospital Alto Deba,6.0,46.1
+AP-1,131,Hospital Alto Deba,12.2,45.4
+AP-1,132,Hospital Alto Deba,11.6,44.8
+AP-1,133,Hospital Alto Deba,11.0,44.2
+AP-1,134,Hospital Mendaro,16.8,43.5
+AP-1,135,Hospital Mendaro,16.2,42.9
+AP-1,136,Hospital Mendaro,15.6,42.3
+AP-1,137,Hospital Alto Deba,9.7,49.6
+AP-1,138,Hospital Mendaro,14.3,41.0
+AP-1,139,Hospital Alto Deba,11.0,42.4
+AP-1,140,Hospital Alto Deba,11.9,43.3
+AP-1,141,Hospital Alto Deba,12.6,44.0
+AP-1,142,Hospital Mendaro,11.4,38.1
+AP-1,143,Hospital Alto Deba,13.9,45.3
+AP-1,144,Hospital Alto Deba,14.5,45.9
+AP-1,145,Hospital Alto Deba,15.2,46.5
+AP-636,0,Hospital Zumarraga,11.6,40.2
+AP-636,1,Hospital Zumarraga,14.5,36.1
+AP-636,2,Hospital Zumarraga,15.2,36.8
+AP-636,3,Hospital Zumarraga,16.0,37.5
+AP-636,4,Hospital Zumarraga,10.8,38.3
+AP-636,5,Hospital Zumarraga,11.5,39.0
+AP-636,6,Hospital Zumarraga,9.1,39.6
+AP-636,7,Hospital Zumarraga,9.7,40.2
+AP-636,8,Hospital Zumarraga,10.3,40.9
+AP-636,9,Hospital Zumarraga,11.0,41.5
+AP-636,10,Hospital Zumarraga,11.6,42.1
+AP-636,11,Hospital Zumarraga,4.8,42.8
+AP-636,12,Hospital Zumarraga,4.3,44.9
+AP-636,13,Hospital Zumarraga,4.4,44.1
+AP-636,14,Hospital Zumarraga,4.9,44.7
+AP-636,15,Hospital Zumarraga,5.8,45.6
+AP-636,16,Hospital Zumarraga,6.6,46.4
+AP-636,17,Hospital Zumarraga,7.3,47.1
+AP-636,18,Hospital Zumarraga,8.1,47.9
+AP-636,19,Hospital Zumarraga,8.9,48.7
+AP-636,20,Hospital Zumarraga,9.8,47.0
+AP-636,21,Hospital Alto Deba,10.2,46.1
+AP-636,22,Hospital Alto Deba,9.6,45.1
+AP-8,0,Hospital Bidasoa,10.1,19.1
+AP-8,1,Hospital Bidasoa,8.6,17.4
+AP-8,2,Hospital Bidasoa,8.1,16.9
+AP-8,3,Hospital Bidasoa,7.4,16.2
+AP-8,4,Hospital Bidasoa,6.7,15.6
+AP-8,5,Hospital Bidasoa,6.1,15.0
+AP-8,6,Hospital Bidasoa,5.5,14.4
+AP-8,7,Hospital Bidasoa,11.8,13.7
+AP-8,8,Hospital Bidasoa,11.0,12.8
+AP-8,9,Hospital Bidasoa,10.4,12.3
+AP-8,10,Hospital Bidasoa,9.8,11.6
+AP-8,11,Hospital Bidasoa,7.0,18.4
+AP-8,12,Hospital Bidasoa,7.6,19.0
+AP-8,13,Hospital Bidasoa,8.5,19.9
+AP-8,14,Hospital Bidasoa,9.1,11.1
+AP-8,15,Hospital Bidasoa,9.8,11.7
+AP-8,16,Hospital Bidasoa,10.4,12.4
+AP-8,17,Hospital Bidasoa,11.1,13.0
+AP-8,18,Hospital Bidasoa,11.7,13.6
+AP-8,19,Hospital Bidasoa,12.3,14.2
+AP-8,20,Hospital Bidasoa,13.0,14.9
+AP-8,21,Hospital Universitario Donostia,6.9,6.9
+AP-8,22,Hospital Universitario Donostia,7.5,7.5
+AP-8,23,Hospital Universitario Donostia,8.1,8.1
+AP-8,24,Hospital Universitario Donostia,8.7,8.7
+AP-8,25,Hospital Universitario Donostia,9.3,9.3
+AP-8,26,Hospital Universitario Donostia,10.0,10.0
+AP-8,27,Hospital Universitario Donostia,10.6,10.6
+AP-8,28,Hospital Universitario Donostia,7.8,7.8
+AP-8,29,Hospital Universitario Donostia,8.3,8.3
+AP-8,30,Hospital Universitario Donostia,8.9,8.9
+AP-8,31,Hospital Universitario Donostia,9.6,9.6
+AP-8,32,Hospital Universitario Donostia,10.2,10.2
+AP-8,33,Hospital Universitario Donostia,10.7,10.7
+AP-8,34,Hospital Universitario Donostia,11.3,11.3
+AP-8,35,Hospital Universitario Donostia,12.0,12.0
+AP-8,36,Hospital Universitario Donostia,12.6,12.6
+AP-8,37,Hospital Universitario Donostia,13.2,13.2
+AP-8,38,Hospital Universitario Donostia,13.8,13.8
+AP-8,39,Hospital Universitario Donostia,14.6,14.6
+AP-8,40,Hospital Universitario Donostia,15.1,15.1
+AP-8,41,Hospital Universitario Donostia,15.8,15.8
+AP-8,42,Hospital Universitario Donostia,16.4,16.4
+AP-8,43,Hospital Universitario Donostia,17.1,17.1
+AP-8,44,Hospital Universitario Donostia,17.7,17.7
+AP-8,45,Hospital Universitario Donostia,18.4,18.4
+AP-8,46,Hospital Universitario Donostia,19.0,19.0
+AP-8,47,Hospital Mendaro,16.7,24.2
+AP-8,48,Hospital Universitario Donostia,20.6,20.6
+AP-8,49,Hospital Mendaro,17.7,21.2
+AP-8,50,Hospital Mendaro,18.4,21.9
+AP-8,51,Hospital Mendaro,18.9,22.5
+AP-8,52,Hospital Mendaro,19.6,23.1
+AP-8,53,Hospital Mendaro,12.9,26.6
+AP-8,54,Hospital Mendaro,12.3,25.9
+AP-8,55,Hospital Mendaro,11.6,39.8
+AP-8,56,Hospital Mendaro,14.0,25.7
+AP-8,57,Hospital Mendaro,14.6,26.3
+AP-8,58,Hospital Mendaro,15.3,27.0
+AP-8,59,Hospital Mendaro,16.0,27.7
+AP-8,60,Hospital Mendaro,16.5,28.3
+AP-8,61,Hospital Mendaro,17.2,29.0
+AP-8,62,Hospital Mendaro,6.7,34.9
+AP-8,63,Hospital Mendaro,18.6,30.3
+AP-8,64,Hospital Mendaro,5.3,33.5
+AP-8,65,Hospital Mendaro,4.9,31.6
+AP-8,66,Hospital Mendaro,5.6,32.3
+AP-8,67,Hospital Mendaro,12.6,40.8
+AP-8,68,Hospital Mendaro,7.1,33.8
+AP-8,69,Hospital Mendaro,7.8,34.5
+AP-8,70,Hospital Mendaro,10.6,38.8
+AP-8,71,Hospital Mendaro,9.6,36.3
+AP-8,72,Hospital Mendaro,10.4,37.2
+AP-8,73,Hospital Mendaro,11.1,37.9
+AP-8,74,Hospital Mendaro,11.8,38.5
+GI-11,0,Hospital Universitario Donostia,8.1,8.1
+GI-11,1,Hospital Universitario Donostia,7.2,7.2
+GI-11,2,Hospital Universitario Donostia,6.3,6.3
+GI-20,0,Hospital Universitario Donostia,10.2,10.2
+GI-20,1,Hospital Universitario Donostia,9.5,9.5
+GI-20,2,Hospital Universitario Donostia,8.8,8.8
+GI-20,3,Hospital Bidasoa,10.1,12.0
+GI-20,4,Hospital Universitario Donostia,7.3,7.3
+GI-20,5,Hospital Universitario Donostia,9.0,9.0
+GI-20,6,Hospital Universitario Donostia,7.1,7.1
+GI-20,7,Hospital Universitario Donostia,7.1,7.1
+GI-20,8,Hospital Universitario Donostia,8.9,8.9
+GI-20,9,Hospital Universitario Donostia,9.8,9.8
+GI-20,10,Hospital Universitario Donostia,6.7,6.7
+GI-20,11,Hospital Universitario Donostia,3.5,3.5
+GI-20,12,Hospital Universitario Donostia,4.4,4.4
+GI-20,13,Hospital Universitario Donostia,9.3,9.3
+GI-20,14,Hospital Universitario Donostia,6.2,6.2
+GI-20,15,Hospital Universitario Donostia,6.9,6.9
+GI-2120,48,Hospital Zumarraga,33.1,53.1
+GI-2120,49,Hospital Zumarraga,32.0,52.1
+GI-2120,50,Hospital Zumarraga,30.9,51.0
+GI-2120,51,Hospital Zumarraga,29.8,49.9
+GI-2120,52,Hospital Zumarraga,28.7,48.8
+GI-2120,53,Hospital Zumarraga,27.6,47.7
+GI-2120,54,Hospital Zumarraga,26.5,46.6
+GI-2120,55,Hospital Zumarraga,25.4,45.5
+GI-2120,56,Hospital Zumarraga,24.3,44.4
+GI-2120,57,Hospital Zumarraga,23.2,43.3
+GI-2120,58,Hospital Zumarraga,22.2,42.2
+GI-2120,59,Hospital Zumarraga,21.1,41.1
+GI-2120,60,Hospital Zumarraga,20.0,40.0
+GI-2120,61,Hospital Zumarraga,18.8,38.9
+GI-2120,62,Hospital Zumarraga,17.7,37.8
+GI-2120,63,Hospital Zumarraga,16.6,36.7
+GI-2120,64,Hospital Zumarraga,15.5,35.6
+GI-2130,0,"Asunción Klinika (Tolosa, concertada)",3.5,22.9
+GI-2130,1,"Asunción Klinika (Tolosa, concertada)",2.4,24.0
+GI-2130,2,"Asunción Klinika (Tolosa, concertada)",3.8,25.4
+GI-2130,3,"Asunción Klinika (Tolosa, concertada)",5.0,26.5
+GI-2130,4,"Asunción Klinika (Tolosa, concertada)",6.1,27.6
+GI-2130,5,"Asunción Klinika (Tolosa, concertada)",7.1,28.7
+GI-2130,6,"Asunción Klinika (Tolosa, concertada)",8.2,29.8
+GI-2130,7,"Asunción Klinika (Tolosa, concertada)",9.3,30.9
+GI-2130,8,"Asunción Klinika (Tolosa, concertada)",10.4,31.1
+GI-2130,9,"Asunción Klinika (Tolosa, concertada)",11.5,30.0
+GI-2130,10,"Asunción Klinika (Tolosa, concertada)",12.6,28.9
+GI-2130,11,"Asunción Klinika (Tolosa, concertada)",13.7,27.8
+GI-2130,12,"Asunción Klinika (Tolosa, concertada)",14.8,26.7
+GI-2130,13,"Asunción Klinika (Tolosa, concertada)",15.9,26.3
+GI-2130,14,"Asunción Klinika (Tolosa, concertada)",16.9,27.4
+GI-2130,15,"Asunción Klinika (Tolosa, concertada)",18.0,28.5
+GI-2131,0,"Asunción Klinika (Tolosa, concertada)",13.4,31.7
+GI-2131,1,"Asunción Klinika (Tolosa, concertada)",14.9,33.1
+GI-2131,2,"Asunción Klinika (Tolosa, concertada)",14.6,32.9
+GI-2131,3,"Asunción Klinika (Tolosa, concertada)",13.1,31.4
+GI-2131,4,"Asunción Klinika (Tolosa, concertada)",11.6,29.9
+GI-2131,5,"Asunción Klinika (Tolosa, concertada)",10.8,29.1
+GI-2131,6,"Asunción Klinika (Tolosa, concertada)",12.2,30.5
+GI-2131,7,"Asunción Klinika (Tolosa, concertada)",11.0,29.3
+GI-2131,8,"Asunción Klinika (Tolosa, concertada)",9.2,27.5
+GI-2131,9,"Asunción Klinika (Tolosa, concertada)",9.4,27.6
+GI-2131,10,"Asunción Klinika (Tolosa, concertada)",7.8,26.1
+GI-2132,0,Hospital Universitario Donostia,7.5,7.5
+GI-2132,1,Hospital Universitario Donostia,6.1,6.1
+GI-2132,2,Hospital Universitario Donostia,5.0,5.0
+GI-2132,3,Hospital Universitario Donostia,5.2,5.2
+GI-2132,4,Hospital Universitario Donostia,6.4,6.4
+GI-2132,6,Hospital Universitario Donostia,7.0,7.0
+GI-2132,7,Hospital Universitario Donostia,5.7,5.7
+GI-2132,8,Hospital Universitario Donostia,6.8,6.8
+GI-2132,9,Hospital Universitario Donostia,7.8,7.8
+GI-2132,10,Hospital Universitario Donostia,8.8,8.8
+GI-2132,11,Hospital Universitario Donostia,9.9,9.9
+GI-2132,12,Hospital Universitario Donostia,11.0,11.0
+GI-2132,13,Hospital Bidasoa,11.3,12.1
+GI-2132,14,Hospital Bidasoa,10.2,13.2
+GI-2133,0,"Asunción Klinika (Tolosa, concertada)",13.4,31.7
+GI-2133,1,"Asunción Klinika (Tolosa, concertada)",18.8,37.1
+GI-2133,2,"Asunción Klinika (Tolosa, concertada)",16.4,34.7
+GI-2133,3,"Asunción Klinika (Tolosa, concertada)",18.0,36.3
+GI-2133,4,"Asunción Klinika (Tolosa, concertada)",19.5,37.7
+GI-2133,5,"Asunción Klinika (Tolosa, concertada)",21.0,39.2
+GI-2133,6,"Asunción Klinika (Tolosa, concertada)",22.5,40.7
+GI-2133,7,"Asunción Klinika (Tolosa, concertada)",23.9,42.2
+GI-2133,8,"Asunción Klinika (Tolosa, concertada)",25.3,43.6
+GI-2133,9,"Asunción Klinika (Tolosa, concertada)",23.8,42.1
+GI-2133,10,"Asunción Klinika (Tolosa, concertada)",22.3,40.6
+GI-2133,11,"Asunción Klinika (Tolosa, concertada)",20.8,39.0
+GI-2133,12,"Asunción Klinika (Tolosa, concertada)",19.3,37.5
+GI-2133,13,"Asunción Klinika (Tolosa, concertada)",17.8,36.0
+GI-2133,14,"Asunción Klinika (Tolosa, concertada)",16.1,34.4
+GI-2133,15,"Asunción Klinika (Tolosa, concertada)",14.6,32.9
+GI-2133,16,"Asunción Klinika (Tolosa, concertada)",13.1,31.4
+GI-2133,17,"Asunción Klinika (Tolosa, concertada)",11.6,29.9
+GI-2133,18,"Asunción Klinika (Tolosa, concertada)",10.1,28.4
+GI-2133,19,"Asunción Klinika (Tolosa, concertada)",8.6,26.9
+GI-2134,0,Hospital Bidasoa,8.3,12.5
+GI-2134,1,Hospital Bidasoa,8.5,13.8
+GI-2134,2,Hospital Bidasoa,9.7,15.0
+GI-2134,3,Hospital Bidasoa,8.5,16.0
+GI-2134,4,Hospital Bidasoa,7.4,17.1
+GI-2134,5,Hospital Bidasoa,6.3,18.2
+GI-2134,6,Hospital Bidasoa,5.2,17.1
+GI-2134,7,Hospital Bidasoa,4.2,16.1
+GI-2135,0,"Asunción Klinika (Tolosa, concertada)",3.5,22.8
+GI-2135,1,"Asunción Klinika (Tolosa, concertada)",4.6,23.9
+GI-2135,2,"Asunción Klinika (Tolosa, concertada)",6.1,25.3
+GI-2135,3,"Asunción Klinika (Tolosa, concertada)",7.6,26.8
+GI-2135,4,"Asunción Klinika (Tolosa, concertada)",8.6,27.9
+GI-2135,5,"Asunción Klinika (Tolosa, concertada)",9.7,28.9
+GI-2135,6,"Asunción Klinika (Tolosa, concertada)",10.8,30.0
+GI-2135,7,"Asunción Klinika (Tolosa, concertada)",11.9,31.1
+GI-2135,8,"Asunción Klinika (Tolosa, concertada)",13.0,32.2
+GI-2135,9,"Asunción Klinika (Tolosa, concertada)",14.0,33.2
+GI-2135,10,"Asunción Klinika (Tolosa, concertada)",15.1,34.4
+GI-2620,16,Hospital Alto Deba,8.8,57.8
+GI-2620,17,Hospital Alto Deba,8.0,57.1
+GI-2620,18,Hospital Alto Deba,7.0,56.0
+GI-2620,19,Hospital Alto Deba,5.7,54.8
+GI-2620,20,Hospital Alto Deba,5.9,53.7
+GI-2630,0,Hospital Zumarraga,4.3,44.9
+GI-2630,1,Hospital Zumarraga,4.2,45.7
+GI-2630,2,Hospital Zumarraga,5.2,46.8
+GI-2630,3,Hospital Zumarraga,6.3,47.9
+GI-2630,4,Hospital Zumarraga,7.5,49.1
+GI-2630,5,Hospital Zumarraga,8.7,50.2
+GI-2630,6,Hospital Zumarraga,9.8,51.3
+GI-2630,7,Hospital Zumarraga,10.8,52.4
+GI-2630,8,Hospital Zumarraga,11.9,53.5
+GI-2630,9,Hospital Zumarraga,13.0,54.6
+GI-2630,10,Hospital Zumarraga,14.1,55.7
+GI-2630,11,Hospital Zumarraga,15.2,56.8
+GI-2630,12,Hospital Zumarraga,16.3,57.9
+GI-2630,13,Hospital Alto Deba,17.2,59.1
+GI-2630,14,Hospital Alto Deba,16.1,58.2
+GI-2630,15,Hospital Alto Deba,15.0,57.1
+GI-2630,16,Hospital Alto Deba,14.2,56.3
+GI-2630,17,Hospital Alto Deba,13.3,55.4
+GI-2630,18,Hospital Alto Deba,12.2,54.3
+GI-2630,19,Hospital Alto Deba,11.1,53.2
+GI-2630,20,Hospital Alto Deba,10.0,52.2
+GI-2630,21,Hospital Alto Deba,8.8,50.9
+GI-2630,22,Hospital Alto Deba,7.6,49.7
+GI-2631,0,"Asunción Klinika (Tolosa, concertada)",8.5,17.5
+GI-2631,1,"Asunción Klinika (Tolosa, concertada)",8.4,17.4
+GI-2631,2,"Asunción Klinika (Tolosa, concertada)",8.9,18.5
+GI-2631,3,"Asunción Klinika (Tolosa, concertada)",10.0,19.5
+GI-2631,4,"Asunción Klinika (Tolosa, concertada)",11.0,20.6
+GI-2631,5,"Asunción Klinika (Tolosa, concertada)",12.2,21.7
+GI-2631,6,"Asunción Klinika (Tolosa, concertada)",13.3,22.8
+GI-2631,7,"Asunción Klinika (Tolosa, concertada)",14.3,23.9
+GI-2631,8,"Asunción Klinika (Tolosa, concertada)",15.4,25.0
+GI-2631,9,"Asunción Klinika (Tolosa, concertada)",16.5,26.1
+GI-2631,10,"Asunción Klinika (Tolosa, concertada)",17.6,27.1
+GI-2631,11,"Asunción Klinika (Tolosa, concertada)",18.7,28.2
+GI-2631,12,"Asunción Klinika (Tolosa, concertada)",19.8,29.3
+GI-2631,13,"Asunción Klinika (Tolosa, concertada)",20.9,28.6
+GI-2631,14,"Asunción Klinika (Tolosa, concertada)",21.9,27.5
+GI-2631,15,"Asunción Klinika (Tolosa, concertada)",23.0,26.4
+GI-2631,16,"Asunción Klinika (Tolosa, concertada)",24.1,25.3
+GI-2631,17,Hospital Universitario Donostia,24.2,24.2
+GI-2631,18,Hospital Universitario Donostia,23.1,23.1
+GI-2631,19,Hospital Universitario Donostia,22.0,22.0
+GI-2631,20,Hospital Universitario Donostia,20.9,20.9
+GI-2631,21,Hospital Universitario Donostia,19.8,19.8
+GI-2631,22,Hospital Universitario Donostia,18.7,18.7
+GI-2631,23,Hospital Universitario Donostia,17.6,17.6
+GI-2631,24,Hospital Universitario Donostia,16.6,16.6
+GI-2632,0,Hospital Zumarraga,13.2,35.6
+GI-2632,1,Hospital Zumarraga,12.5,36.6
+GI-2632,2,Hospital Zumarraga,11.4,37.7
+GI-2632,3,Hospital Zumarraga,10.3,38.3
+GI-2632,4,Hospital Zumarraga,10.5,38.4
+GI-2632,5,Hospital Zumarraga,9.3,40.1
+GI-2632,6,Hospital Zumarraga,8.9,40.0
+GI-2632,7,Hospital Zumarraga,8.0,40.7
+GI-2632,8,Hospital Zumarraga,6.9,41.8
+GI-2632,9,Hospital Zumarraga,5.9,42.9
+GI-2632,10,Hospital Zumarraga,4.8,43.9
+GI-2632,11,Hospital Zumarraga,3.7,45.0
+GI-2632,12,Hospital Zumarraga,2.6,44.3
+GI-2632,13,Hospital Zumarraga,2.5,45.4
+GI-2632,14,Hospital Zumarraga,3.8,44.2
+GI-2632,15,Hospital Zumarraga,4.7,45.2
+GI-2632,16,Hospital Zumarraga,5.8,46.3
+GI-2632,17,Hospital Zumarraga,6.2,46.0
+GI-2632,18,Hospital Zumarraga,6.9,46.7
+GI-2632,19,Hospital Zumarraga,8.0,47.8
+GI-2632,20,Hospital Zumarraga,9.1,48.9
+GI-2632,21,Hospital Zumarraga,10.2,49.3
+GI-2632,22,Hospital Zumarraga,9.6,48.2
+GI-2632,27,Hospital Alto Deba,12.8,42.6
+GI-2632,28,Hospital Alto Deba,13.6,43.4
+GI-2632,29,Hospital Alto Deba,14.7,44.5
+GI-2632,30,Hospital Alto Deba,15.8,45.6
+GI-2632,31,Hospital Alto Deba,16.9,46.7
+GI-2632,32,Hospital Alto Deba,18.0,47.8
+GI-2632,33,Hospital Alto Deba,18.1,48.9
+GI-2632,34,Hospital Alto Deba,17.7,50.1
+GI-2633,0,Hospital Universitario Donostia,18.4,18.4
+GI-2633,1,Hospital Universitario Donostia,19.2,19.2
+GI-2633,2,Hospital Universitario Donostia,20.2,20.2
+GI-2633,3,Hospital Universitario Donostia,21.3,21.3
+GI-2633,4,Hospital Universitario Donostia,22.5,22.5
+GI-2633,5,Hospital Universitario Donostia,23.5,23.5
+GI-2633,6,Hospital Universitario Donostia,24.6,24.6
+GI-2633,7,Hospital Mendaro,25.2,25.7
+GI-2633,8,Hospital Mendaro,24.1,26.8
+GI-2633,9,Hospital Mendaro,23.1,27.8
+GI-2633,10,Hospital Mendaro,22.0,27.9
+GI-2633,11,Hospital Mendaro,20.9,26.8
+GI-2633,12,Hospital Mendaro,19.8,25.7
+GI-2634,0,"Asunción Klinika (Tolosa, concertada)",5.0,23.3
+GI-2634,1,"Asunción Klinika (Tolosa, concertada)",6.2,24.4
+GI-2634,2,"Asunción Klinika (Tolosa, concertada)",7.2,25.5
+GI-2634,3,"Asunción Klinika (Tolosa, concertada)",8.3,26.6
+GI-2634,4,"Asunción Klinika (Tolosa, concertada)",9.4,27.7
+GI-2634,5,"Asunción Klinika (Tolosa, concertada)",10.5,28.8
+GI-2634,6,"Asunción Klinika (Tolosa, concertada)",11.6,29.8
+GI-2634,7,"Asunción Klinika (Tolosa, concertada)",12.7,30.9
+GI-2634,8,"Asunción Klinika (Tolosa, concertada)",13.7,32.0
+GI-2634,9,"Asunción Klinika (Tolosa, concertada)",14.8,33.1
+GI-2634,10,"Asunción Klinika (Tolosa, concertada)",15.9,34.2
+GI-2634,11,"Asunción Klinika (Tolosa, concertada)",17.0,35.3
+GI-2634,12,"Asunción Klinika (Tolosa, concertada)",18.1,36.4
+GI-2634,13,"Asunción Klinika (Tolosa, concertada)",19.2,37.5
+GI-2634,14,"Asunción Klinika (Tolosa, concertada)",20.3,38.6
+GI-2634,15,"Asunción Klinika (Tolosa, concertada)",21.4,39.7
+GI-2634,16,"Asunción Klinika (Tolosa, concertada)",22.5,40.8
+GI-2634,17,"Asunción Klinika (Tolosa, concertada)",23.6,41.1
+GI-2634,18,"Asunción Klinika (Tolosa, concertada)",24.7,40.0
+GI-2634,19,Hospital Mendaro,25.5,38.9
+GI-2634,20,Hospital Mendaro,24.4,37.8
+GI-2634,21,Hospital Mendaro,23.3,36.8
+GI-2634,22,Hospital Mendaro,22.3,35.7
+GI-2634,23,Hospital Mendaro,21.3,34.7
+GI-2634,29,Hospital Mendaro,14.7,39.4
+GI-2634,30,Hospital Mendaro,13.5,40.5
+GI-2634,31,Hospital Mendaro,12.4,40.6
+GI-2634,32,Hospital Mendaro,11.3,39.5
+GI-2634,33,Hospital Mendaro,15.1,43.3
+GI-2634,34,Hospital Mendaro,9.1,37.3
+GI-2634,35,Hospital Mendaro,8.0,36.2
+GI-2634,36,Hospital Mendaro,6.9,35.1
+GI-2634,37,Hospital Mendaro,5.8,34.0
+GI-2634,38,Hospital Mendaro,4.7,32.9
+GI-2635,0,Hospital Mendaro,20.2,34.0
+GI-2635,1,Hospital Mendaro,21.4,35.2
+GI-2635,2,Hospital Mendaro,22.5,36.4
+GI-2635,3,Hospital Mendaro,23.6,37.4
+GI-2635,4,Hospital Mendaro,24.7,38.5
+GI-2635,5,Hospital Mendaro,25.8,39.6
+GI-2635,6,Hospital Mendaro,26.8,40.7
+GI-2635,7,Hospital Zumarraga,27.3,41.8
+GI-2635,8,Hospital Zumarraga,26.2,42.9
+GI-2635,9,Hospital Zumarraga,25.1,44.0
+GI-2635,10,Hospital Zumarraga,24.0,45.1
+GI-2635,11,Hospital Zumarraga,22.9,46.1
+GI-2635,12,Hospital Zumarraga,21.7,47.3
+GI-2635,13,Hospital Zumarraga,20.6,47.7
+GI-2635,14,Hospital Zumarraga,19.5,46.6
+GI-2635,15,Hospital Zumarraga,18.4,45.6
+GI-2635,16,Hospital Zumarraga,17.4,44.5
+GI-2635,17,Hospital Zumarraga,16.3,43.4
+GI-2635,18,Hospital Zumarraga,15.2,42.3
+GI-2635,19,Hospital Zumarraga,14.1,41.2
+GI-2635,20,Hospital Zumarraga,13.0,40.1
+GI-2635,21,Hospital Zumarraga,11.9,39.0
+GI-2636,0,Hospital Mendaro,6.2,34.4
+GI-2636,1,Hospital Mendaro,6.9,35.1
+GI-2636,2,Hospital Mendaro,8.0,36.2
+GI-2636,3,Hospital Mendaro,9.1,37.3
+GI-2636,4,Hospital Mendaro,10.2,38.4
+GI-2636,5,Hospital Mendaro,11.3,39.5
+GI-2637,0,Hospital Zumarraga,13.7,36.1
+GI-2637,1,Hospital Zumarraga,14.6,37.0
+GI-2637,2,Hospital Zumarraga,15.7,38.1
+GI-2637,3,Hospital Zumarraga,16.8,39.2
+GI-2637,4,Hospital Zumarraga,17.9,40.3
+GI-2637,5,Hospital Zumarraga,19.0,41.4
+GI-2637,6,Hospital Zumarraga,20.1,42.5
+GI-2637,7,Hospital Zumarraga,21.2,43.6
+GI-2637,8,Hospital Zumarraga,22.3,44.7
+GI-2637,9,Hospital Zumarraga,23.5,45.9
+GI-2637,10,Hospital Zumarraga,24.5,47.0
+GI-2637,11,Hospital Zumarraga,25.6,48.1
+GI-2637,12,Hospital Zumarraga,26.7,49.1
+GI-2637,13,Hospital Zumarraga,27.8,50.2
+GI-2637,14,Hospital Zumarraga,28.9,51.3
+GI-2637,15,Hospital Zumarraga,29.2,51.6
+GI-2637,16,Hospital Zumarraga,28.1,50.6
+GI-2637,17,Hospital Zumarraga,27.0,49.4
+GI-2637,18,Hospital Zumarraga,25.9,48.3
+GI-2638,1,Hospital Bidasoa,10.6,11.0
+GI-2638,2,Hospital Bidasoa,8.2,12.5
+GI-2638,3,Hospital Bidasoa,7.1,13.6
+GI-2638,4,Hospital Bidasoa,6.2,14.5
+GI-2639,0,Hospital Alto Deba,10.3,52.8
+GI-2639,1,Hospital Alto Deba,11.4,53.9
+GI-2639,2,Hospital Alto Deba,12.5,54.4
+GI-2639,3,Hospital Alto Deba,13.6,53.3
+GI-2639,4,Hospital Alto Deba,14.7,52.2
+GI-2639,5,Hospital Alto Deba,15.8,51.1
+GI-2639,6,Hospital Alto Deba,16.9,50.1
+GI-2639,7,Hospital Alto Deba,18.3,48.7
+GI-2639,8,Hospital Alto Deba,19.3,47.7
+GI-2639,9,Hospital Mendaro,18.4,46.6
+GI-2639,10,Hospital Mendaro,17.3,45.5
+GI-2639,11,Hospital Mendaro,16.2,44.4
+GI-2639,12,Hospital Mendaro,15.1,43.3
+GI-3021,0,"Asunción Klinika (Tolosa, concertada)",10.3,17.9
+GI-3041,0,"Asunción Klinika (Tolosa, concertada)",8.5,26.7
+GI-3042,0,"Asunción Klinika (Tolosa, concertada)",12.2,30.4
+GI-3042,1,"Asunción Klinika (Tolosa, concertada)",13.7,31.9
+GI-3042,2,"Asunción Klinika (Tolosa, concertada)",15.2,33.4
+GI-3071,0,"Asunción Klinika (Tolosa, concertada)",9.3,28.4
+GI-3071,1,"Asunción Klinika (Tolosa, concertada)",8.6,26.9
+GI-3111,0,Hospital Zumarraga,9.9,49.7
+GI-3112,0,Hospital Zumarraga,10.0,49.7
+GI-3112,1,Hospital Zumarraga,11.6,51.0
+GI-3131,0,Hospital Alto Deba,8.1,54.0
+GI-3131,1,Hospital Alto Deba,9.5,55.4
+GI-3131,2,Hospital Alto Deba,11.0,56.9
+GI-3162,1,Hospital Universitario Donostia,22.2,22.2
+GI-3162,2,Hospital Universitario Donostia,23.7,23.7
+GI-3162,3,Hospital Universitario Donostia,25.2,25.2
+GI-3162,4,Hospital Universitario Donostia,26.7,26.7
+GI-3163,0,Hospital Universitario Donostia,22.5,22.5
+GI-3163,1,Hospital Universitario Donostia,24.0,24.0
+GI-3171,0,Hospital Mendaro,17.0,40.6
+GI-3171,1,Hospital Mendaro,18.2,41.8
+GI-3171,2,Hospital Mendaro,19.8,43.3
+GI-3172,0,Hospital Mendaro,16.4,41.3
+GI-3172,1,Hospital Mendaro,17.3,42.2
+GI-3172,2,Hospital Mendaro,18.8,43.7
+GI-3172,3,Hospital Mendaro,20.3,45.2
+GI-3173,0,Hospital Mendaro,16.0,40.0
+GI-3173,1,Hospital Mendaro,17.2,41.1
+GI-3173,2,Hospital Mendaro,18.7,42.6
+GI-3181,0,Hospital Mendaro,20.0,34.3
+GI-3181,1,Hospital Mendaro,21.5,35.8
+GI-3181,2,Hospital Mendaro,23.0,37.3
+GI-3181,3,Hospital Mendaro,24.5,38.8
+GI-3191,0,Hospital Zumarraga,15.7,36.7
+GI-3191,1,Hospital Zumarraga,17.1,38.2
+GI-3210,0,Hospital Mendaro,13.6,25.8
+GI-3210,1,Hospital Mendaro,15.1,27.3
+GI-3210,2,Hospital Mendaro,16.6,28.8
+GI-3210,3,Hospital Mendaro,18.1,30.3
+GI-3210,4,Hospital Mendaro,17.6,31.8
+GI-3210,5,Hospital Mendaro,16.1,33.3
+GI-3210,6,Hospital Mendaro,16.3,34.8
+GI-3210,7,Hospital Mendaro,17.8,36.3
+GI-3210,8,Hospital Mendaro,19.3,37.8
+GI-3210,9,Hospital Mendaro,20.8,39.3
+GI-3210,10,Hospital Mendaro,20.4,40.9
+GI-3210,11,Hospital Mendaro,18.9,42.4
+GI-3210,12,Hospital Mendaro,17.4,43.9
+GI-3210,13,Hospital Mendaro,16.0,44.2
+GI-3210,14,Hospital Mendaro,14.3,42.5
+GI-3210,15,Hospital Mendaro,12.8,41.0
+GI-3210,16,Hospital Mendaro,11.1,39.3
+GI-3210,17,Hospital Mendaro,10.6,38.8
+GI-3210,18,Hospital Mendaro,12.1,40.3
+GI-3210,19,Hospital Mendaro,13.6,41.8
+GI-3212,0,"Asunción Klinika (Tolosa, concertada)",3.9,25.4
+GI-3212,1,"Asunción Klinika (Tolosa, concertada)",4.4,23.7
+GI-3212,2,"Asunción Klinika (Tolosa, concertada)",6.4,24.7
+GI-3212,3,"Asunción Klinika (Tolosa, concertada)",7.9,26.2
+GI-3230,0,Hospital Mendaro,3.6,35.5
+GI-3230,1,Hospital Mendaro,5.1,37.0
+GI-3230,2,Hospital Mendaro,6.6,38.5
+GI-3230,3,Hospital Mendaro,8.1,40.0
+GI-3230,4,Hospital Mendaro,9.6,41.3
+GI-3230,5,Hospital Mendaro,11.1,39.8
+GI-3261,0,Hospital Zumarraga,22.4,44.8
+GI-3261,1,Hospital Zumarraga,23.9,46.3
+GI-3261,2,Hospital Zumarraga,25.4,47.8
+GI-3261,3,Hospital Zumarraga,25.2,48.6
+GI-3261,4,Hospital Zumarraga,23.7,47.1
+GI-3261,5,Hospital Zumarraga,22.2,45.6
+GI-3261,6,Hospital Zumarraga,20.7,44.1
+GI-3262,0,Hospital Zumarraga,15.5,42.7
+GI-3271,0,Hospital Mendaro,18.6,24.5
+GI-3282,0,"Asunción Klinika (Tolosa, concertada)",9.0,18.6
+GI-3282,1,"Asunción Klinika (Tolosa, concertada)",10.5,20.1
+GI-3291,0,Hospital Mendaro,13.6,25.8
+GI-3293,0,Hospital Mendaro,17.7,31.8
+GI-3293,1,Hospital Mendaro,19.1,33.3
+GI-3293,2,Hospital Mendaro,20.7,34.8
+GI-3293,3,Hospital Mendaro,22.2,35.0
+GI-3301,0,Hospital Mendaro,16.9,45.1
+GI-3301,1,Hospital Mendaro,18.4,46.6
+GI-3301,2,Hospital Mendaro,19.9,48.1
+GI-3310,0,Hospital Alto Deba,11.4,53.2
+GI-3310,1,Hospital Alto Deba,12.6,54.4
+GI-3310,2,Hospital Alto Deba,14.1,55.9
+GI-3310,3,Hospital Alto Deba,15.5,57.3
+GI-3310,4,Hospital Alto Deba,17.1,58.9
+GI-3310,5,Hospital Alto Deba,18.7,60.6
+GI-3310,6,Hospital Alto Deba,20.0,61.9
+GI-3321,0,Hospital Mendaro,11.9,40.1
+GI-3321,1,Hospital Mendaro,12.8,41.0
+GI-3321,2,Hospital Mendaro,11.3,39.5
+GI-3321,3,Hospital Mendaro,9.8,38.0
+GI-3321,4,Hospital Mendaro,8.3,36.5
+GI-3344,0,Hospital Alto Deba,11.9,53.7
+GI-3344,1,Hospital Alto Deba,13.3,55.2
+GI-3344,2,Hospital Alto Deba,14.8,56.7
+GI-3345,0,Hospital Alto Deba,8.3,52.8
+GI-3345,1,Hospital Alto Deba,11.5,55.7
+GI-3351,0,Hospital Zumarraga,5.1,43.7
+GI-3351,1,Hospital Zumarraga,6.4,45.0
+GI-3360,1,Hospital Alto Deba,12.2,46.1
+GI-3360,2,Hospital Alto Deba,13.7,47.6
+GI-3360,3,Hospital Alto Deba,15.2,49.1
+GI-3360,4,Hospital Alto Deba,16.7,50.6
+GI-3360,5,Hospital Alto Deba,18.2,52.1
+GI-3360,6,Hospital Alto Deba,19.4,53.6
+GI-3360,7,Hospital Alto Deba,17.9,53.1
+GI-3361,1,Hospital Bidasoa,11.6,26.5
+GI-3361,2,Hospital Bidasoa,11.0,25.9
+GI-3371,0,"Asunción Klinika (Tolosa, concertada)",17.3,35.6
+GI-3371,1,"Asunción Klinika (Tolosa, concertada)",17.9,36.1
+GI-3371,2,"Asunción Klinika (Tolosa, concertada)",19.4,37.6
+GI-3371,3,"Asunción Klinika (Tolosa, concertada)",20.9,39.2
+GI-3381,0,Hospital Zumarraga,8.6,41.6
+GI-3381,1,Hospital Zumarraga,10.2,41.5
+GI-3381,2,Hospital Zumarraga,11.7,43.0
+GI-3381,3,Hospital Zumarraga,13.5,44.8
+GI-3391,1,Hospital Universitario Donostia,24.1,24.1
+GI-3391,2,Hospital Universitario Donostia,25.6,25.6
+GI-3391,3,Hospital Universitario Donostia,24.8,24.8
+GI-3401,0,Hospital Universitario Donostia,5.0,5.0
+GI-3410,0,Hospital Universitario Donostia,7.3,7.3
+GI-3410,1,Hospital Universitario Donostia,8.2,8.2
+GI-3410,2,Hospital Universitario Donostia,9.8,9.8
+GI-3410,3,Hospital Universitario Donostia,11.3,11.3
+GI-3410,4,Hospital Universitario Donostia,12.5,12.5
+GI-3410,5,Hospital Universitario Donostia,14.0,14.0
+GI-3410,6,Hospital Universitario Donostia,15.4,15.4
+GI-3410,7,Hospital Universitario Donostia,16.9,16.9
+GI-3410,8,Hospital Universitario Donostia,18.4,18.4
+GI-3410,9,Hospital Universitario Donostia,19.9,19.9
+GI-3411,0,"Asunción Klinika (Tolosa, concertada)",5.4,20.3
+GI-3411,1,"Asunción Klinika (Tolosa, concertada)",6.9,21.8
+GI-3411,2,"Asunción Klinika (Tolosa, concertada)",8.5,23.4
+GI-3412,0,"Asunción Klinika (Tolosa, concertada)",8.1,23.0
+GI-3420,0,Hospital Bidasoa,9.3,15.7
+GI-3420,1,Hospital Bidasoa,10.5,17.0
+GI-3420,2,Hospital Bidasoa,12.0,18.5
+GI-3420,3,Hospital Bidasoa,13.5,20.0
+GI-3420,4,Hospital Bidasoa,15.0,21.5
+GI-3420,5,Hospital Bidasoa,16.5,23.0
+GI-3420,6,Hospital Bidasoa,18.0,24.5
+GI-3420,7,Hospital Bidasoa,19.5,26.0
+GI-3420,8,Hospital Bidasoa,21.0,27.5
+GI-3421,0,"Asunción Klinika (Tolosa, concertada)",2.8,21.7
+GI-3421,1,"Asunción Klinika (Tolosa, concertada)",1.3,22.1
+GI-3421,2,"Asunción Klinika (Tolosa, concertada)",2.8,23.6
+GI-3431,1,Hospital Zumarraga,20.2,42.7
+GI-3440,0,Hospital Bidasoa,9.5,11.1
+GI-3440,1,Hospital Bidasoa,11.2,12.8
+GI-3440,2,Hospital Bidasoa,12.8,14.3
+GI-3440,3,Hospital Bidasoa,14.3,15.8
+GI-3440,4,Hospital Bidasoa,15.8,17.3
+GI-3440,5,Hospital Bidasoa,17.3,18.8
+GI-3440,6,Hospital Bidasoa,18.8,20.3
+GI-3440,7,Hospital Bidasoa,20.3,21.8
+GI-3440,8,Hospital Bidasoa,21.3,23.3
+GI-3440,9,Hospital Bidasoa,19.8,24.8
+GI-3440,10,Hospital Bidasoa,18.3,26.3
+GI-3440,11,Hospital Bidasoa,16.8,27.8
+GI-3440,12,Hospital Bidasoa,15.2,29.3
+GI-3440,13,Hospital Bidasoa,13.8,28.7
+GI-3440,14,Hospital Bidasoa,12.2,27.1
+GI-3440,15,Hospital Bidasoa,10.7,25.5
+GI-3440,16,Hospital Bidasoa,9.2,24.1
+GI-3440,17,Hospital Bidasoa,7.7,22.5
+GI-3440,18,Hospital Bidasoa,6.4,21.3
+GI-3452,1,Hospital Bidasoa,5.1,17.9
+GI-3452,2,Hospital Bidasoa,5.3,18.4
+GI-3452,3,Hospital Bidasoa,6.8,19.9
+GI-3452,4,Hospital Bidasoa,8.3,21.4
+GI-3452,5,Hospital Bidasoa,9.4,21.8
+GI-3452,6,Hospital Bidasoa,7.9,20.3
+GI-3453,1,Hospital Bidasoa,7.9,21.0
+GI-3454,0,Hospital Bidasoa,7.5,17.0
+GI-3454,1,Hospital Bidasoa,9.0,18.6
+GI-3454,2,Hospital Bidasoa,10.5,20.1
+GI-3454,3,Hospital Bidasoa,12.0,21.6
+GI-3454,4,Hospital Bidasoa,13.5,23.1
+GI-3454,5,Hospital Bidasoa,14.9,24.6
+GI-3454,6,Hospital Bidasoa,16.5,26.1
+GI-3454,7,Hospital Bidasoa,18.0,27.6
+GI-3454,8,Hospital Bidasoa,19.5,29.1
+GI-3454,9,Hospital Bidasoa,18.2,30.7
+GI-3454,10,Hospital Bidasoa,16.7,31.6
+GI-3454,11,Hospital Bidasoa,15.2,30.1
+GI-3454,12,Hospital Bidasoa,13.7,28.6
+GI-3454,13,Hospital Bidasoa,12.2,27.1
+GI-3454,14,Hospital Bidasoa,10.8,25.7
+GI-3455,0,Hospital Bidasoa,10.6,20.7
+GI-3455,1,Hospital Bidasoa,12.2,22.3
+GI-3455,2,Hospital Bidasoa,13.7,23.8
+GI-3455,3,Hospital Bidasoa,15.2,25.3
+GI-3481,0,"Asunción Klinika (Tolosa, concertada)",11.8,21.4
+GI-3481,1,"Asunción Klinika (Tolosa, concertada)",13.0,22.5
+GI-3491,0,Hospital Zumarraga,14.8,34.8
+GI-3491,1,Hospital Zumarraga,16.4,36.5
+GI-3491,2,Hospital Zumarraga,17.9,38.0
+GI-3511,0,Hospital Zumarraga,11.1,52.7
+GI-3511,1,Hospital Zumarraga,11.7,53.2
+GI-3511,2,Hospital Zumarraga,12.9,54.5
+GI-3520,0,Hospital Zumarraga,18.6,41.0
+GI-3520,1,Hospital Zumarraga,18.9,42.5
+GI-3520,2,Hospital Zumarraga,18.2,44.0
+GI-3520,3,Hospital Zumarraga,19.7,45.5
+GI-3520,4,Hospital Zumarraga,18.9,47.0
+GI-3520,5,Hospital Zumarraga,17.4,47.2
+GI-3520,6,Hospital Zumarraga,15.9,48.2
+GI-3520,7,Hospital Zumarraga,14.4,49.7
+GI-3520,8,Hospital Zumarraga,12.9,51.2
+GI-3520,9,Hospital Zumarraga,11.4,52.7
+GI-3520,10,Hospital Zumarraga,9.9,51.4
+GI-3540,0,Hospital Zumarraga,9.5,40.0
+GI-3540,1,Hospital Zumarraga,11.1,41.6
+GI-3540,2,Hospital Zumarraga,12.6,43.1
+GI-3540,3,Hospital Zumarraga,14.1,44.6
+GI-3540,4,Hospital Zumarraga,15.4,46.1
+GI-3540,5,Hospital Zumarraga,16.4,47.6
+GI-3540,6,Hospital Zumarraga,14.9,49.1
+GI-3540,7,Hospital Zumarraga,13.4,50.6
+GI-3540,8,Hospital Zumarraga,11.9,52.1
+GI-3540,9,Hospital Zumarraga,10.4,51.9
+GI-3540,10,Hospital Zumarraga,9.0,50.5
+GI-3540,11,Hospital Zumarraga,10.1,51.6
+GI-3551,0,Hospital Alto Deba,13.4,55.8
+GI-3551,1,Hospital Alto Deba,6.9,52.6
+GI-3552,0,Hospital Alto Deba,5.5,54.6
+GI-3552,1,Hospital Alto Deba,6.9,56.0
+GI-3552,2,Hospital Alto Deba,8.4,57.5
+GI-3554,0,Hospital Alto Deba,3.8,51.2
+GI-3560,0,Hospital Zumarraga,12.7,35.1
+GI-3560,1,Hospital Zumarraga,14.0,36.4
+GI-3560,2,Hospital Zumarraga,15.6,38.0
+GI-3560,3,Hospital Zumarraga,17.1,38.9
+GI-3571,0,Hospital Zumarraga,16.9,39.4
+GI-3571,1,Hospital Zumarraga,17.4,40.7
+GI-3572,0,Hospital Zumarraga,11.1,41.5
+GI-3572,1,Hospital Zumarraga,12.5,43.0
+GI-3572,2,Hospital Zumarraga,14.0,44.1
+GI-3591,0,Hospital Alto Deba,13.9,56.0
+GI-3591,1,Hospital Alto Deba,16.0,58.1
+GI-3591,2,Hospital Alto Deba,17.4,59.6
+GI-3591,3,Hospital Alto Deba,19.0,61.1
+GI-3591,4,Hospital Alto Deba,20.4,62.5
+GI-3591,5,Hospital Alto Deba,21.9,64.0
+GI-3591,6,Hospital Alto Deba,23.4,65.5
+GI-3591,7,Hospital Alto Deba,24.9,67.0
+GI-3593,0,Hospital Alto Deba,12.1,54.3
+GI-3593,1,Hospital Alto Deba,13.4,55.5
+GI-3593,2,Hospital Alto Deba,14.9,57.0
+GI-3593,3,Hospital Alto Deba,16.4,58.5
+GI-3610,0,"Asunción Klinika (Tolosa, concertada)",9.2,14.5
+GI-3610,2,"Asunción Klinika (Tolosa, concertada)",9.8,18.5
+GI-3620,0,"Asunción Klinika (Tolosa, concertada)",9.1,27.4
+GI-3620,1,"Asunción Klinika (Tolosa, concertada)",10.6,28.9
+GI-3620,2,"Asunción Klinika (Tolosa, concertada)",10.2,29.4
+GI-3620,3,"Asunción Klinika (Tolosa, concertada)",8.7,27.9
+GI-3630,0,"Asunción Klinika (Tolosa, concertada)",6.1,21.0
+GI-3630,1,"Asunción Klinika (Tolosa, concertada)",6.7,21.6
+GI-3630,2,"Asunción Klinika (Tolosa, concertada)",8.2,23.1
+GI-3630,3,"Asunción Klinika (Tolosa, concertada)",9.7,24.6
+GI-3630,4,"Asunción Klinika (Tolosa, concertada)",11.2,26.1
+GI-3630,5,"Asunción Klinika (Tolosa, concertada)",12.7,26.4
+GI-3630,6,"Asunción Klinika (Tolosa, concertada)",14.2,24.9
+GI-3630,7,"Asunción Klinika (Tolosa, concertada)",13.9,23.4
+GI-3630,8,"Asunción Klinika (Tolosa, concertada)",12.4,21.9
+GI-3631,0,Hospital Bidasoa,8.9,12.4
+GI-3631,1,Hospital Bidasoa,10.5,14.0
+GI-3631,2,Hospital Bidasoa,11.6,15.1
+GI-3631,3,Hospital Bidasoa,12.4,16.6
+GI-3631,4,Hospital Bidasoa,13.9,18.1
+GI-3631,5,Hospital Bidasoa,15.4,19.6
+GI-3631,6,Hospital Bidasoa,16.9,21.1
+GI-3631,7,Hospital Bidasoa,18.4,22.6
+GI-3631,8,Hospital Bidasoa,19.9,24.1
+GI-3631,9,Hospital Bidasoa,21.4,25.6
+GI-3631,10,Hospital Bidasoa,22.8,27.0
+GI-3631,11,Hospital Bidasoa,24.3,28.5
+GI-3631,12,Hospital Bidasoa,25.8,30.0
+GI-3631,13,Hospital Bidasoa,27.3,31.5
+GI-3631,14,Hospital Bidasoa,28.8,33.0
+GI-3631,15,Hospital Bidasoa,30.2,34.4
+GI-3632,0,Hospital Bidasoa,7.0,14.1
+GI-3632,1,Hospital Bidasoa,8.9,16.1
+GI-3632,2,Hospital Bidasoa,9.4,17.5
+GI-3632,3,Hospital Bidasoa,7.9,18.6
+GI-3650,0,"Asunción Klinika (Tolosa, concertada)",5.6,18.9
+GI-3650,1,"Asunción Klinika (Tolosa, concertada)",5.4,20.3
+GI-3650,2,"Asunción Klinika (Tolosa, concertada)",6.1,21.8
+GI-3661,0,Hospital Mendaro,33.8,39.7
+GI-3661,1,Hospital Mendaro,35.3,41.2
+GI-3670,0,"Asunción Klinika (Tolosa, concertada)",21.3,39.6
+GI-3670,1,"Asunción Klinika (Tolosa, concertada)",20.6,38.8
+GI-3670,2,"Asunción Klinika (Tolosa, concertada)",19.1,37.3
+GI-3670,3,"Asunción Klinika (Tolosa, concertada)",17.6,35.8
+GI-3670,4,"Asunción Klinika (Tolosa, concertada)",16.1,34.3
+GI-3670,5,"Asunción Klinika (Tolosa, concertada)",14.6,32.8
+GI-3670,6,"Asunción Klinika (Tolosa, concertada)",13.1,31.4
+GI-3670,7,"Asunción Klinika (Tolosa, concertada)",11.6,29.9
+GI-3670,8,"Asunción Klinika (Tolosa, concertada)",10.1,28.4
+GI-3671,0,Hospital Universitario Donostia,9.3,9.3
+GI-3671,1,Hospital Universitario Donostia,10.6,10.6
+GI-3671,2,Hospital Universitario Donostia,11.9,11.9
+GI-3672,0,Hospital Universitario Donostia,11.3,11.3
+GI-3672,1,Hospital Bidasoa,12.4,12.7
+GI-3710,0,Hospital Universitario Donostia,13.8,13.8
+GI-3710,1,Hospital Universitario Donostia,15.2,15.2
+GI-3710,2,Hospital Universitario Donostia,16.7,16.7
+GI-3710,3,Hospital Universitario Donostia,18.1,18.1
+GI-3710,4,Hospital Universitario Donostia,19.7,19.7
+GI-3710,5,Hospital Universitario Donostia,21.1,21.1
+GI-3710,6,Hospital Universitario Donostia,22.6,22.6
+GI-3710,7,Hospital Universitario Donostia,24.1,24.1
+GI-3710,8,Hospital Universitario Donostia,25.6,25.6
+GI-3711,0,"Asunción Klinika (Tolosa, concertada)",14.2,32.5
+GI-3711,1,"Asunción Klinika (Tolosa, concertada)",15.7,33.9
+GI-3711,2,"Asunción Klinika (Tolosa, concertada)",17.2,35.4
+GI-3711,3,"Asunción Klinika (Tolosa, concertada)",18.7,36.9
+GI-3711,4,"Asunción Klinika (Tolosa, concertada)",20.2,38.4
+GI-3711,5,"Asunción Klinika (Tolosa, concertada)",21.7,39.9
+GI-3711,6,"Asunción Klinika (Tolosa, concertada)",22.9,41.2
+GI-3712,0,"Asunción Klinika (Tolosa, concertada)",9.4,27.6
+GI-3712,1,"Asunción Klinika (Tolosa, concertada)",10.9,29.2
+GI-3712,2,"Asunción Klinika (Tolosa, concertada)",12.4,30.7
+GI-3712,3,"Asunción Klinika (Tolosa, concertada)",13.9,32.2
+GI-3714,0,"Asunción Klinika (Tolosa, concertada)",5.9,24.1
+GI-3714,1,"Asunción Klinika (Tolosa, concertada)",7.3,25.6
+GI-3714,2,"Asunción Klinika (Tolosa, concertada)",8.9,27.1
+GI-3714,3,"Asunción Klinika (Tolosa, concertada)",10.4,28.6
+GI-3714,4,"Asunción Klinika (Tolosa, concertada)",11.9,30.1
+GI-3714,5,"Asunción Klinika (Tolosa, concertada)",13.4,31.6
+GI-3720,0,Hospital Mendaro,26.2,40.1
+GI-3720,1,Hospital Mendaro,27.7,41.5
+GI-3720,2,"Asunción Klinika (Tolosa, concertada)",26.3,43.1
+GI-3720,3,"Asunción Klinika (Tolosa, concertada)",24.8,43.1
+GI-3720,4,"Asunción Klinika (Tolosa, concertada)",23.3,41.6
+GI-3720,5,"Asunción Klinika (Tolosa, concertada)",21.8,40.0
+GI-3720,6,"Asunción Klinika (Tolosa, concertada)",20.3,38.6
+GI-3720,7,"Asunción Klinika (Tolosa, concertada)",18.8,37.1
+GI-3720,8,"Asunción Klinika (Tolosa, concertada)",17.3,35.6
+GI-3720,9,"Asunción Klinika (Tolosa, concertada)",15.8,34.1
+GI-3720,10,"Asunción Klinika (Tolosa, concertada)",14.3,32.6
+GI-3720,11,"Asunción Klinika (Tolosa, concertada)",12.8,31.1
+GI-3721,0,Hospital Universitario Donostia,11.2,11.2
+GI-3721,1,Hospital Universitario Donostia,12.5,12.5
+GI-3721,2,Hospital Universitario Donostia,13.9,13.9
+GI-3721,3,Hospital Universitario Donostia,14.8,14.8
+GI-3721,4,Hospital Universitario Donostia,14.4,14.4
+GI-3721,5,Hospital Universitario Donostia,13.4,13.4
+GI-3722,3,Hospital Universitario Donostia,11.0,11.0
+GI-3722,4,Hospital Universitario Donostia,10.9,10.9
+GI-3722,5,Hospital Universitario Donostia,9.1,9.1
+GI-3730,0,Hospital Mendaro,19.3,25.2
+GI-3730,1,Hospital Mendaro,20.8,26.7
+GI-3730,2,Hospital Mendaro,22.3,28.2
+GI-3730,3,Hospital Mendaro,23.8,29.7
+GI-3730,4,Hospital Mendaro,25.3,31.2
+GI-3730,5,Hospital Mendaro,26.8,32.7
+GI-3730,6,Hospital Mendaro,28.3,34.2
+GI-3730,7,Hospital Mendaro,29.8,35.7
+GI-3730,8,Hospital Mendaro,31.3,37.2
+GI-3730,9,Hospital Mendaro,32.8,38.7
+GI-3730,10,"Asunción Klinika (Tolosa, concertada)",33.9,40.2
+GI-3730,11,"Asunción Klinika (Tolosa, concertada)",32.4,41.7
+GI-3730,13,"Asunción Klinika (Tolosa, concertada)",29.4,44.7
+GI-3730,14,"Asunción Klinika (Tolosa, concertada)",27.9,43.4
+GI-3730,15,"Asunción Klinika (Tolosa, concertada)",26.4,41.9
+GI-3740,0,Hospital Mendaro,21.3,34.7
+GI-3740,1,Hospital Mendaro,22.7,36.1
+GI-3740,2,Hospital Mendaro,24.2,37.6
+GI-3740,3,Hospital Mendaro,25.7,39.1
+GI-3740,4,"Asunción Klinika (Tolosa, concertada)",25.5,40.6
+GI-3740,5,"Asunción Klinika (Tolosa, concertada)",24.0,42.1
+GI-3740,6,"Asunción Klinika (Tolosa, concertada)",22.5,40.8
+GI-3740,7,"Asunción Klinika (Tolosa, concertada)",21.1,39.3
+GI-3740,8,"Asunción Klinika (Tolosa, concertada)",19.6,37.8
+GI-3740,9,"Asunción Klinika (Tolosa, concertada)",18.0,36.3
+GI-3740,10,"Asunción Klinika (Tolosa, concertada)",16.5,34.8
+GI-3740,11,"Asunción Klinika (Tolosa, concertada)",15.0,33.3
+GI-3750,0,Hospital Mendaro,16.2,40.2
+GI-3750,1,Hospital Mendaro,17.8,41.8
+GI-3750,2,Hospital Mendaro,19.3,43.3
+GI-3750,3,Hospital Mendaro,20.8,44.8
+GI-3750,4,Hospital Mendaro,22.3,46.3
+GI-3750,5,Hospital Zumarraga,22.3,47.8
+GI-3750,6,Hospital Zumarraga,20.8,49.3
+GI-3750,7,Hospital Zumarraga,20.5,50.8
+GI-3750,8,Hospital Zumarraga,22.0,52.3
+GI-3750,9,Hospital Zumarraga,23.5,53.8
+GI-3750,10,Hospital Alto Deba,24.0,55.3
+GI-3750,11,Hospital Alto Deba,22.4,54.3
+GI-3750,12,Hospital Alto Deba,20.9,52.8
+GI-3750,13,Hospital Alto Deba,19.4,51.3
+GI-3750,14,Hospital Alto Deba,17.9,49.7
+GI-3750,15,Hospital Alto Deba,16.4,48.2
+GI-3751,0,"Asunción Klinika (Tolosa, concertada)",8.4,18.0
+GI-3760,1,Hospital Mendaro,20.4,26.3
+GI-3760,2,Hospital Mendaro,21.9,27.8
+GI-3760,3,Hospital Mendaro,23.4,27.6
+GI-3801,0,Hospital Zumarraga,3.9,43.6
+GI-3801,1,Hospital Zumarraga,4.2,45.5
+GI-3802,0,Hospital Zumarraga,4.5,44.6
+GI-3802,1,Hospital Zumarraga,6.1,46.2
+GI-3802,2,Hospital Zumarraga,7.6,47.7
+GI-3811,0,Hospital Mendaro,21.4,27.3
+GI-3811,1,Hospital Mendaro,23.0,28.9
+GI-3832,0,Hospital Universitario Donostia,9.6,9.6
+GI-3832,1,Hospital Universitario Donostia,10.8,10.8
+GI-3832,2,Hospital Universitario Donostia,12.3,12.3
+GI-3851,0,"Asunción Klinika (Tolosa, concertada)",12.4,30.7
+GI-3851,1,"Asunción Klinika (Tolosa, concertada)",13.7,32.0
+GI-3871,0,"Asunción Klinika (Tolosa, concertada)",16.2,34.5
+GI-3871,1,"Asunción Klinika (Tolosa, concertada)",15.3,33.6
+GI-3871,2,"Asunción Klinika (Tolosa, concertada)",17.0,35.3
+GI-3871,3,"Asunción Klinika (Tolosa, concertada)",18.5,36.8
+GI-3881,0,"Asunción Klinika (Tolosa, concertada)",6.5,24.8
+GI-3881,1,"Asunción Klinika (Tolosa, concertada)",8.0,26.3
+GI-3881,2,"Asunción Klinika (Tolosa, concertada)",9.5,27.7
+GI-3881,3,"Asunción Klinika (Tolosa, concertada)",11.0,29.2
+GI-3920,0,Hospital Alto Deba,6.3,52.2
+GI-3920,1,Hospital Alto Deba,7.8,53.7
+GI-3920,2,Hospital Alto Deba,9.6,55.5
+GI-3920,3,Hospital Alto Deba,11.1,57.0
+GI-3950,0,Hospital Mendaro,14.9,43.1
+GI-3950,1,Hospital Mendaro,12.5,40.7
+GI-3950,2,Hospital Mendaro,14.0,42.2
+GI-3950,3,Hospital Mendaro,15.5,43.7
+GI-3950,4,Hospital Mendaro,17.0,45.2
+GI-3950,5,Hospital Mendaro,18.5,46.7
+GI-3950,6,Hospital Mendaro,20.1,48.2
+GI-3950,7,Hospital Mendaro,21.5,49.7
+GI-3950,8,Hospital Mendaro,23.1,51.3
+GI-40,0,Hospital Universitario Donostia,5.7,5.7
+GI-40,1,Hospital Universitario Donostia,5.9,5.9
+GI-40,2,Hospital Universitario Donostia,2.9,2.9
+GI-40,3,Hospital Universitario Donostia,8.2,8.2
+GI-41,0,Hospital Universitario Donostia,9.0,9.0
+GI-41,1,Hospital Universitario Donostia,3.7,3.7
+GI-41,2,Hospital Universitario Donostia,7.3,7.3
+GI-4143,0,"Asunción Klinika (Tolosa, concertada)",18.3,27.9
+GI-4143,1,"Asunción Klinika (Tolosa, concertada)",19.8,29.3
+GI-4153,0,Hospital Zumarraga,21.4,41.4
+GI-4261,0,Hospital Zumarraga,19.2,45.0
+GI-4491,0,Hospital Zumarraga,15.7,34.4
+GI-627,18,Hospital Alto Deba,19.7,61.6
+GI-627,19,Hospital Alto Deba,18.9,60.7
+GI-627,20,Hospital Alto Deba,18.0,59.8
+GI-627,21,Hospital Alto Deba,17.0,58.9
+GI-627,22,Hospital Alto Deba,16.1,58.0
+GI-627,23,Hospital Alto Deba,15.2,57.0
+GI-627,24,Hospital Alto Deba,14.3,56.1
+GI-627,25,Hospital Alto Deba,13.4,55.2
+GI-627,26,Hospital Alto Deba,12.4,54.3
+GI-627,27,Hospital Alto Deba,11.5,53.4
+GI-627,28,Hospital Alto Deba,10.6,52.4
+GI-627,29,Hospital Alto Deba,9.8,51.5
+GI-627,30,Hospital Alto Deba,9.7,52.7
+GI-627,31,Hospital Alto Deba,7.8,53.3
+GI-627,32,Hospital Alto Deba,6.9,52.8
+GI-627,33,Hospital Alto Deba,5.9,51.8
+GI-627,34,Hospital Alto Deba,4.9,50.9
+GI-627,35,Hospital Alto Deba,4.0,49.9
+GI-627,36,Hospital Alto Deba,4.6,49.0
+GI-627,37,Hospital Alto Deba,3.7,48.2
+GI-627,38,Hospital Alto Deba,5.9,48.7
+GI-627,39,Hospital Alto Deba,5.5,48.3
+GI-627,40,Hospital Alto Deba,6.5,47.4
+GI-627,41,Hospital Alto Deba,7.4,46.5
+GI-627,42,Hospital Alto Deba,8.3,45.6
+GI-627,43,Hospital Alto Deba,9.2,45.1
+GI-627,44,Hospital Alto Deba,10.2,44.2
+GI-627,45,Hospital Alto Deba,11.1,43.3
+GI-627,46,Hospital Alto Deba,12.0,42.3
+GI-627,47,Hospital Alto Deba,13.3,43.1
+GI-627,48,Hospital Alto Deba,13.9,43.7
+GI-627,49,Hospital Mendaro,14.7,42.9
+GI-627,50,Hospital Mendaro,13.7,41.9
+GI-627,51,Hospital Mendaro,12.8,41.0
+GI-627,52,Hospital Mendaro,11.8,40.0
+GI-627,53,Hospital Mendaro,10.8,39.0
+GI-627,54,Hospital Mendaro,10.0,38.2
+GI-627,55,Hospital Mendaro,9.2,37.4
+GI-631,0,Hospital Mendaro,18.0,23.9
+GI-631,1,Hospital Mendaro,16.8,22.7
+GI-631,2,Hospital Mendaro,17.1,23.0
+GI-631,3,Hospital Mendaro,18.0,23.9
+GI-631,4,Hospital Mendaro,18.9,24.8
+GI-631,5,Hospital Mendaro,19.8,25.8
+GI-631,6,Hospital Mendaro,20.8,26.7
+GI-631,7,Hospital Mendaro,21.7,27.7
+GI-631,8,Hospital Mendaro,22.6,28.6
+GI-631,9,Hospital Mendaro,23.6,29.5
+GI-631,10,Hospital Mendaro,23.7,30.4
+GI-631,11,Hospital Mendaro,22.7,31.4
+GI-631,12,Hospital Mendaro,21.8,32.3
+GI-631,13,Hospital Mendaro,20.9,33.2
+GI-631,14,Hospital Mendaro,19.9,34.3
+GI-631,15,Hospital Mendaro,18.9,35.3
+GI-631,16,Hospital Mendaro,17.9,36.2
+GI-631,17,Hospital Mendaro,16.9,37.1
+GI-631,18,Hospital Mendaro,16.0,38.1
+GI-631,19,Hospital Mendaro,15.1,39.0
+GI-631,20,Hospital Mendaro,15.8,39.7
+GI-631,21,Hospital Zumarraga,16.2,40.6
+GI-631,22,Hospital Zumarraga,15.3,41.6
+GI-631,23,Hospital Zumarraga,14.4,42.5
+GI-631,24,Hospital Zumarraga,13.5,43.4
+GI-631,25,Hospital Zumarraga,12.5,44.4
+GI-631,26,Hospital Zumarraga,11.6,45.2
+GI-631,27,Hospital Zumarraga,10.7,46.2
+GI-631,28,Hospital Zumarraga,9.8,47.1
+GI-631,29,Hospital Zumarraga,8.8,48.0
+GI-631,30,Hospital Zumarraga,7.9,48.0
+GI-631,31,Hospital Zumarraga,7.0,47.1
+GI-631,32,Hospital Zumarraga,6.1,46.1
+GI-631,33,Hospital Zumarraga,4.8,44.9
+GI-631,34,Hospital Zumarraga,4.3,43.9
+GI-636,0,Hospital Universitario Donostia,9.8,9.8
+GI-636,1,Hospital Universitario Donostia,11.5,11.5
+GI-636,2,Hospital Universitario Donostia,10.5,10.5
+GI-636,3,Hospital Bidasoa,10.3,10.5
+GI-636,4,Hospital Bidasoa,9.3,11.6
+GI-636,5,Hospital Bidasoa,8.3,12.6
+GI-636,6,Hospital Bidasoa,7.2,13.7
+GI-636,7,Hospital Bidasoa,6.1,14.8
+GI-636,8,Hospital Bidasoa,5.5,15.7
+GI-636,9,Hospital Bidasoa,6.5,16.7
+GI-636,10,Hospital Bidasoa,3.1,15.6
+GI-636,11,Hospital Bidasoa,2.1,15.1
+GI-636,12,Hospital Bidasoa,1.3,16.2
+GI-636,13,Hospital Bidasoa,2.7,17.6
+GI-636,14,Hospital Bidasoa,3.7,18.6
+GI-636,15,Hospital Bidasoa,4.8,19.7
+GI-636,16,Hospital Bidasoa,6.0,20.4
+GI-638,0,Hospital Mendaro,7.9,34.4
+GI-638,1,Hospital Mendaro,7.4,33.9
+GI-638,2,Hospital Mendaro,8.5,35.0
+GI-638,3,Hospital Mendaro,9.4,35.9
+GI-638,4,Hospital Mendaro,10.3,36.7
+GI-638,5,Hospital Mendaro,11.4,37.9
+GI-638,6,Hospital Mendaro,12.4,38.9
+GI-638,7,Hospital Mendaro,13.4,39.8
+N-1,406,Hospital Zumarraga,24.9,47.3
+N-1,407,Hospital Zumarraga,22.6,45.0
+N-1,408,Hospital Zumarraga,20.3,42.7
+N-1,409,Hospital Zumarraga,19.4,41.9
+N-1,410,Hospital Zumarraga,26.7,49.1
+N-1,411,Hospital Zumarraga,20.2,42.6
+N-1,412,Hospital Zumarraga,21.0,43.5
+N-1,413,Hospital Zumarraga,15.7,38.1
+N-1,414,Hospital Zumarraga,15.0,37.4
+N-1,415,Hospital Zumarraga,14.2,36.6
+N-1,416,Hospital Zumarraga,13.5,35.9
+N-1,417,Hospital Zumarraga,12.7,35.2
+N-1,418,Hospital Zumarraga,13.6,36.0
+N-1,419,Hospital Zumarraga,14.1,33.7
+N-1,420,"Asunción Klinika (Tolosa, concertada)",14.7,32.9
+N-1,421,"Asunción Klinika (Tolosa, concertada)",13.9,32.2
+N-1,422,"Asunción Klinika (Tolosa, concertada)",13.2,31.4
+N-1,423,"Asunción Klinika (Tolosa, concertada)",12.4,30.7
+N-1,424,"Asunción Klinika (Tolosa, concertada)",11.7,30.0
+N-1,425,"Asunción Klinika (Tolosa, concertada)",10.9,29.2
+N-1,426,"Asunción Klinika (Tolosa, concertada)",10.2,28.5
+N-1,427,"Asunción Klinika (Tolosa, concertada)",9.4,27.7
+N-1,428,"Asunción Klinika (Tolosa, concertada)",8.7,27.0
+N-1,429,"Asunción Klinika (Tolosa, concertada)",7.9,26.2
+N-1,430,"Asunción Klinika (Tolosa, concertada)",7.2,25.5
+N-1,431,"Asunción Klinika (Tolosa, concertada)",6.5,24.7
+N-1,432,"Asunción Klinika (Tolosa, concertada)",5.7,24.0
+N-1,433,"Asunción Klinika (Tolosa, concertada)",4.9,23.2
+N-1,434,"Asunción Klinika (Tolosa, concertada)",4.2,22.5
+N-1,435,"Asunción Klinika (Tolosa, concertada)",3.4,21.7
+N-1,436,"Asunción Klinika (Tolosa, concertada)",4.8,24.4
+N-1,437,"Asunción Klinika (Tolosa, concertada)",5.6,25.1
+N-1,438,"Asunción Klinika (Tolosa, concertada)",3.7,22.6
+N-1,439,"Asunción Klinika (Tolosa, concertada)",4.5,23.4
+N-1,440,"Asunción Klinika (Tolosa, concertada)",9.0,18.0
+N-1,441,"Asunción Klinika (Tolosa, concertada)",6.0,20.3
+N-1,442,"Asunción Klinika (Tolosa, concertada)",6.7,19.5
+N-1,443,"Asunción Klinika (Tolosa, concertada)",7.5,20.2
+N-1,444,"Asunción Klinika (Tolosa, concertada)",7.9,18.5
+N-1,445,"Asunción Klinika (Tolosa, concertada)",8.6,19.2
+N-1,446,"Asunción Klinika (Tolosa, concertada)",9.6,15.3
+N-1,447,"Asunción Klinika (Tolosa, concertada)",10.5,13.6
+N-1,448,"Asunción Klinika (Tolosa, concertada)",11.4,12.8
+N-1,449,"Asunción Klinika (Tolosa, concertada)",12.4,13.7
+N-1,450,"Asunción Klinika (Tolosa, concertada)",13.3,14.6
+N-1,451,"Asunción Klinika (Tolosa, concertada)",14.2,15.6
+N-1,452,Hospital Universitario Donostia,11.3,11.3
+N-1,453,Hospital Universitario Donostia,8.3,8.3
+N-121A,69,Hospital Bidasoa,14.5,24.6
+N-121A,70,Hospital Bidasoa,13.6,23.7
+N-121A,71,Hospital Bidasoa,12.7,22.7
+N-121A,72,Hospital Bidasoa,11.8,21.9
+N-121A,73,Hospital Bidasoa,10.8,20.9
+N-121A,74,Hospital Bidasoa,11.3,21.4
+N-634,0,Hospital Universitario Donostia,6.8,6.8
+N-634,1,Hospital Universitario Donostia,7.5,7.5
+N-634,2,Hospital Universitario Donostia,8.3,8.3
+N-634,3,Hospital Universitario Donostia,10.0,10.0
+N-634,4,Hospital Universitario Donostia,11.1,11.1
+N-634,5,Hospital Universitario Donostia,11.9,11.9
+N-634,6,Hospital Universitario Donostia,12.6,12.6
+N-634,7,Hospital Universitario Donostia,13.4,13.4
+N-634,8,Hospital Universitario Donostia,14.1,14.1
+N-634,9,Hospital Universitario Donostia,14.7,14.7
+N-634,10,Hospital Universitario Donostia,14.0,14.0
+N-634,11,Hospital Universitario Donostia,13.3,13.3
+N-634,12,Hospital Universitario Donostia,12.6,12.6
+N-634,13,Hospital Universitario Donostia,13.4,13.4
+N-634,14,Hospital Universitario Donostia,14.2,14.2
+N-634,15,Hospital Universitario Donostia,14.9,14.9
+N-634,16,Hospital Universitario Donostia,15.6,15.6
+N-634,17,Hospital Universitario Donostia,15.3,15.3
+N-634,18,Hospital Universitario Donostia,16.1,16.1
+N-634,19,Hospital Universitario Donostia,18.1,18.1
+N-634,20,Hospital Universitario Donostia,19.2,19.2
+N-634,21,Hospital Universitario Donostia,20.3,20.3
+N-634,22,Hospital Universitario Donostia,21.3,21.3
+N-634,23,Hospital Universitario Donostia,22.6,22.6
+N-634,24,Hospital Universitario Donostia,23.7,23.7
+N-634,25,Hospital Mendaro,24.1,24.7
+N-634,26,Hospital Mendaro,23.0,25.8
+N-634,27,Hospital Mendaro,21.9,26.9
+N-634,28,Hospital Mendaro,20.8,26.7
+N-634,29,Hospital Mendaro,19.8,25.7
+N-634,30,Hospital Mendaro,18.9,24.8
+N-634,31,Hospital Mendaro,18.7,25.6
+N-634,32,Hospital Mendaro,18.0,24.6
+N-634,33,Hospital Mendaro,17.3,25.3
+N-634,34,Hospital Mendaro,16.6,26.0
+N-634,35,Hospital Mendaro,15.9,26.7
+N-634,36,Hospital Mendaro,15.2,27.4
+N-634,37,Hospital Mendaro,14.5,26.7
+N-634,38,Hospital Mendaro,13.8,26.0
+N-634,39,Hospital Mendaro,13.1,26.0
+N-634,40,Hospital Mendaro,12.4,26.7
+N-634,41,Hospital Mendaro,11.7,27.4
+N-634,42,Hospital Mendaro,11.0,28.1
+N-634,43,Hospital Mendaro,10.3,28.8
+N-634,44,Hospital Mendaro,8.7,30.4
+N-634,45,Hospital Mendaro,6.8,32.3
+N-634,46,Hospital Mendaro,5.8,33.2
+N-634,47,Hospital Mendaro,5.1,33.9
+N-634,48,Hospital Mendaro,4.4,34.6
+N-634,49,Hospital Mendaro,3.7,35.3
+N-634,50,Hospital Mendaro,3.0,35.7
+N-634,51,Hospital Mendaro,2.3,35.0
+N-634,52,Hospital Mendaro,1.7,34.2
+N-634,53,Hospital Mendaro,2.4,33.5
+N-634,54,Hospital Mendaro,3.1,32.8
+N-634,55,Hospital Mendaro,4.0,33.9
+N-634,56,Hospital Mendaro,4.6,32.8
+N-634,57,Hospital Mendaro,6.3,34.5
+N-634,58,Hospital Mendaro,6.2,34.4
+N-634,59,Hospital Mendaro,6.9,35.1
+N-634,60,Hospital Mendaro,7.6,35.8
+N-634,61,Hospital Mendaro,8.3,36.5
+N-634,62,Hospital Mendaro,9.0,37.2
+N-634,63,Hospital Mendaro,9.7,37.9
+N-634,64,Hospital Mendaro,10.7,38.9
+N-634,65,Hospital Mendaro,11.8,40.0
+N-634-D,0,Hospital Mendaro,13.5,25.7
+N-634-O,0,Hospital Universitario Donostia,12.7,12.7
+N-636,30,Hospital Alto Deba,5.1,47.8
+N-636,31,Hospital Alto Deba,5.9,48.4
+N-636,32,Hospital Alto Deba,6.7,49.1
+N-636,33,Hospital Alto Deba,7.4,49.9
+N-636,34,Hospital Alto Deba,8.5,50.9
+N-638,0,Hospital Bidasoa,2.1,17.0
+N-638,1,Hospital Bidasoa,3.1,18.0

@@ -1,5 +1,6 @@
 import {calcularTramos, accidentesPorMunicipio} from './calculo.js';
 import {iniciarChat} from './chat.js';
+import {iniciarAhora} from './ahora.js';
 
 const UDALMAP = 'https://api.euskadi.eus/udalmap/indicators/';
 const FILAS = 15;
@@ -150,10 +151,10 @@ function pintarMapa(r, tasa) {
     if (t.imd !== null) linea(`Tráfico: ${num(t.imd)} vehículos al día`);
     if (t.hospital) linea(`Hospital más cercano: ${num(t.minHospital, 1)} min (${t.hospital})`);
     L.circleMarker([t.lat, t.lon], {
-      radius: 6 + 18 * Math.sqrt(t.v / max), color: '#131211', weight: 1, fillColor: color(escala(t.v)), fillOpacity: .85,
+      radius: (window.innerWidth < 640 ? .6 : 1) * (6 + 18 * Math.sqrt(t.v / max)), color: '#131211', weight: 1, fillColor: color(escala(t.v)), fillOpacity: .85,
     }).bindPopup(p).addTo(capa);
   }
-  mapa.fitBounds(capa.getBounds(), {padding: [24, 24], maxZoom: 13});
+  mapa.fitBounds(capa.getBounds(), {padding: [14, 14], maxZoom: 13});
   const unidad = tasa ? 'Accidentes por millón de vehículos-km' : 'Accidentes por tramo';
   leyenda = L.control({position: 'bottomright'});
   leyenda.onAdd = () => {
@@ -273,7 +274,7 @@ function pintarHoras() {
   const laborables = D.horas.slice(0, 5).flat().reduce((s, v) => s + v, 0) / 5;
   const finde = D.horas.slice(5).flat().reduce((s, v) => s + v, 0) / 2;
   $('resumen-horas').textContent = `La casilla con más accidentes es ${DIAS_SEMANA[d].toLowerCase()} a las ${h} h (${max}). `
-    + `En los dos años, cada día de lunes a viernes suma de media ${num(laborables)} accidentes; sábado y domingo, ${num(finde)}.`;
+    + `En todo el periodo, cada día de lunes a viernes suma de media ${num(laborables)} accidentes; sábado y domingo, ${num(finde)}.`;
 }
 
 function pintarCorredores() {
@@ -287,6 +288,158 @@ function pintarCorredores() {
       celda(c.min_min === c.min_max ? num(c.min_max, 1) : `${num(c.min_min, 1)}-${num(c.min_max, 1)}`, 'num'));
     return tr;
   }));
+}
+
+function fila(cabecera, ...celdas) {
+  const tr = document.createElement('tr');
+  const th = celda(cabecera, '', 'th');
+  th.scope = 'row';
+  tr.append(th, ...celdas);
+  return tr;
+}
+
+const vecesIC = f => f.ic === null ? '1 (referencia)' : `${num(f.razon, 2)} (${num(f.ic[0], 2)}-${num(f.ic[1], 2)})`;
+const fechaLarga = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'});
+
+function pintarCruces() {
+  const c = D.cruces, t = c.trafico;
+  const medido = `Unas ${num(t.estaciones)} estaciones de la Diputación Foral de Gipuzkoa miden el tráfico cada 30 minutos en `
+    + `unos ${num(Math.round(t.km))} km de ${num(t.carreteras)} carreteras. Del ${fechaLarga(t.desde)} al ${fechaLarga(t.hasta)}, `
+    + `${num(t.accidentes_medidos)} de los ${num(t.accidentes_periodo)} accidentes registrados caen en un tramo que se estaba midiendo.`;
+  const etiqueta = document.createElement('strong');
+  etiqueta.textContent = 'Tráfico medido:';
+  $('fuente-trafico-medido').replaceChildren(etiqueta, ' vehículos, pesados y velocidad cada 30 minutos. ' + medido
+    + ' Fuente: datos de tráfico semanales de Gipuzkoa Irekia.');
+
+  const maxCalzada = Math.max(...c.calzada.filas.map(f => f.razon));
+  $('tabla-calzada').tBodies[0].replaceChildren(...c.calzada.filas.map(f => fila(f.estado, celda(num(f.acc), 'num'),
+    celda(num(f.horas), 'num'), celda(vecesIC(f), 'num destacada'), barra(f.razon, maxCalzada))));
+
+  const l = c.lluvia_trafico;
+  $('texto-lluvia-trafico').textContent = `En los tramos con tráfico medido se puede contar cuántos vehículos pasaron cada día. `
+    + `Los días de lluvia pasa un ${num(Math.round((1 - l.trafico_lluvia_sobre_seco) * 100))} % menos de tráfico que un día seco, y aun así `
+    + `hay ${num(l.razon_vkm, 2)} veces más accidentes por vehículo-km (IC95 ${num(l.ic[0], 2)}-${num(l.ic[1], 2)}): `
+    + `${num(l.acc_lluvia)} accidentes en ${num(l.vkm_lluvia_millones)} millones de vehículos-km con lluvia frente a ${num(l.acc_seco)} en `
+    + `${num(l.vkm_seco_millones)} millones sin ella. Sigue siendo una asociación, no una causa. ${medido}`;
+
+  const r = c.riesgo_hora, franjas = r.franjas.filter(f => f.franja !== 'Todo el día');
+  const maxTasa = Math.max(...franjas.map(f => f.tasa));
+  $('texto-franjas').textContent = 'La tabla anterior cuenta accidentes; esta los divide entre los vehículos que pasaban a esa hora. '
+    + `Solo es posible en los tramos con tráfico medido (${num(r.accidentes)} accidentes).`;
+  $('tabla-franjas').tBodies[0].replaceChildren(...franjas.map(f => fila(f.franja, celda(f.dia), celda(num(f.acc), 'num'),
+    celda(`${num(f.tasa, 2)} (${num(f.ic[0], 2)}-${num(f.ic[1], 2)})`, 'num destacada'), barra(f.tasa, maxTasa),
+    celda(`${num(f.pct_trafico, 1)} %`, 'num'), celda(`${num(f.pct_pesados, 1)} %`, 'num'))));
+
+  const d = c.retraso;
+  $('texto-retraso').textContent = `En las tres horas siguientes a un accidente, la velocidad del tramo baja más de 15 km/h respecto a lo `
+    + `habitual en el ${num(d.pct_caida_15, 1)} % de los casos; en las mismas horas de otras semanas eso ocurre en el `
+    + `${num(d.pct_caida_15_control, 1)} %. La mayoría de los accidentes registrados no se nota en la estación de medida. `
+    + `De media se pierden unas ${num(d.veh_hora_por_accidente, 1)} horas de vehículo por accidente (${num(d.acc)} accidentes analizados).`;
+  $('tabla-retraso').tBodies[0].replaceChildren(...d.carreteras.map(x => fila(x.road, celda(num(x.acc), 'num'),
+    celda(`${num(x.pct_caida_15, 1)} %`, 'num'), celda(num(x.veh_hora_por_accidente, 1), 'num destacada'))));
+
+  const p = c.peligros, maxD = Math.max(...p.desprendimientos.map(f => f.razon));
+  $('texto-desprendimientos').textContent = `La misma fuente registra ${num(p.recuento.Desprendimiento)} desprendimientos sobre la `
+    + 'calzada en el periodo. Se comparan los desprendimientos por día según la lluvia recogida ese día en la estación más cercana.';
+  $('tabla-desprendimientos').tBodies[0].replaceChildren(...p.desprendimientos.map((f, i) => fila(f.banda, celda(num(f.casos), 'num'),
+    celda(num(f.dias), 'num'), celda(vecesIC(f), 'num destacada'), barra(f.razon, maxD), celda(vecesIC(p.averias[i]), 'num'))));
+  $('tabla-tramos-desprendimientos').tBodies[0].replaceChildren(...p.tramos.slice(0, 10).map(x =>
+    fila(`${x.road} km ${x.km}`, celda(x.municipio || 'sin dato'), celda(num(x.n), 'num destacada'))));
+}
+
+function nuevoMapa(id) {
+  // En pantallas táctiles el mapa no se arrastra con un dedo, para poder deslizar la página por encima
+  const tactil = window.matchMedia('(pointer: coarse)').matches;
+  const m = L.map(id, {scrollWheelZoom: false, zoomControl: false, dragging: !tactil, zoomSnap: .25});
+  L.control.zoom({zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar'}).addTo(m);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17, attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(m);
+  m.on('focus', () => m.scrollWheelZoom.enable());
+  m.on('blur', () => m.scrollWheelZoom.disable());
+  return m;
+}
+
+const tasaIC = x => `${num(x.tasa, 2)} (${num(x.ic[0], 2)}-${num(x.ic[1], 2)})`;
+
+function pintarVictimas() {
+  const v = D.victimas, p = D.cruces.perfil;
+  const total = c => v.por_anio.reduce((s, a) => s + a[c], 0);
+  $('texto-victimas').textContent = `El registro de incidencias no dice si hubo heridos. El anuario oficial de la Dirección de Tráfico `
+    + `del Gobierno Vasco sí: de ${v.anios[0]} a ${v.anios[1]} recoge ${num(total('accidentes_victimas'))} accidentes con víctimas en las `
+    + `carreteras de Gipuzkoa, con ${num(total('fallecidas'))} personas fallecidas, ${num(total('heridas_graves'))} heridas graves y `
+    + `${num(total('heridas_leves'))} leves. Incluye la AP-8, la GI-20, la A-15 y la GI-636, que el registro no cubre. `
+    + `Es otra fuente y otro periodo: años completos y sin fecha ni hora.`;
+  const graves = v.km.filter(k => k.fallecidas + k.graves > 0);
+  const conPunto = graves.filter(k => k.lat !== null);
+  const m = nuevoMapa('mapa-victimas'), grupo = L.featureGroup().addTo(m);
+  const max = Math.max(...conPunto.map(k => k.fallecidas + k.graves));
+  const escala = window.innerWidth < 640 ? .6 : 1;   // círculos más pequeños en pantallas estrechas
+  for (const k of conPunto) {
+    const n = k.fallecidas + k.graves;
+    const caja = document.createElement('div'), titulo = document.createElement('strong');
+    titulo.textContent = `${k.road} km ${k.km}`;
+    caja.append(titulo, document.createElement('br'), `${num(k.fallecidas)} fallecidas, ${num(k.graves)} heridas graves, ${num(k.leves)} leves`,
+      document.createElement('br'), `${num(k.victimas)} accidentes con víctimas`,
+      document.createElement('br'), k.min === null ? 'Sin dato de minutos al hospital' : `${num(k.min)} min al hospital`);
+    L.circleMarker([k.lat, k.lon], {radius: escala * (4 + 2.5 * Math.sqrt(n)), color: '#131211', weight: 1, fillColor: color(n / max), fillOpacity: .85})
+      .bindPopup(caja).addTo(grupo);
+  }
+  m.fitBounds(grupo.getBounds(), {padding: [14, 14]});
+  $('leyenda-victimas').textContent = `${num(conPunto.length)} kilómetros con alguna persona fallecida o herida grave. Cuanto mayor y más oscuro `
+    + `el círculo, más personas. Otros ${num(graves.length - conPunto.length)} kilómetros no tienen punto kilométrico oficial (ramales de enlace `
+    + `y carreteras menores) y solo aparecen en la tabla.`;
+  const filaKm = k => fila(`${k.road} km ${k.km}`, celda(num(k.victimas), 'num'),
+    celda(num(k.fallecidas), 'num destacada'), celda(num(k.graves), 'num destacada'), celda(num(k.leves), 'num'),
+    celda(k.registrados === null ? 'no la cubre' : num(k.registrados), 'num'), celda(k.min === null ? 'sin dato' : num(k.min), 'num'));
+  let todosKm = false;
+  const pintarKm = () => {
+    $('tabla-victimas-km').tBodies[0].replaceChildren(...(todosKm ? graves : graves.slice(0, FILAS)).map(filaKm));
+    $('ver-victimas').textContent = todosKm ? `Ver solo los ${FILAS} primeros` : `Ver los ${num(graves.length)} kilómetros`;
+  };
+  $('ver-victimas').hidden = false;
+  $('ver-victimas').addEventListener('click', () => { todosKm = !todosKm; pintarKm(); });
+  pintarKm();
+
+  const [doble, unica] = p.gravedad;
+  $('texto-gravedad').textContent = `Al dividir las víctimas entre el tráfico que pasa, la diferencia entre tipos de vía es grande: `
+    + `${num(unica.graves.tasa, 2)} personas fallecidas o heridas graves por cada 100 millones de vehículos-km en calzada única, frente a `
+    + `${num(doble.graves.tasa, 2)} en autopistas y autovías. Cálculo sobre los ${num(p.km)} km con dato de tráfico (IMD 2024). `
+    + `Además, cada accidente con víctimas es más grave: ${num(100 * unica.graves.casos / unica.con_victimas.casos, 1)} personas fallecidas o `
+    + `heridas graves por cada 100 accidentes con víctimas en calzada única, frente a ${num(100 * doble.graves.casos / doble.con_victimas.casos, 1)}.`;
+  const maxG = Math.max(...p.gravedad.map(g => g.graves.tasa));
+  $('tabla-gravedad').tBodies[0].replaceChildren(...p.gravedad.map(g => fila(g.calzada, celda(num(g.km), 'num'),
+    celda(tasaIC(g.con_victimas), 'num'), celda(tasaIC(g.graves), 'num destacada'), barra(g.graves.tasa, maxG))));
+  const maxC = Math.max(...p.carreteras.map(c => c.tasa));
+  const tipoVia = c => c.doble === c.km ? 'Doble calzada' : c.doble === 0 ? 'Calzada única' : `Calzada única (${num(c.doble)} de ${num(c.km)} km, doble)`;
+  $('tabla-gravedad-carreteras').tBodies[0].replaceChildren(...p.carreteras.map(c => fila(c.road, celda(tipoVia(c)), celda(num(c.con_victimas), 'num'),
+    celda(num(c.graves), 'num'), celda(tasaIC(c), 'num destacada'), barra(c.tasa, maxC))));
+
+  $('texto-rasgos').textContent = `Cada kilómetro tiene una ficha: si pasa por un túnel, si tiene rotonda o enlace, cuántas curvas, `
+    + `cuánta pendiente y si hay un radar fijo. La tabla compara la tasa de accidentes del registro dentro de cada tipo de vía, porque `
+    + `autovías y carreteras de calzada única no son comparables entre sí.`;
+  const rasgos = [...p.rasgos.doble.map(r => ({...r, via: 'Doble calzada'})), ...p.rasgos.unica.map(r => ({...r, via: 'Calzada única'}))];
+  const maxR = Math.max(...rasgos.map(r => r.tasa));
+  $('tabla-rasgos').tBodies[0].replaceChildren(...rasgos.map(r => fila(r.grupo, celda(r.via), celda(num(r.km), 'num'), celda(num(r.casos), 'num'),
+    celda(tasaIC(r), 'num destacada'), barra(r.tasa, maxR))));
+
+  const d = D.cruces.denso, estados = [...d.todas.map(e => ({...e, donde: 'Todas las estaciones'})), ...d['N-1'].map(e => ({...e, donde: 'Solo N-1'}))];
+  const maxD = Math.max(...estados.map(e => e.tasa));
+  $('texto-denso').textContent = 'Se mira cómo iba el tráfico en la media hora anterior a cada accidente, para no contar el atasco que '
+    + 'provoca el propio accidente. La velocidad se compara con la habitual de cada estación cuando no hay tráfico.';
+  $('tabla-denso').tBodies[0].replaceChildren(...estados.map(e => fila(e.estado, celda(e.donde), celda(num(e.acc), 'num'),
+    celda(tasaIC(e), 'num destacada'), barra(e.tasa, maxD))));
+
+  const n = D.cruces.nieve, a = n.frente_al_resto, b = n.frente_a_lluvia;
+  $('texto-nieve').textContent = `De noviembre a marzo hubo ${num(n.dias)} días con nieve, hielo, cadenas o cierre en algún puerto de `
+    + `Gipuzkoa. Esos días se registran ${num(a.razon, 2)} veces más accidentes que el resto de días de esos meses `
+    + `(IC95 ${num(a.ic[0], 2)}-${num(a.ic[1], 2)}), pero frente a los días de lluvia de 5 mm o más la razón es ${num(b.razon, 2)} `
+    + `(IC95 ${num(b.ic[0], 2)}-${num(b.ic[1], 2)}): no se distingue de un día de lluvia.`;
+
+  const e = D.cruces.encadenados;
+  $('texto-encadenados').textContent = `Un accidente también trae otros: ${num(e.encadenados)} accidentes ocurrieron entre 10 minutos y `
+    + `2 horas después de otro en la misma carretera, a entre 1 y 3 km. Desplazando el primero una o dos semanas salen ${num(e.control_medio, 1)} `
+    + `de media. El registro no dice si uno provocó el otro.`;
 }
 
 async function cargarUdalmap() {
@@ -345,7 +498,7 @@ function pintarUdalmap() {
 function iniciarMapa() {
   // En pantallas táctiles el mapa no se arrastra con un dedo, para poder deslizar la página por encima
   const tactil = window.matchMedia('(pointer: coarse)').matches;
-  mapa = L.map('mapa', {scrollWheelZoom: false, zoomControl: false, dragging: !tactil});
+  mapa = L.map('mapa', {scrollWheelZoom: false, zoomControl: false, dragging: !tactil, zoomSnap: .25});
   if (tactil) $('ayuda-mapa').textContent = 'Para mover o ampliar el mapa, usa dos dedos. Todo lo que muestra está también en la tabla.';
   L.control.zoom({zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar'}).addTo(mapa);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -363,7 +516,7 @@ async function iniciar() {
 
   const m = D.meta, total = D.lluvia.find(r => !r.carretera);
   const cifras = [
-    [num(m.accidentes), 'accidentes registrados de 2023 a 2026'],
+    [num(m.accidentes), `accidentes registrados de ${m.anios.replace('-', ' a ')}`],
     [num(calcularTramos(D, {min: 5, carretera: '', causa: '', anio: 0, lluvia: -1, color: 'accidentes'}).tramos.length),
       'tramos de 1 km con 5 accidentes o más'],
     [num(total.razon, 2), 'veces más accidentes por día cuando llueve'],
@@ -374,6 +527,8 @@ async function iniciar() {
     $('cifras').append(li);
   }
   const dia = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'});
+  $('actualizado').textContent = `Datos actualizados el ${dia(m.actualizado)}, con accidentes hasta el ${dia(m.fin)}`;
+  $('lluvia-hasta').textContent = dia(m.lluvia_hasta);
   $('limite-huecos').textContent = 'La fuente no registró ninguna incidencia en todo Euskadi '
     + m.huecos.map(([a, b]) => `del ${dia(a)} al ${dia(b)}`).join(' ni ')
     + '. No son días sin accidentes sino días sin registro, y no se cuentan al calcular las tasas ni al comparar días con y sin lluvia.';
@@ -407,6 +562,9 @@ async function iniciar() {
   pintarLluviaDetalle();
   pintarHoras();
   pintarCorredores();
+  pintarCruces();
+  pintarVictimas();
+  iniciarAhora(D, nuevoMapa);
   cargarUdalmap();
   iniciarChat(verMapa);
 }
@@ -416,3 +574,27 @@ iniciar().catch(e => {
   $('resumen').className = 'resumen error';
   $('resumen').textContent = 'No se han podido cargar los datos. Recarga la página.';
 });
+
+// Marca en el índice la sección que se está leyendo
+function seguirIndice() {
+  const barra = $('indice'), enlaces = [...barra.querySelectorAll('a')];
+  let actual;
+  const marcar = () => {
+    const visibles = enlaces.filter(a => !a.parentElement.hidden);
+    const fin = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    const nuevo = fin ? visibles.at(-1)
+      : visibles.filter(a => document.querySelector(a.hash).getBoundingClientRect().top < window.innerHeight * .3).at(-1);
+    if (nuevo === actual) return;
+    actual?.removeAttribute('aria-current');
+    actual = nuevo;
+    actual?.setAttribute('aria-current', 'true');
+    barra.scrollTo({left: actual ? actual.offsetLeft - (barra.clientWidth - actual.offsetWidth) / 2 : 0});
+  };
+  let pendiente = false;
+  window.addEventListener('scroll', () => {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(() => { pendiente = false; marcar(); });
+  }, {passive: true});
+}
+seguirIndice();

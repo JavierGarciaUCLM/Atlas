@@ -1,6 +1,6 @@
 """Genera los CSV de datos/ a partir de datos_brutos/ y fuentes abiertas. No necesita ninguna clave.
 Antes: python 1_descargar_accidentes.py     Uso: python 2_preparar_datos.py"""
-import io, json, os, re, time, urllib.request, zipfile
+import hashlib, io, json, os, re, time, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 import numpy as np
 import pandas as pd
@@ -28,10 +28,23 @@ def bajar(url, ruta=None):
     return b
 
 
-def lluvia():
-    """Suma de la precipitación 10-minutal por estación y día (ficheros anuales de Euskalmet)."""
+CAMPOS_METEO = {"Precip": "lluvia_mm", "Tem.Aire": "temp", "Vel.Max": "racha", "Irradia": "irradiacion"}
+
+
+def meteo():
+    """Lecturas de 10 minutos de todos los años. Se guardan en un parquet para no volver a leer los ficheros."""
+    ruta = "datos_brutos/meteo_10min.parquet"
+    if not os.path.exists(ruta):
+        leer_meteo(DIAS_ANIO).to_parquet(ruta, index=False)
+    return pd.read_parquet(ruta)
+
+
+def leer_meteo(anios):
+    """Lecturas de 10 minutos de Euskalmet (ficheros anuales) con la hora pasada de UTC a hora local."""
+    hora = re.compile(r'<hora Hora="(\d+):(\d+)">(.*?)</hora>', re.S)
+    valor = re.compile(r"<(Precip|Tem\.Aire|Vel\.Max|Irradia)[^>]*>(-?[\d.]+)<")
     filas = []
-    for y in DIAS_ANIO:
+    for y in anios:
         z = zipfile.ZipFile(io.BytesIO(bajar(f"{OD}/met_stations_ds_{y}/opendata/{y}.zip", f"datos_brutos/meteo_{y}.zip")))
         for n in z.namelist():
             est = os.path.basename(n).split("_")[0]
@@ -41,18 +54,40 @@ def lluvia():
             for x in z2.namelist():
                 if not x.endswith(".xml"):
                     continue
-                txt = z2.read(x).decode("latin1")
-                for dia in re.split(r"<dia ", txt)[1:]:
+                for dia in re.split(r"<dia ", z2.read(x).decode("latin1"))[1:]:
                     a, m, d = re.match(r'Dia="(\d+)-(\d+)-(\d+)"', dia).groups()
-                    v = [float(p) for p in re.findall(r"<Precip[^>]*>(-?[\d.]+)<", dia)]
-                    v = [p for p in v if p >= 0]
-                    filas.append((est, f"{a}-{int(m):02d}-{int(d):02d}", round(sum(v), 1) if v else None))
-    return pd.DataFrame(filas, columns=["estacion", "fecha", "precipitacion_mm"]).drop_duplicates(
-        ["estacion", "fecha"]).sort_values(["estacion", "fecha"])
+                    for h, minuto, cuerpo in hora.findall(dia):
+                        v = {CAMPOS_METEO[k]: float(x) for k, x in valor.findall(cuerpo)}
+                        filas.append((est, f"{a}-{int(m):02d}-{int(d):02d} {h}:{minuto}", v.get("lluvia_mm"), v.get("temp"),
+                                      v.get("racha"), v.get("irradiacion")))
+    d = pd.DataFrame(filas, columns=["estacion", "utc", "lluvia_mm", "temp", "racha", "irradiacion"])
+    d = d.drop_duplicates(["estacion", "utc"])
+    d.loc[d.lluvia_mm < 0, "lluvia_mm"] = None
+    # Euskalmet publica en UTC (se ve en la irradiación: amanece a las 4:30 en junio); los accidentes van en hora local
+    t = pd.to_datetime(d.pop("utc")).dt.tz_localize("UTC").dt.tz_convert("Europe/Madrid")
+    d["fecha"], d["hora"] = t.dt.strftime("%Y-%m-%d"), t.dt.hour
+    return d
 
 
-def accidentes(ll, est):
-    a = pd.read_csv("datos_brutos/accidentes.csv")
+def lluvia(m):
+    """Lluvia por estación y día (hora local). El último día solo tiene la hora que pasa de UTC a local: no cuenta."""
+    horas = m.groupby("fecha").hora.nunique()
+    m = m[m.fecha <= horas[horas >= 23].index.max()]
+    d = m.groupby(["estacion", "fecha"], as_index=False).lluvia_mm.agg(lambda s: round(s.sum(), 1) if s.notna().any() else None)
+    return d.rename(columns={"lluvia_mm": "precipitacion_mm"}).sort_values(["estacion", "fecha"])
+
+
+def horaria(m):
+    """Meteorología por estación y hora local, con la lluvia de las 3 horas anteriores."""
+    h = m.groupby(["estacion", "fecha", "hora"], as_index=False).agg(
+        lluvia_hora_mm=("lluvia_mm", lambda s: s.sum(min_count=1)), temp=("temp", "mean"), racha=("racha", "max"),
+        irradiacion=("irradiacion", "mean")).sort_values(["estacion", "fecha", "hora"])
+    h["lluvia_3h_previas_mm"] = h.groupby("estacion").lluvia_hora_mm.transform(lambda s: s.shift(1).rolling(3, min_periods=3).sum())
+    return h.round({"lluvia_hora_mm": 1, "lluvia_3h_previas_mm": 1, "temp": 1, "racha": 1, "irradiacion": 0})
+
+
+def accidentes(a, ll, hor, est):
+    """Añade a los accidentes el código de municipio, la estación más cercana, la lluvia y el estado de la calzada."""
     u = json.loads(bajar("https://api.euskadi.eus/udalmap/indicators/43"))
     cod = {m["name"]: m["id"] for m in u["municipalities"] if m["id"].startswith("20")}
     alias = {"Donostia-San Sebastián": "Donostia / San Sebastián", "Bidegoian": "Bidania-Goiatz"}
@@ -64,7 +99,14 @@ def accidentes(ll, est):
     a["estacion"], a["dist_estacion_km"] = est.estacion.values[d.argmin(1)], d.min(1).round(1)
     a["fecha"] = pd.to_datetime(a.startDate).dt.strftime("%Y-%m-%d")
     a = a[_observado(a.fecha)]   # fuera los registros sueltos de días sin registro general y los posteriores al cierre
-    return a.merge(ll, on=["estacion", "fecha"], how="left").drop(columns="fecha")
+    a["hora"] = pd.to_datetime(a.startDate).dt.hour
+    a = a.merge(ll, on=["estacion", "fecha"], how="left").merge(
+        hor[["estacion", "fecha", "hora", "lluvia_hora_mm", "lluvia_3h_previas_mm"]], on=["estacion", "fecha", "hora"], how="left")
+    # estado de la calzada a la hora del accidente, según la estación más cercana
+    a["calzada"] = np.select(
+        [a.lluvia_hora_mm.isna() | a.lluvia_3h_previas_mm.isna(), a.lluvia_hora_mm > 0, a.lluvia_3h_previas_mm > 0],
+        [None, "lloviendo", "mojada"], "seca")
+    return a.drop(columns=["fecha", "hora"])
 
 
 def tiempos(t):
@@ -77,9 +119,10 @@ def tiempos(t):
         src = ";".join(f"{r.lon:.5f},{r.lat:.5f}" for r in ch.itertuples())
         url = (f"https://router.project-osrm.org/table/v1/driving/{src};{hc}?sources={';'.join(map(str, range(n)))}"
                f"&destinations={';'.join(map(str, range(n, n + nh)))}&annotations=duration,distance")
+        cache = f"datos_brutos/osrm/{hashlib.md5(url.encode()).hexdigest()}.json"
         for k in range(5):
             try:
-                j = json.loads(bajar(url))
+                j = json.loads(bajar(url, cache))
                 break
             except Exception:
                 if k == 4:
@@ -108,27 +151,37 @@ def imd():
     return d
 
 
+def imd_km(d, road, km):
+    """IMD ponderada por los metros de tramo de aforo que caen en el km."""
+    ov = [(min(km + 1, r.pkf) - max(km, r.pki), r.imd) for r in d[d.road == road].itertuples()]
+    ov = [(o, v) for o, v in ov if o > 0]
+    L = sum(o for o, _ in ov)
+    return sum(o * v for o, v in ov) / L if L >= 0.5 else np.nan
+
+
+def tasas(t, dias):
+    """Tasa por millón de vehículos-km de cada tramo, con su IC95 exacto de Poisson."""
+    e = t.imd * dias / 1e6
+    t["tasa"] = t.acc / e
+    t["ic_inf"], t["ic_sup"] = chi2.ppf(.025, 2 * t.acc) / 2 / e, chi2.ppf(.975, 2 * (t.acc + 1)) / 2 / e
+    return t
+
+
 def main():
     os.makedirs("datos", exist_ok=True)
+    os.makedirs("datos_brutos/osrm", exist_ok=True)
     est = pd.read_csv("estaciones_lluvia.csv")
-    ll = lluvia()
-    a = accidentes(ll, est)
+    m = meteo()
+    ll, hor = lluvia(m), horaria(m)
+    hor.to_parquet("datos_brutos/meteo_horaria.parquet", index=False)
+    a = accidentes(pd.read_csv("datos_brutos/accidentes.csv"), ll, hor, est)
     b = a.dropna(subset=["road", "pkStart"]).copy()
     b["km"] = b.pkStart.astype(float).astype(int)
     t = b.groupby(["road", "km"]).agg(acc=("incidenceId", "size"), lat=("latitude", "mean"),
                                       lon=("longitude", "mean")).reset_index()
     t, d = tiempos(t), imd()
-
-    def media(road, km):            # IMD ponderada por los metros de tramo de aforo que caen en el km
-        ov = [(min(km + 1, r.pkf) - max(km, r.pki), r.imd) for r in d[d.road == road].itertuples()]
-        ov = [(o, v) for o, v in ov if o > 0]
-        L = sum(o for o, _ in ov)
-        return sum(o * v for o, v in ov) / L if L >= 0.5 else np.nan
-
-    t["imd"] = [media(r.road, r.km) for r in t.itertuples()]
-    e = t.imd * DIAS / 1e6
-    t["tasa"] = t.acc / e
-    t["ic_inf"], t["ic_sup"] = chi2.ppf(.025, 2 * t.acc) / 2 / e, chi2.ppf(.975, 2 * (t.acc + 1)) / 2 / e
+    t["imd"] = [imd_km(d, r.road, r.km) for r in t.itertuples()]
+    t = tasas(t, DIAS)
     ll.to_csv("datos/lluvia_diaria_gipuzkoa.csv", index=False)
     a.to_csv("datos/accidentes_gipuzkoa.csv", index=False)
     t.drop(columns=["acc", "lat", "lon"]).round(3).to_csv("datos/tramos_indicadores.csv", index=False)

@@ -5,3 +5,4 @@
 !tools.py
 !datos
 !datos/*.csv
+!datos/*.json

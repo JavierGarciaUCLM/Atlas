@@ -125,7 +125,7 @@ select, input[type=number] {
 .suelto { max-width: 26rem; }
 
 /* ---------- mapa ---------- */
-#mapa { height: min(62vh, 34rem); min-height: 20rem; border: 2px solid var(--tinta); border-radius: var(--radio); background: #e6dfd0; z-index: 0; }
+#mapa, #mapa-victimas, #mapa-ahora { height: min(62vh, 34rem); min-height: 20rem; border: 2px solid var(--tinta); border-radius: var(--radio); background: #e6dfd0; z-index: 0; }
 .leaflet-container { font-family: inherit; }
 .leaflet-tile-pane { filter: grayscale(1) sepia(.25) contrast(.9) brightness(1.04); }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--papel); color: var(--tinta); border-radius: var(--radio); box-shadow: var(--sombra); }
@@ -163,7 +163,8 @@ td.destacada { font-weight: 800; background: var(--oxido-claro); }
 @media (max-width: 40rem) {
   .chat-formulario { grid-template-columns: 1fr; }
   .chat-formulario .boton { min-height: 3rem; }
-  #mapa { height: 60vh; }
+  .chat-formulario textarea { min-height: 7rem; }
+  #mapa, #mapa-victimas, #mapa-ahora { height: 60vh; }
   th, td { padding: .45rem .5rem; }
   /* la primera columna se queda fija al deslizar la tabla */
   tbody th { position: sticky; left: 0; background: var(--ficha); box-shadow: 1px 0 0 var(--linea); white-space: normal; min-width: 6.5rem; }
@@ -186,3 +187,25 @@ td.barra span { display: block; height: .7rem; background: var(--oxido); border-
 #tabla-horas { font-size: .8rem; }
 #tabla-horas td.calor { padding: .35rem .3rem; text-align: center; border: 1px solid var(--ficha); min-width: 1.9rem; }
 #tabla-horas thead th.num { text-align: center; padding-left: .3rem; padding-right: .3rem; }
+#tabla-franjas td.num, #tabla-desprendimientos td.num, #tabla-calzada td.num { white-space: nowrap; }
+#tabla-gravedad td.num, #tabla-gravedad-carreteras td.num, #tabla-rasgos td.num, #tabla-denso td.num { white-space: nowrap; }
+
+/* ---------- índice: barra fija de una línea, continuación de la cabecera ---------- */
+.indice { position: sticky; top: 0; z-index: 10; background: var(--tinta); overflow-x: auto; scrollbar-width: none; }
+.indice::-webkit-scrollbar { display: none; }
+.indice ul { display: flex; justify-content: space-between; gap: 1.25rem; list-style: none; }
+.indice li { flex: none; }
+.indice a { display: block; padding: .8rem 0 .65rem; border-bottom: 3px solid transparent; color: #d8d1c2; font-size: .875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.indice a:hover { color: var(--papel); }
+.indice a[aria-current] { color: var(--papel); border-bottom-color: var(--oxido-en-tinta); }
+.indice a:focus-visible { outline-color: var(--oxido-en-tinta); outline-offset: -3px; }
+h2[id] { scroll-margin-top: 4.5rem; }
+thead th button { min-height: 1.5rem; }
+.actualizado { margin: 1rem 0 0; color: #d8d1c2; font-size: .875rem; }
+.leyenda-ahora { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; list-style: none; margin: .7rem 0 1rem; padding: 0; font-size: .9rem; }
+.leyenda-ahora li::before { content: ''; display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border: 1.5px solid var(--tinta); border-radius: 50%; vertical-align: -.08rem; background: #fff; }
+.leyenda-ahora .c-accidente::before { background: #7d2510; }
+.leyenda-ahora .c-seguridad::before { background: #d98a5b; }
+.leyenda-ahora .c-obras::before { background: #f2dcb8; }
+#mapa-ahora { height: min(48vh, 26rem); }
+#caja-ahora { max-height: 26rem; overflow: auto; }

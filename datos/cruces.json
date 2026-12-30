@@ -1,0 +1,1344 @@
+{
+ "trafico": {
+  "desde": "2023-01-02",
+  "hasta": "2026-11-30",
+  "estaciones": 77,
+  "km": 301.0,
+  "carreteras": 30,
+  "semanas": 167,
+  "vkm_millones": 5397,
+  "accidentes_periodo": 3224,
+  "accidentes_medidos": 1762,
+  "por_carretera": {
+   "N-1": 949,
+   "N-634": 213,
+   "GI-627": 169,
+   "GI-631": 117,
+   "GI-2132": 56,
+   "GI-2634": 50
+  }
+ },
+ "riesgo_hora": {
+  "franjas": [
+   {
+    "dia": "De lunes a viernes",
+    "franja": "Noche (22 a 6 h)",
+    "acc": 91,
+    "vkm_millones": 321.0,
+    "tasa": 0.28,
+    "ic": [
+     0.23,
+     0.35
+    ],
+    "pct_trafico": 7.5,
+    "pct_pesados": 15.2
+   },
+   {
+    "dia": "De lunes a viernes",
+    "franja": "Punta de mañana (7 a 9 h)",
+    "acc": 310,
+    "vkm_millones": 741.3,
+    "tasa": 0.42,
+    "ic": [
+     0.37,
+     0.47
+    ],
+    "pct_trafico": 17.4,
+    "pct_pesados": 11.7
+   },
+   {
+    "dia": "De lunes a viernes",
+    "franja": "Centro del día (10 a 16 h)",
+    "acc": 587,
+    "vkm_millones": 1847.6,
+    "tasa": 0.32,
+    "ic": [
+     0.29,
+     0.34
+    ],
+    "pct_trafico": 43.3,
+    "pct_pesados": 13.6
+   },
+   {
+    "dia": "De lunes a viernes",
+    "franja": "Tarde (17 a 21 h)",
+    "acc": 315,
+    "vkm_millones": 1277.7,
+    "tasa": 0.25,
+    "ic": [
+     0.22,
+     0.28
+    ],
+    "pct_trafico": 29.9,
+    "pct_pesados": 9.1
+   },
+   {
+    "dia": "De lunes a viernes",
+    "franja": "Todo el día",
+    "acc": 1347,
+    "vkm_millones": 4267.6,
+    "tasa": 0.32,
+    "ic": [
+     0.3,
+     0.33
+    ],
+    "pct_trafico": 100.0,
+    "pct_pesados": 12.0
+   },
+   {
+    "dia": "Sábados y domingos",
+    "franja": "Noche (22 a 6 h)",
+    "acc": 50,
+    "vkm_millones": 154.1,
+    "tasa": 0.32,
+    "ic": [
+     0.24,
+     0.43
+    ],
+    "pct_trafico": 13.6,
+    "pct_pesados": 11.1
+   },
+   {
+    "dia": "Sábados y domingos",
+    "franja": "Punta de mañana (7 a 9 h)",
+    "acc": 44,
+    "vkm_millones": 77.2,
+    "tasa": 0.57,
+    "ic": [
+     0.41,
+     0.76
+    ],
+    "pct_trafico": 6.8,
+    "pct_pesados": 13.3
+   },
+   {
+    "dia": "Sábados y domingos",
+    "franja": "Centro del día (10 a 16 h)",
+    "acc": 196,
+    "vkm_millones": 502.1,
+    "tasa": 0.39,
+    "ic": [
+     0.34,
+     0.45
+    ],
+    "pct_trafico": 44.5,
+    "pct_pesados": 6.2
+   },
+   {
+    "dia": "Sábados y domingos",
+    "franja": "Tarde (17 a 21 h)",
+    "acc": 119,
+    "vkm_millones": 385.0,
+    "tasa": 0.31,
+    "ic": [
+     0.26,
+     0.37
+    ],
+    "pct_trafico": 34.1,
+    "pct_pesados": 5.1
+   },
+   {
+    "dia": "Sábados y domingos",
+    "franja": "Todo el día",
+    "acc": 415,
+    "vkm_millones": 1129.2,
+    "tasa": 0.37,
+    "ic": [
+     0.33,
+     0.4
+    ],
+    "pct_trafico": 100.0,
+    "pct_pesados": 7.1
+   }
+  ],
+  "horas": {
+   "laborables": [
+    {
+     "acc": 11,
+     "tasa": 0.29
+    },
+    {
+     "acc": 7,
+     "tasa": 0.31
+    },
+    {
+     "acc": 9,
+     "tasa": 0.66
+    },
+    {
+     "acc": 6,
+     "tasa": 0.55
+    },
+    {
+     "acc": 6,
+     "tasa": 0.51
+    },
+    {
+     "acc": 13,
+     "tasa": 0.61
+    },
+    {
+     "acc": 44,
+     "tasa": 0.55
+    },
+    {
+     "acc": 121,
+     "tasa": 0.86
+    },
+    {
+     "acc": 125,
+     "tasa": 0.41
+    },
+    {
+     "acc": 64,
+     "tasa": 0.22
+    },
+    {
+     "acc": 81,
+     "tasa": 0.32
+    },
+    {
+     "acc": 71,
+     "tasa": 0.3
+    },
+    {
+     "acc": 79,
+     "tasa": 0.32
+    },
+    {
+     "acc": 86,
+     "tasa": 0.34
+    },
+    {
+     "acc": 102,
+     "tasa": 0.37
+    },
+    {
+     "acc": 95,
+     "tasa": 0.32
+    },
+    {
+     "acc": 73,
+     "tasa": 0.25
+    },
+    {
+     "acc": 86,
+     "tasa": 0.29
+    },
+    {
+     "acc": 84,
+     "tasa": 0.27
+    },
+    {
+     "acc": 58,
+     "tasa": 0.21
+    },
+    {
+     "acc": 40,
+     "tasa": 0.18
+    },
+    {
+     "acc": 47,
+     "tasa": 0.29
+    },
+    {
+     "acc": 31,
+     "tasa": 0.26
+    },
+    {
+     "acc": 8,
+     "tasa": 0.09
+    }
+   ],
+   "finde": [
+    {
+     "acc": 12,
+     "tasa": 0.48
+    },
+    {
+     "acc": 9,
+     "tasa": 0.51
+    },
+    {
+     "acc": 9,
+     "tasa": 0.85
+    },
+    {
+     "acc": 2,
+     "tasa": 0.29
+    },
+    {
+     "acc": 2,
+     "tasa": 0.35
+    },
+    {
+     "acc": 2,
+     "tasa": 0.32
+    },
+    {
+     "acc": 6,
+     "tasa": 0.56
+    },
+    {
+     "acc": 15,
+     "tasa": 0.97
+    },
+    {
+     "acc": 14,
+     "tasa": 0.57
+    },
+    {
+     "acc": 15,
+     "tasa": 0.41
+    },
+    {
+     "acc": 25,
+     "tasa": 0.46
+    },
+    {
+     "acc": 31,
+     "tasa": 0.43
+    },
+    {
+     "acc": 33,
+     "tasa": 0.4
+    },
+    {
+     "acc": 32,
+     "tasa": 0.37
+    },
+    {
+     "acc": 27,
+     "tasa": 0.32
+    },
+    {
+     "acc": 24,
+     "tasa": 0.36
+    },
+    {
+     "acc": 24,
+     "tasa": 0.41
+    },
+    {
+     "acc": 26,
+     "tasa": 0.36
+    },
+    {
+     "acc": 31,
+     "tasa": 0.38
+    },
+    {
+     "acc": 28,
+     "tasa": 0.34
+    },
+    {
+     "acc": 21,
+     "tasa": 0.26
+    },
+    {
+     "acc": 13,
+     "tasa": 0.19
+    },
+    {
+     "acc": 10,
+     "tasa": 0.2
+    },
+    {
+     "acc": 4,
+     "tasa": 0.13
+    }
+   ]
+  },
+  "accidentes": 1762
+ },
+ "lluvia_trafico": {
+  "estaciones": 80,
+  "dias_estacion": 39234,
+  "acc_lluvia": 913,
+  "acc_seco": 703,
+  "vkm_lluvia_millones": 973.1,
+  "vkm_seco_millones": 1746.6,
+  "razon_vkm": 2.33,
+  "ic": [
+   2.09,
+   2.61
+  ],
+  "razon_dia": 2.19,
+  "trafico_lluvia_sobre_seco": 0.96
+ },
+ "calzada": {
+  "filas": [
+   {
+    "estado": "Seca",
+    "acc": 1760,
+    "horas": 335908,
+    "razon": 1.0,
+    "ic": null
+   },
+   {
+    "estado": "Mojada, sin llover",
+    "acc": 463,
+    "horas": 43944,
+    "razon": 2.01,
+    "ic": [
+     1.76,
+     2.27
+    ]
+   },
+   {
+    "estado": "Lloviendo, menos de 0,5 mm/h",
+    "acc": 406,
+    "horas": 33657,
+    "razon": 2.4,
+    "ic": [
+     2.09,
+     2.72
+    ]
+   },
+   {
+    "estado": "Lloviendo, de 0,5 a 2 mm/h",
+    "acc": 313,
+    "horas": 24585,
+    "razon": 2.47,
+    "ic": [
+     2.14,
+     2.83
+    ]
+   },
+   {
+    "estado": "Lloviendo, de 2 a 5 mm/h",
+    "acc": 119,
+    "horas": 9032,
+    "razon": 2.55,
+    "ic": [
+     2.07,
+     3.05
+    ]
+   },
+   {
+    "estado": "Lloviendo, 5 mm/h o más",
+    "acc": 27,
+    "horas": 1858,
+    "razon": 2.94,
+    "ic": [
+     1.8,
+     4.24
+    ]
+   }
+  ],
+  "accidentes": 3088
+ },
+ "peligros": {
+  "recuento": {
+   "Avería": 4790,
+   "Desprendimiento": 2516,
+   "Caída de objetos": 1527,
+   "Gasoil": 401,
+   "Aceite": 178,
+   "Agua": 171,
+   "Socavón": 77,
+   "Nieve / Hielo": 35,
+   "Incendio": 12,
+   "Niebla": 1
+  },
+  "desprendimientos": [
+   {
+    "banda": "Sin lluvia",
+    "casos": 504,
+    "dias": 8830,
+    "razon": 1.0,
+    "ic": null
+   },
+   {
+    "banda": "Menos de 5 mm",
+    "casos": 562,
+    "dias": 6045,
+    "razon": 1.63,
+    "ic": [
+     1.26,
+     2.09
+    ]
+   },
+   {
+    "banda": "De 5 a 20 mm",
+    "casos": 565,
+    "dias": 2836,
+    "razon": 3.49,
+    "ic": [
+     2.61,
+     4.57
+    ]
+   },
+   {
+    "banda": "De 20 a 50 mm",
+    "casos": 487,
+    "dias": 915,
+    "razon": 9.32,
+    "ic": [
+     6.75,
+     12.54
+    ]
+   },
+   {
+    "banda": "50 mm o más",
+    "casos": 195,
+    "dias": 121,
+    "razon": 28.23,
+    "ic": [
+     15.99,
+     42.36
+    ]
+   }
+  ],
+  "averias": [
+   {
+    "banda": "Sin lluvia",
+    "casos": 2216,
+    "dias": 8830,
+    "razon": 1.0,
+    "ic": null
+   },
+   {
+    "banda": "Menos de 5 mm",
+    "casos": 1341,
+    "dias": 6045,
+    "razon": 0.88,
+    "ic": [
+     0.82,
+     0.96
+    ]
+   },
+   {
+    "banda": "De 5 a 20 mm",
+    "casos": 700,
+    "dias": 2836,
+    "razon": 0.98,
+    "ic": [
+     0.89,
+     1.09
+    ]
+   },
+   {
+    "banda": "De 20 a 50 mm",
+    "casos": 223,
+    "dias": 915,
+    "razon": 0.97,
+    "ic": [
+     0.8,
+     1.14
+    ]
+   },
+   {
+    "banda": "50 mm o más",
+    "casos": 33,
+    "dias": 121,
+    "razon": 1.09,
+    "ic": [
+     0.71,
+     1.47
+    ]
+   }
+  ],
+  "tramos": [
+   {
+    "road": "GI-3361",
+    "km": 1,
+    "n": 81,
+    "lat": 43.37453,
+    "lon": -1.79858,
+    "municipio": "Hondarribia"
+   },
+   {
+    "road": "N-634",
+    "km": 20,
+    "n": 44,
+    "lat": 43.29289,
+    "lon": -2.18204,
+    "municipio": "Zarautz"
+   },
+   {
+    "road": "GI-2634",
+    "km": 11,
+    "n": 37,
+    "lat": 43.15563,
+    "lon": -2.15837,
+    "municipio": "Errezil"
+   },
+   {
+    "road": "GI-631",
+    "km": 25,
+    "n": 27,
+    "lat": 43.14032,
+    "lon": -2.3489,
+    "municipio": "Azkoitia"
+   },
+   {
+    "road": "GI-3440",
+    "km": 3,
+    "n": 24,
+    "lat": 43.33092,
+    "lon": -1.90039,
+    "municipio": "Lezo"
+   },
+   {
+    "road": "GI-631",
+    "km": 29,
+    "n": 23,
+    "lat": 43.11321,
+    "lon": -2.33836,
+    "municipio": "Antzuola"
+   },
+   {
+    "road": "GI-631",
+    "km": 28,
+    "n": 23,
+    "lat": 43.11855,
+    "lon": -2.34353,
+    "municipio": "Antzuola"
+   },
+   {
+    "road": "GI-631",
+    "km": 27,
+    "n": 20,
+    "lat": 43.12514,
+    "lon": -2.34873,
+    "municipio": "Antzuola"
+   },
+   {
+    "road": "N-634",
+    "km": 12,
+    "n": 17,
+    "lat": 43.27688,
+    "lon": -2.11286,
+    "municipio": "Orio"
+   },
+   {
+    "road": "GI-2633",
+    "km": 3,
+    "n": 17,
+    "lat": 43.28509,
+    "lon": -2.20207,
+    "municipio": "Getaria"
+   },
+   {
+    "road": "N-634",
+    "km": 23,
+    "n": 17,
+    "lat": 43.30321,
+    "lon": -2.20691,
+    "municipio": "Getaria"
+   },
+   {
+    "road": "GI-2630",
+    "km": 22,
+    "n": 16,
+    "lat": 43.06936,
+    "lon": -2.44826,
+    "municipio": "Oñati"
+   },
+   {
+    "road": "GI-2631",
+    "km": 24,
+    "n": 16,
+    "lat": 43.26327,
+    "lon": -2.14669,
+    "municipio": "Aia"
+   },
+   {
+    "road": "GI-631",
+    "km": 30,
+    "n": 16,
+    "lat": 43.11418,
+    "lon": -2.33046,
+    "municipio": "Urretxu"
+   },
+   {
+    "road": "GI-627",
+    "km": 39,
+    "n": 16,
+    "lat": 43.08004,
+    "lon": -2.45247,
+    "municipio": "Bergara"
+   },
+   {
+    "road": "N-634",
+    "km": 43,
+    "n": 16,
+    "lat": 43.29885,
+    "lon": -2.3472,
+    "municipio": "Deba"
+   },
+   {
+    "road": "GI-2630",
+    "km": 9,
+    "n": 15,
+    "lat": 43.0171,
+    "lon": -2.36172,
+    "municipio": "Oñati"
+   },
+   {
+    "road": "N-634",
+    "km": 42,
+    "n": 15,
+    "lat": 43.30013,
+    "lon": -2.33817,
+    "municipio": "Deba"
+   },
+   {
+    "road": "N-1",
+    "km": 449,
+    "n": 14,
+    "lat": 43.23555,
+    "lon": -2.02921,
+    "municipio": "Andoain"
+   },
+   {
+    "road": "GI-627",
+    "km": 49,
+    "n": 14,
+    "lat": 43.1452,
+    "lon": -2.41309,
+    "municipio": "Bergara"
+   },
+   {
+    "road": "GI-631",
+    "km": 22,
+    "n": 14,
+    "lat": 43.15778,
+    "lon": -2.33728,
+    "municipio": "Azkoitia"
+   },
+   {
+    "road": "GI-3420",
+    "km": 3,
+    "n": 13,
+    "lat": 43.28621,
+    "lon": -1.82987,
+    "municipio": "Oiartzun"
+   },
+   {
+    "road": "GI-3410",
+    "km": 5,
+    "n": 12,
+    "lat": 43.24476,
+    "lon": -1.94327,
+    "municipio": "Hernani"
+   },
+   {
+    "road": "GI-2631",
+    "km": 12,
+    "n": 12,
+    "lat": 43.20697,
+    "lon": -2.14395,
+    "municipio": "Asteasu"
+   },
+   {
+    "road": "GI-3630",
+    "km": 2,
+    "n": 12,
+    "lat": 43.1639,
+    "lon": -2.0878,
+    "municipio": "Anoeta"
+   },
+   {
+    "road": "N-634",
+    "km": 22,
+    "n": 12,
+    "lat": 43.29868,
+    "lon": -2.19811,
+    "municipio": "Getaria"
+   },
+   {
+    "road": "GI-3440",
+    "km": 1,
+    "n": 12,
+    "lat": 43.32434,
+    "lon": -1.90664,
+    "municipio": "Lezo"
+   },
+   {
+    "road": "N-634",
+    "km": 41,
+    "n": 11,
+    "lat": 43.29406,
+    "lon": -2.34077,
+    "municipio": "Deba"
+   },
+   {
+    "road": "GI-2133",
+    "km": 17,
+    "n": 11,
+    "lat": 43.08269,
+    "lon": -2.08916,
+    "municipio": "Orendain"
+   },
+   {
+    "road": "GI-631",
+    "km": 23,
+    "n": 11,
+    "lat": 43.15314,
+    "lon": -2.34141,
+    "municipio": "Azkoitia"
+   }
+  ]
+ },
+ "retraso": {
+  "acc": 1758,
+  "pct_caida_15": 15.3,
+  "veh_hora_por_accidente": 11.2,
+  "pct_caida_15_control": 3.5,
+  "caida_mediana": -3.9,
+  "caida_mediana_control": -1.2,
+  "veh_hora_total": 19743,
+  "carreteras": [
+   {
+    "road": "N-1",
+    "acc": 948,
+    "pct_caida_15": 20.1,
+    "veh_hora_por_accidente": 17.4
+   },
+   {
+    "road": "N-634",
+    "acc": 213,
+    "pct_caida_15": 16.0,
+    "veh_hora_por_accidente": 4.2
+   },
+   {
+    "road": "GI-627",
+    "acc": 168,
+    "pct_caida_15": 3.6,
+    "veh_hora_por_accidente": 1.8
+   },
+   {
+    "road": "GI-631",
+    "acc": 117,
+    "pct_caida_15": 7.7,
+    "veh_hora_por_accidente": 9.1
+   },
+   {
+    "road": "GI-2132",
+    "acc": 55,
+    "pct_caida_15": 7.3,
+    "veh_hora_por_accidente": 1.4
+   },
+   {
+    "road": "GI-2634",
+    "acc": 49,
+    "pct_caida_15": 14.3,
+    "veh_hora_por_accidente": 6.6
+   },
+   {
+    "road": "GI-3440",
+    "acc": 47,
+    "pct_caida_15": 0.0,
+    "veh_hora_por_accidente": 0.2
+   },
+   {
+    "road": "N-638",
+    "acc": 44,
+    "pct_caida_15": 15.9,
+    "veh_hora_por_accidente": 10.2
+   },
+   {
+    "road": "GI-2630",
+    "acc": 43,
+    "pct_caida_15": 9.3,
+    "veh_hora_por_accidente": 1.7
+   },
+   {
+    "road": "N-121A",
+    "acc": 35,
+    "pct_caida_15": 5.7,
+    "veh_hora_por_accidente": 0.9
+   }
+  ]
+ },
+ "denso": {
+  "todas": [
+   {
+    "estado": "Fluido (90 % o más de la velocidad libre)",
+    "acc": 1307,
+    "vkm_millones": 4256.8,
+    "tasa": 0.31,
+    "ic": [
+     0.29,
+     0.32
+    ]
+   },
+   {
+    "estado": "Denso (del 70 al 90 %)",
+    "acc": 378,
+    "vkm_millones": 953.6,
+    "tasa": 0.4,
+    "ic": [
+     0.36,
+     0.44
+    ]
+   },
+   {
+    "estado": "Congestión (menos del 70 %)",
+    "acc": 77,
+    "vkm_millones": 185.4,
+    "tasa": 0.42,
+    "ic": [
+     0.33,
+     0.52
+    ]
+   }
+  ],
+  "N-1": [
+   {
+    "estado": "Fluido (90 % o más de la velocidad libre)",
+    "acc": 838,
+    "vkm_millones": 1700.2,
+    "tasa": 0.49,
+    "ic": [
+     0.46,
+     0.53
+    ]
+   },
+   {
+    "estado": "Denso (del 70 al 90 %)",
+    "acc": 91,
+    "vkm_millones": 71.7,
+    "tasa": 1.27,
+    "ic": [
+     1.02,
+     1.56
+    ]
+   },
+   {
+    "estado": "Congestión (menos del 70 %)",
+    "acc": 20,
+    "vkm_millones": 6.0,
+    "tasa": 3.36,
+    "ic": [
+     2.05,
+     5.19
+    ]
+   }
+  ]
+ },
+ "perfil": {
+  "km": 1008,
+  "anios_victimas": [
+   2023,
+   2025
+  ],
+  "rasgos": {
+   "doble": [
+    {
+     "grupo": "Todos los km",
+     "km": 86,
+     "casos": 1236,
+     "tasa": 0.46,
+     "ic": [
+      0.44,
+      0.49
+     ]
+    },
+    {
+     "grupo": "Con túnel (100 m o más)",
+     "km": 27,
+     "casos": 219,
+     "tasa": 0.32,
+     "ic": [
+      0.28,
+      0.37
+     ]
+    },
+    {
+     "grupo": "Con enlace",
+     "km": 13,
+     "casos": 155,
+     "tasa": 0.51,
+     "ic": [
+      0.44,
+      0.6
+     ]
+    },
+    {
+     "grupo": "Con radar fijo",
+     "km": 8,
+     "casos": 199,
+     "tasa": 0.7,
+     "ic": [
+      0.61,
+      0.81
+     ]
+    },
+    {
+     "grupo": "Curvas: pocas (0 a 51 grados por km)",
+     "km": 29,
+     "casos": 260,
+     "tasa": 0.33,
+     "ic": [
+      0.29,
+      0.37
+     ]
+    },
+    {
+     "grupo": "Curvas: intermedias (52 a 78 grados por km)",
+     "km": 28,
+     "casos": 362,
+     "tasa": 0.41,
+     "ic": [
+      0.37,
+      0.46
+     ]
+    },
+    {
+     "grupo": "Curvas: muchas (83 a 271 grados por km)",
+     "km": 29,
+     "casos": 614,
+     "tasa": 0.61,
+     "ic": [
+      0.56,
+      0.66
+     ]
+    },
+    {
+     "grupo": "Pendiente: suave (0 a 0,9 %)",
+     "km": 31,
+     "casos": 489,
+     "tasa": 0.53,
+     "ic": [
+      0.49,
+      0.58
+     ]
+    },
+    {
+     "grupo": "Pendiente: intermedia (1 a 1,9 %)",
+     "km": 24,
+     "casos": 340,
+     "tasa": 0.41,
+     "ic": [
+      0.37,
+      0.45
+     ]
+    },
+    {
+     "grupo": "Pendiente: fuerte (2 a 5,5 %)",
+     "km": 26,
+     "casos": 385,
+     "tasa": 0.48,
+     "ic": [
+      0.43,
+      0.53
+     ]
+    }
+   ],
+   "unica": [
+    {
+     "grupo": "Todos los km",
+     "km": 651,
+     "casos": 1828,
+     "tasa": 0.81,
+     "ic": [
+      0.78,
+      0.85
+     ]
+    },
+    {
+     "grupo": "Con túnel (100 m o más)",
+     "km": 16,
+     "casos": 137,
+     "tasa": 1.17,
+     "ic": [
+      0.98,
+      1.38
+     ]
+    },
+    {
+     "grupo": "Con rotonda",
+     "km": 95,
+     "casos": 476,
+     "tasa": 0.73,
+     "ic": [
+      0.66,
+      0.8
+     ]
+    },
+    {
+     "grupo": "Con enlace",
+     "km": 138,
+     "casos": 615,
+     "tasa": 0.76,
+     "ic": [
+      0.7,
+      0.83
+     ]
+    },
+    {
+     "grupo": "Curvas: pocas (2 a 203 grados por km)",
+     "km": 220,
+     "casos": 1049,
+     "tasa": 0.77,
+     "ic": [
+      0.72,
+      0.82
+     ]
+    },
+    {
+     "grupo": "Curvas: intermedias (204 a 429 grados por km)",
+     "km": 216,
+     "casos": 549,
+     "tasa": 0.86,
+     "ic": [
+      0.79,
+      0.93
+     ]
+    },
+    {
+     "grupo": "Curvas: muchas (432 a 1183 grados por km)",
+     "km": 215,
+     "casos": 230,
+     "tasa": 0.96,
+     "ic": [
+      0.84,
+      1.1
+     ]
+    },
+    {
+     "grupo": "Pendiente: suave (0 a 1,2 %)",
+     "km": 231,
+     "casos": 1042,
+     "tasa": 0.78,
+     "ic": [
+      0.74,
+      0.83
+     ]
+    },
+    {
+     "grupo": "Pendiente: intermedia (1,3 a 3 %)",
+     "km": 203,
+     "casos": 560,
+     "tasa": 0.86,
+     "ic": [
+      0.79,
+      0.93
+     ]
+    },
+    {
+     "grupo": "Pendiente: fuerte (3,1 a 9 %)",
+     "km": 217,
+     "casos": 226,
+     "tasa": 0.86,
+     "ic": [
+      0.75,
+      0.98
+     ]
+    }
+   ]
+  },
+  "gravedad": [
+   {
+    "calzada": "Doble calzada (autopistas, autovías)",
+    "km": 229,
+    "con_victimas": {
+     "grupo": "",
+     "km": 229,
+     "casos": 1021,
+     "tasa": 13.14,
+     "ic": [
+      12.34,
+      13.97
+     ]
+    },
+    "graves": {
+     "grupo": "",
+     "km": 229,
+     "casos": 102,
+     "tasa": 1.31,
+     "ic": [
+      1.07,
+      1.59
+     ]
+    }
+   },
+   {
+    "calzada": "Calzada única",
+    "km": 779,
+    "con_victimas": {
+     "grupo": "",
+     "km": 779,
+     "casos": 1310,
+     "tasa": 47.32,
+     "ic": [
+      44.79,
+      49.95
+     ]
+    },
+    "graves": {
+     "grupo": "",
+     "km": 779,
+     "casos": 274,
+     "tasa": 9.9,
+     "ic": [
+      8.76,
+      11.14
+     ]
+    }
+   }
+  ],
+  "carreteras": [
+   {
+    "road": "N-634",
+    "km": 66,
+    "doble": 0,
+    "con_victimas": 286,
+    "graves": 56,
+    "tasa": 12.46,
+    "ic": [
+     9.42,
+     16.19
+    ]
+   },
+   {
+    "road": "GI-636",
+    "km": 17,
+    "doble": 5,
+    "con_victimas": 263,
+    "graves": 44,
+    "tasa": 6.57,
+    "ic": [
+     4.77,
+     8.81
+    ]
+   },
+   {
+    "road": "N-1",
+    "km": 48,
+    "doble": 48,
+    "con_victimas": 288,
+    "graves": 31,
+    "tasa": 1.75,
+    "ic": [
+     1.19,
+     2.49
+    ]
+   },
+   {
+    "road": "GI-627",
+    "km": 38,
+    "doble": 1,
+    "con_victimas": 87,
+    "graves": 23,
+    "tasa": 8.74,
+    "ic": [
+     5.54,
+     13.11
+    ]
+   },
+   {
+    "road": "GI-631",
+    "km": 35,
+    "doble": 0,
+    "con_victimas": 95,
+    "graves": 22,
+    "tasa": 7.93,
+    "ic": [
+     4.97,
+     12.01
+    ]
+   },
+   {
+    "road": "AP-8",
+    "km": 75,
+    "doble": 75,
+    "con_victimas": 215,
+    "graves": 22,
+    "tasa": 0.77,
+    "ic": [
+     0.48,
+     1.16
+    ]
+   },
+   {
+    "road": "GI-2634",
+    "km": 34,
+    "doble": 0,
+    "con_victimas": 44,
+    "graves": 15,
+    "tasa": 12.87,
+    "ic": [
+     7.2,
+     21.23
+    ]
+   },
+   {
+    "road": "GI-20",
+    "km": 16,
+    "doble": 16,
+    "con_victimas": 136,
+    "graves": 15,
+    "tasa": 1.76,
+    "ic": [
+     0.98,
+     2.9
+    ]
+   },
+   {
+    "road": "A-15",
+    "km": 27,
+    "doble": 27,
+    "con_victimas": 102,
+    "graves": 12,
+    "tasa": 1.64,
+    "ic": [
+     0.85,
+     2.87
+    ]
+   },
+   {
+    "road": "GI-2132",
+    "km": 13,
+    "doble": 1,
+    "con_victimas": 80,
+    "graves": 10,
+    "tasa": 7.73,
+    "ic": [
+     3.71,
+     14.21
+    ]
+   }
+  ]
+ },
+ "nieve": {
+  "dias": 28,
+  "acc": 143,
+  "por_dia": 5.11,
+  "frente_al_resto": {
+   "razon": 1.8,
+   "ic": [
+    1.38,
+    2.23
+   ],
+   "dias_base": 403,
+   "por_dia_base": 2.84
+  },
+  "frente_a_lluvia": {
+   "razon": 1.13,
+   "ic": [
+    0.87,
+    1.45
+   ],
+   "dias_base": 107,
+   "por_dia_base": 4.52
+  },
+  "puertos": 30
+ },
+ "encadenados": {
+  "accidentes": 3331,
+  "encadenados": 91,
+  "control_medio": 19.2,
+  "control": [
+   17,
+   22,
+   23,
+   15
+  ],
+  "mismo_punto": 145,
+  "mismo_punto_30min": 55
+ }
+}

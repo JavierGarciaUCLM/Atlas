@@ -47,6 +47,19 @@ dirección `pages.dev`. `web/_headers` fija las cabeceras de seguridad.
 
 Nunca subas la clave y ponle un límite de gasto en la consola del proveedor.
 
+### Actualización semanal
+
+`.github/workflows/actualizar.yml` se ejecuta cada lunes en GitHub Actions: `8_actualizar.py` añade los accidentes nuevos (y la
+lluvia, cuando Euskalmet publica un mes más), `pruebas_datos.py` comprueba que el histórico no ha cambiado y que lo nuevo es
+verosímil, y solo entonces se guardan los datos y se publican el chat y la página. Si algo falla, la web se queda como estaba.
+Los cruces con el tráfico medido (`5_cruces.py`) no se recalculan ahí, porque necesitan 1,8 GB de datos: llevan sus propias fechas.
+
+Necesita dos secretos en el repositorio (Settings → Secrets and variables → Actions): `CLOUDFLARE_API_TOKEN` y
+`CLOUDFLARE_ACCOUNT_ID`. Desde la pestaña Actions se puede lanzar a mano; sin marcar «publicar» solo hace la prueba.
+
+`pruebas.py` y `pruebas_servidor.py` comprueban el código con una copia fija de los datos (`datos_prueba/`), para que las cifras
+de referencia no cambien cada semana.
+
 ### El chat
 
 El chat se publica aparte, en la carpeta `chat/`, y no tiene dirección pública: solo se llega a él desde la página
@@ -75,6 +88,13 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
 - `tools.py`: las siete herramientas.
 - `datos/`: los tres CSV que usa la app, ya generados.
 - `1_descargar_accidentes.py` y `2_preparar_datos.py`: regeneran `datos/` desde las fuentes, sin claves.
+- `4_descargar_trafico.py` y `5_cruces.py`: descargan el tráfico medido cada 30 minutos (Gipuzkoa Irekia) y calculan
+  `datos/cruces.json` (lluvia por vehículo-km, estado de la calzada por hora, riesgo por franja, desprendimientos y
+  retraso tras un accidente, tráfico denso, gravedad y rasgos de cada km). Los datos grandes quedan en `datos_brutos/`,
+  fuera del repositorio.
+- `6_victimas.py`: descarga las víctimas por carretera y km del anuario oficial (`datos/victimas_gipuzkoa.csv`).
+- `7_kilometros.py`: ficha física de cada km (`datos/kilometros.csv`): punto kilométrico oficial, túnel, puente, rotonda,
+  enlace, doble calzada, curvas, pendiente, radar fijo, tráfico y minutos al hospital.
 - `web/`: página estática (mapa, tablas, metodología y descargas). No necesita servidor propio ni LLM;
   consulta Udalmap en vivo desde el navegador. Para verla en local:
   `python -m http.server 8766 --directory web` y abre http://127.0.0.1:8766
@@ -88,6 +108,12 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
 - Udalmap: https://api.euskadi.eus/udalmap/indicators
 - Lecturas de estaciones de Euskalmet 2023 a 2026 (Open Data Euskadi)
 - Aforos de carreteras 2024, Diputación Foral de Gipuzkoa
+- Anuario Estadístico de Accidentes de Tráfico de Euskadi, tabla 13.3 (víctimas por carretera y km), 2023-2025,
+  Dirección de Tráfico del Gobierno Vasco
+- Puntos kilométricos (b5m, Diputación Foral de Gipuzkoa, CC BY 4.0); red viaria BTA 1:5.000 y modelo del terreno LiDAR
+  2017 de 25 m (geoEuskadi); radares fijos (Dirección de Tráfico del Gobierno Vasco)
+- Datos de tráfico semanales (velocidad y vehículos cada 30 minutos), 2023 a 2026, Diputación Foral de Gipuzkoa
+  (Gipuzkoa Irekia, CC BY 4.0)
 - Tiempos por carretera: OSRM sobre OpenStreetMap (© colaboradores de OpenStreetMap)
 
 ## Licencia
@@ -110,7 +136,9 @@ una y otra la fuente no tiene incidencias de ningún tipo. Dentro de esos period
 octubre de 2023, del 4 al 20 de junio de 2024 ni del 17 al 20 de enero de 2026 (`HUECOS`). Esos días no cuentan: el
 periodo son 1.165 días observados. El tráfico (IMD) es el de 2024 para todo el periodo. En el registro no figura ninguna incidencia de
 la AP-8, la GI-20, la A-15 ni la GI-11. No hay datos de víctimas ni de gravedad; `incidenceLevel` es el estado del
-tráfico. Se retiran nueve registros repetidos (mismo instante, lugar, tipo y sentido). La relación con la
+tráfico. Se retiran nueve registros repetidos (mismo instante, lugar, tipo y sentido). Las lecturas de Euskalmet vienen en UTC y se pasan a hora local antes de sumarlas por día o por hora. El tráfico
+medido cubre unas 77 estaciones (unos 300 km) cada semana: los cruces que lo usan solo valen para esos tramos.
+Las víctimas vienen de otra fuente (años completos 2023-2025, sin fecha ni hora) y no se mezclan con el registro. La relación con la
 lluvia es una asociación, no una causa. La comparación de cada tramo con las «vías con tráfico parecido» usa como
 referencia la tasa conjunta de los tramos del mismo tercil de IMD, calculada solo con kilómetros que tienen algún
 accidente; con más de cien tramos, algunos salen por encima o por debajo por azar. Los tiempos al hospital son de turismo sin tráfico, no de ambulancia.

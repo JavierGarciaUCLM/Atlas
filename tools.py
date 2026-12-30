@@ -1,6 +1,8 @@
 """Herramientas de ATLAS. Mismas que en el hackathon, sin depender de los módulos studio/ejecucion de la plataforma."""
 import html
+import re
 import json
+import os
 import sqlite3
 import time
 import urllib.request
@@ -12,20 +14,36 @@ import pandas as pd
 from langchain_core.tools import tool
 from scipy.stats import chi2
 
-DATOS = Path(__file__).parent / "datos"
+DATOS = Path(os.environ.get("ATLAS_DATOS") or Path(__file__).parent / "datos")   # las pruebas usan una copia fija
 RUTA_ACCIDENTES = DATOS / "accidentes_gipuzkoa.csv"
 RUTA_LLUVIA = DATOS / "lluvia_diaria_gipuzkoa.csv"
 RUTA_TRAMOS = DATOS / "tramos_indicadores.csv"
 # Periodos con registro en la fuente. Entre el 12 dic 2024 y el 28 ago 2025 no hay incidencias de ningún tipo.
-PERIODOS = [("2023-01-01", "2024-12-11"), ("2025-08-29", "2026-12-29")]
+# Están en datos/periodo.json, que 8_actualizar.py pone al día.
+PERIODO = json.loads((DATOS / "periodo.json").read_text(encoding="utf-8"))
+PERIODOS = [tuple(p) for p in PERIODO["periodos"]]
 FIN = PERIODOS[-1][1]
+ANIOS = f"{PERIODOS[0][0][:4]}-{FIN[:4]}"
 # Periodos en los que la fuente no registró ninguna incidencia en todo Euskadi (ni accidentes ni obras ni averías):
 # no son días sin accidentes, son días sin registro, y no cuentan como días observados.
-HUECOS = [("2023-10-11", "2023-10-23"), ("2024-06-04", "2024-06-20"), ("2026-01-17", "2026-01-20")]
+HUECOS = [tuple(h) for h in PERIODO["huecos"]]
+LLUVIA_HASTA = PERIODO["lluvia_hasta"]
+MESES = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre").split()
 MIN_TASA = 5          # con menos accidentes en el tramo no se calcula la tasa
 CADUCIDAD_UDALMAP = 3600  # segundos que se reutiliza una respuesta de Udalmap
 UDALMAP = "https://api.euskadi.eus/udalmap/indicators/"
 TRAFICO = "https://api.euskadi.eus/traffic/v1.0/incidences"
+
+
+def fecha_texto(f):
+    return f"{int(f[8:])} de {MESES[int(f[5:7]) - 1]} de {f[:4]}"
+
+
+def huecos_texto():
+    """'del 11 al 23 de octubre de 2023, del 4 al 20 de junio de 2024 y ...'"""
+    t = [f"el {fecha_texto(a)}" if a == b else f"del {int(a[8:])} al {fecha_texto(b)}" if a[:7] == b[:7]
+         else f"del {fecha_texto(a)} al {fecha_texto(b)}" for a, b in HUECOS]
+    return ", ".join(t[:-1]) + " y " + t[-1] if len(t) > 1 else "".join(t)
 
 
 def _en_hueco(fechas):
@@ -94,15 +112,25 @@ def _tasa(n, imd, dias=DIAS):
 
 @tool
 def consultar_accidentes(sql: str) -> str:
-    """Consulta SQL (SQLite, solo SELECT) sobre los accidentes de 2023-2026. Úsala para recuentos y rankings.
+    """Consulta SQL (SQLite, solo SELECT) sobre los accidentes del registro (desde 2023). Úsala para recuentos y rankings.
     Tabla accidentes: incidenceId, startDate ('YYYY-MM-DD HH:MM:SS'), fecha, cause, incidenceLevel, cityTown,
-    codigo_municipio, road, km (PK entero), pkStart, direction, latitude, longitude, estacion, precipitacion_mm.
+    codigo_municipio, road, km (PK entero), pkStart, direction, latitude, longitude, estacion, precipitacion_mm (del día),
+    lluvia_hora_mm (en la hora del accidente), calzada ('seca', 'mojada', 'lloviendo' o nulo).
+    calzada no viene del parte del accidente: se deduce de la lluvia de la estación de Euskalmet más cercana en esa hora
+    ('lloviendo') o en las 3 anteriores ('mojada'). Dilo así si la usas.
     Tabla tramos: road, km, hospital, min_hospital, min_hospital_donostia, imd, tasa, ic_inf, ic_sup.
+    Tabla victimas (anuario oficial 2023-2025, otra fuente): road, km, anio, accidentes_victimas, fallecidas, heridas_graves,
+    heridas_leves.
+    Tabla kilometros (ficha física de cada km): road, km, lat, lon, longitud_m, tunel_m, puente_m, curvatura_grados_km,
+    pendiente_media_pct, pendiente_max_pct, doble_calzada (0/1), rotonda (0/1), enlace (0/1), radar_kmh, imd, hospital,
+    min_hospital, min_hospital_donostia.
     Hora: strftime('%H', startDate). Día de la semana: strftime('%w', startDate) (0 = domingo). Máx. 100 filas."""
     con = sqlite3.connect(":memory:")
     try:
         _accidentes().astype(object).where(_accidentes().notna(), None).to_sql("accidentes", con, index=False)
         _tramos().to_sql("tramos", con, index=False)
+        _victimas().to_sql("victimas", con, index=False)
+        _kilometros().to_sql("kilometros", con, index=False)
         con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)  # sin cadenas ni blobs gigantes en memoria
         permitidas = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}
         con.set_authorizer(lambda accion, *_: sqlite3.SQLITE_OK if accion in permitidas else sqlite3.SQLITE_DENY)
@@ -112,7 +140,10 @@ def consultar_accidentes(sql: str) -> str:
         filas = cur.fetchmany(101)
         texto = "\t".join(c[0] for c in cur.description) + "\n" + "\n".join(
             "\t".join("" if v is None else str(v)[:200] for v in f) for f in filas[:100])
-        return texto + ("\n(hay más filas; se muestran 100)" if len(filas) > 100 else "") + f"\nFuente: {TRAFICO}"
+        nota = ("\nLímite: 'calzada' y la lluvia por hora no están en el registro del accidente; se deducen de la lluvia de la "
+                "estación de Euskalmet más cercana en esa hora ('lloviendo') o en las 3 anteriores ('mojada')."
+                if re.search(r"calzada|lluvia_hora|lluvia_3h", sql) else "")
+        return texto + ("\n(hay más filas; se muestran 100)" if len(filas) > 100 else "") + nota + f"\nFuente: {TRAFICO}"
     except Exception as e:
         return f"ERROR en la consulta: {e}"
     finally:
@@ -133,7 +164,7 @@ def consultar_udalmap(indicator_id: str) -> str:
 
 @tool
 def cruzar_accidentes_udalmap(indicator_id: str) -> str:
-    """Cruza los accidentes 2023-2026 por municipio con un indicador de Udalmap.
+    """Cruza los accidentes del registro por municipio con un indicador de Udalmap.
     Devuelve TSV con los 88 municipios: Municipio, Código, Accidentes, Valor, Año, ordenado por nº de accidentes."""
     try:
         nombre, v = _indicador(indicator_id)
@@ -144,7 +175,7 @@ def cruzar_accidentes_udalmap(indicator_id: str) -> str:
     filas = sorted(((m, c, int(n.get(c, 0)), x, y) for c, (m, x, y) in v.items()), key=lambda f: -f[2])
     sin_cruzar = sorted(set(n.index) - set(v))
     return (f"Indicador: {nombre}\nFuentes: {UDALMAP}{indicator_id} y {TRAFICO}\n"
-            f"Accidentes 2023-2026 (gestión de tráfico; sin registro del 12 dic 2024 al 28 ago 2025). Sin municipio en origen: "
+            f"Accidentes {ANIOS} (gestión de tráfico; sin registro del 12 dic 2024 al 28 ago 2025). Sin municipio en origen: "
             f"{int(a['codigo_municipio'].isna().sum())}. Códigos sin cruzar: {sin_cruzar or 'ninguno'}\n"
             "Municipio\tCódigo\tAccidentes\tValor\tAño\n" + "\n".join("\t".join(map(str, f)) for f in filas))
 
@@ -329,7 +360,7 @@ def _corredores(minimo=MIN_TASA):
 
 @tool
 def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> str:
-    """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, 2023-2026. Cada accidente se asigna a la estación de Euskalmet más cercana.
+    """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, desde 2023. Cada accidente se asigna a la estación de Euskalmet más cercana.
     carretera: p. ej. "N-1"; vacío = todas. Devuelve tasas, razón lluvia/seco, IC95 bootstrap por días
     , la razón ajustada por mes (estacionalidad) y la razón emparejada por día de la semana."""
     r = _lluvia(carretera, umbral_mm)
@@ -345,8 +376,8 @@ def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> s
             f"{'no calculable' if r['emparejada'] is None else format(r['emparejada'], '.2f')}\n"
             "Por lluvia del día, veces frente a días sin lluvia: "
             + "; ".join(f"{b['banda'].lower()} {b['razon']:.2f}" for b in _lluvia_bandas(carretera)[1:]) + ".\n"
-            "Días sin registro en la fuente (11-23 oct 2023, 4-20 jun 2024 y 17-20 ene 2026) excluidos. "
-            "Hay lluvia hasta el 31 oct 2026: los accidentes posteriores no entran.\n"
+            f"Días sin registro en la fuente ({huecos_texto()}) excluidos. "
+            f"Hay lluvia hasta el {fecha_texto(LLUVIA_HASTA)}: los accidentes posteriores no entran.\n"
             f"Fuentes: Euskalmet (lecturas de estaciones, Open Data Euskadi) y {TRAFICO}. "
             "Asociación, no causalidad; no controla por volumen de tráfico.")
 
@@ -354,7 +385,7 @@ def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> s
 @tool
 def priorizar_tramos(min_accidentes: int = 5, orden: str = "criterios", carretera: str = "",
                      umbral_lluvia_mm: float = 1.0) -> str:
-    """Prioriza tramos de 1 km de carretera (2023-2026) cruzando cuatro criterios, sin pesos:
+    """Prioriza tramos de 1 km de carretera cruzando cuatro criterios, sin pesos:
     (1) accidentes totales, (2) accidentes en días con lluvia >= umbral_lluvia_mm,
     (3) minutos por carretera al hospital con urgencias más cercano (ruta OSRM, turismo sin tráfico) y
     (4) tasa de accidentes por millón de vehículos-km (IMD 2024 de la Diputación Foral de Gipuzkoa).
@@ -394,7 +425,7 @@ def priorizar_tramos(min_accidentes: int = 5, orden: str = "criterios", carreter
             f"R: tasa ≥{u['tasa']:.2f} accidentes por millón de vehículos-km).\n"
             "Carretera\tPK\tMunicipio de la vía\tAccidentes\tCon lluvia\tMin. hospital\tHospital más cercano\t"
             "Min. H. Donostia (referencia terciaria)\tTasa por millón veh-km (IC95)\tCriterios\tCuáles\n" + filas + "\n"
-            f"Fuentes: {TRAFICO} (2023-2026, sin registro del 12 dic 2024 al 28 ago 2025); Euskalmet (lluvia diaria, estación más cercana); "
+            f"Fuentes: {TRAFICO} ({ANIOS}, sin registro del 12 dic 2024 al 28 ago 2025); Euskalmet (lluvia diaria, estación más cercana); "
             "tiempos por carretera con OSRM (OpenStreetMap) al centro con urgencias más cercano: hospitales de "
             "Osakidetza (Donostia, Bidasoa, Zumarraga, Mendaro, Alto Deba) y Asunción Klinika (Tolosa, privada "
             f"concertada). Tasa: accidentes / (IMD 2024 × {DIAS} días observados × 1 km), con IMD de las estaciones de aforo de la "
@@ -503,7 +534,7 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
         f'<link rel="stylesheet" href="{cdn}.css"><script src="{cdn}.js"></script>'
         '<style>html,body{height:100%;margin:0;font-family:sans-serif}body{display:flex;flex-direction:column}'
         '#t{padding:8px 12px;font-size:13px;background:#fff;color:#222}#m{flex:1;background:#eef1f3}</style></head><body>'
-        f'<div id="t"><b>Tramos de 1 km con {min_accidentes}+ accidentes (2023-2026)</b><br>'
+        f'<div id="t"><b>Tramos de 1 km con {min_accidentes}+ accidentes ({ANIOS})</b><br>'
         f'Color: {NOMBRES[color_por]}. Filtros: {html.escape(desc)}<br>'
         'Fuente: incidencias de tráfico de Euskadi (no es el total de accidentes; sin registro del 12 dic 2024 al 28 ago 2025); '
         'IMD 2024 de la Diputación Foral de Gipuzkoa. El municipio es el de la vía.</div><div id="m"></div>'
@@ -512,7 +543,7 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
         f"Mapa generado; la persona lo abre con el botón «Ver este mapa» que aparece bajo tu respuesta: {len(tramos)} tramos con {min_accidentes}+ accidentes, "
         f"coloreados por {NOMBRES[color_por]}. Filtros: {desc}. Accidentes tras filtrar: {len(acc)}, de los que "
         f"{sum(t['n'] for t in tramos)} están en los tramos mostrados.{aviso}\n"
-        f"Fuentes: {TRAFICO} (2023-2026, sin registro del 12 dic 2024 al 28 ago 2025); IMD 2024 de las estaciones de aforo de la Diputación "
+        f"Fuentes: {TRAFICO} ({ANIOS}, sin registro del 12 dic 2024 al 28 ago 2025); IMD 2024 de las estaciones de aforo de la Diputación "
         "Foral de Gipuzkoa; tiempos OSRM. Última columna: el IC95 del tramo frente a la tasa conjunta de los tramos con "
         "tráfico parecido (tercil de IMD); con más de cien tramos, unos pocos saldrán «por encima» o «por debajo» por azar.\n"
         "Carretera\tPK\tMunicipio\tAccidentes\tIMD (veh/día)\tTasa por millón veh-km (IC95)\tFrente a tráfico parecido\n"
@@ -526,10 +557,10 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
 @tool(response_format="content_and_artifact")
 def mapa_puntos_calientes(min_accidentes: int = 5, carretera: str = "", causa: str = "", anio: int = 0,
                           lluvia_min_mm: float = -1, color_por: str = "accidentes"):
-    """Genera un mapa de tramos de 1 km de carretera con al menos min_accidentes accidentes en 2023-2026
+    """Genera un mapa de tramos de 1 km de carretera con al menos min_accidentes accidentes en el registro
     y devuelve el ranking de tramos.
     Filtros opcionales: carretera (p. ej. "N-1"), causa (p. ej. "Alcance", "Salida", "Atropello"),
-    anio (2023 a 2026; 0 = todos), lluvia_min_mm (solo accidentes en días con al menos esa lluvia
+    anio (desde 2023; 0 = todos), lluvia_min_mm (solo accidentes en días con al menos esa lluvia
     en la estación de Euskalmet más cercana; -1 = sin filtro).
     color_por: "accidentes" (nº de accidentes), "trafico" (IMD 2024, vehículos/día) o "tasa"
     (accidentes por millón de vehículos-km, con IC95). Con "trafico" o "tasa" solo salen tramos con IMD.
@@ -537,5 +568,211 @@ def mapa_puntos_calientes(min_accidentes: int = 5, carretera: str = "", causa: s
     return generar_mapa(min_accidentes, carretera, causa, anio, lluvia_min_mm, color_por)
 
 
+RUTA_VICTIMAS = DATOS / "victimas_gipuzkoa.csv"
+ANUARIO = "https://www.trafikoa.euskadi.eus/anuario-estadistico-de-accidentes-de-trafico/webtraf00-content/es/"
+SUMAS = ["accidentes_victimas", "fallecidas", "heridas_graves", "heridas_leves"]
+
+
+@lru_cache
+def _victimas():
+    return pd.read_csv(RUTA_VICTIMAS)
+
+
+@lru_cache
+def _kilometros():
+    return pd.read_csv(DATOS / "kilometros.csv")
+
+
+def _victimas_km(carretera=""):
+    """Víctimas de 2023 a 2025 sumadas por km, con los accidentes del registro y los minutos al hospital si el km los tiene."""
+    v = _victimas()
+    if carretera:
+        v = v[v.road.str.upper() == carretera.upper()]
+    k = v.groupby(["road", "km"], as_index=False)[SUMAS].sum()
+    k["graves_o_fallecidas"] = k.fallecidas + k.heridas_graves
+    reg = _accidentes().dropna(subset=["km"]).groupby(["road", "km"]).size().rename("registrados").reset_index()
+    return k.merge(reg, on=["road", "km"], how="left").merge(_kilometros()[["road", "km", "lat", "lon", "min_hospital", "hospital"]], on=["road", "km"], how="left")
+
+
+def texto_victimas(carretera="", filas=10):
+    v = _victimas()
+    anios = f"{v.anio.min()}-{v.anio.max()}"
+    k = _victimas_km(carretera)
+    if k.empty:
+        return f"El anuario no recoge accidentes con víctimas en la carretera '{carretera}' en {anios}. Revisa el nombre (p. ej. N-1, AP-8, GI-636)."
+    cab = (f"Accidentes con víctimas en {'la ' + carretera.upper() if carretera else 'las carreteras de Gipuzkoa'}, {anios} "
+           "(Anuario Estadístico de Accidentes de Tráfico de Euskadi, tabla 13.3). Es otra fuente y otro periodo que el registro "
+           "de incidencias: años completos, solo accidentes con víctimas, sin fecha ni hora, e incluye la AP-8, la GI-20, la A-15 "
+           "y la GI-636.\n")
+    t = (v[v.road.str.upper() == carretera.upper()] if carretera else v).groupby("anio")[SUMAS].sum()
+    por_anio = "Año\tAccidentes con víctimas\tFallecidas\tHeridas graves\tHeridas leves\n" + "\n".join(
+        f"{a}\t{r.accidentes_victimas}\t{r.fallecidas}\t{r.heridas_graves}\t{r.heridas_leves}" for a, r in t.iterrows())
+    tasa = next((x for x in _cruces()["perfil"]["carreteras"] if x["road"] == carretera.upper()), None)
+    en_registro = set(_accidentes().road)
+    por_anio += "\nTotal\t" + "\t".join(str(int(t[c].sum())) for c in SUMAS)
+    partes = [cab + por_anio]
+    if tasa:
+        partes.append(f"Personas fallecidas o heridas graves por 100 millones de vehículos-km (IMD 2024): {tasa['tasa']:.2f} "
+                      f"(IC95 {tasa['ic'][0]:.2f}-{tasa['ic'][1]:.2f}), en los {tasa['km']} km con dato de tráfico.")
+    elif carretera:
+        partes.append("No se da tasa por vehículo-km: solo se calcula con 10 o más personas fallecidas o heridas graves en km con dato de tráfico.")
+    if not carretera:
+        r = k.groupby("road")[SUMAS + ["graves_o_fallecidas"]].sum().sort_values(["graves_o_fallecidas", "accidentes_victimas"], ascending=False).head(filas)
+        partes.append("Carreteras con más personas fallecidas o heridas graves:\nCarretera\tAccidentes con víctimas\tFallecidas\tHeridas graves\tHeridas leves\n"
+                      + "\n".join(f"{c}\t{x.accidentes_victimas}\t{x.fallecidas}\t{x.heridas_graves}\t{x.heridas_leves}" for c, x in r.iterrows()))
+    top = k.sort_values(["graves_o_fallecidas", "accidentes_victimas"], ascending=False).head(filas)
+    m = lambda x: "sin dato" if pd.isna(x) else f"{x:.0f}"
+    partes.append("Kilómetros con más personas fallecidas o heridas graves:\nCarretera\tKm\tAccidentes con víctimas\tFallecidas\tHeridas graves\t"
+                  f"Heridas leves\tAccidentes en el registro {ANIOS}\tMinutos al hospital\n"
+                  + "\n".join(f"{x.road}\t{x.km}\t{x.accidentes_victimas}\t{x.fallecidas}\t{x.heridas_graves}\t{x.heridas_leves}\t"
+                              f"{m(x.registrados) if pd.notna(x.registrados) else '0' if x.road in en_registro else 'el registro no cubre esta carretera'}\t{m(x.min_hospital)}" for x in top.itertuples()))
+    partes.append("Límites: con tan pocos casos por km, el orden cambia de un año a otro; no señala un km como el más peligroso. "
+                  "Los ramales de enlace figuran aparte (p. ej. 'N-1-445'). Los minutos al hospital faltan en los km sin punto kilométrico oficial. "
+                  f"Fuente: Dirección de Tráfico del Gobierno Vasco, {ANUARIO}")
+    return "\n".join(partes)
+
+
+@tool
+def consultar_victimas(carretera: str = "") -> str:
+    """Gravedad: accidentes con víctimas, personas fallecidas, heridas graves y leves por carretera y km (anuario oficial,
+    2023-2025). Úsala cuando pregunten por muertos, heridos, víctimas, gravedad o los tramos más graves, y para las
+    carreteras que el registro de incidencias no cubre (AP-8, GI-20, A-15, GI-636). carretera: vacío para toda Gipuzkoa."""
+    return texto_victimas(carretera.strip())
+
+
+RUTA_CRUCES = DATOS / "cruces.json"
+
+
+@lru_cache
+def _cruces():
+    return json.loads(RUTA_CRUCES.read_text(encoding="utf-8"))
+
+
+def _ic(f):
+    return "referencia" if f["ic"] is None else f"{f['razon']:.2f} ({f['ic'][0]:.2f}-{f['ic'][1]:.2f})"
+
+
+def texto_cruce(tema):
+    """Texto de uno de los cruces precalculados por 5_cruces.py."""
+    c = _cruces()
+    t = c["trafico"]
+    medido = (f"Tráfico medido cada 30 min por unas {t['estaciones']} estaciones de la Diputación Foral de Gipuzkoa "
+              f"(unos {t['km']:.0f} km de {t['carreteras']} carreteras cada semana), del {t['desde']} al {t['hasta']}: {t['accidentes_medidos']} de los "
+              f"{t['accidentes_periodo']} accidentes de ese periodo caen en un tramo que se estaba midiendo. No vale para el resto de tramos.")
+    if tema == "calzada":
+        k = c["calzada"]
+        return ("Accidentes por hora según el estado de la calzada (lluvia de la estación de Euskalmet más cercana en esa hora "
+                "y en las 3 anteriores), frente a calzada seca, comparando la misma hora y día de la semana. 2023 a oct 2026.\n"
+                "Estado\tAccidentes\tHoras-estación\tVeces frente a seca (IC95)\n"
+                + "\n".join(f"{f['estado']}\t{f['acc']}\t{f['horas']}\t{_ic(f)}" for f in k["filas"])
+                + "\nFuentes: Euskalmet (lecturas de 10 min) y " + TRAFICO + ". Asociación, no causalidad: no se conoce el tráfico de cada hora en todos los tramos.")
+    if tema == "lluvia_trafico":
+        k = c["lluvia_trafico"]
+        return (f"Días con 1 mm o más frente al resto, por vehículo-km medido ese día en ese tramo: {k['razon_vkm']:.2f} veces más "
+                f"accidentes (IC95 {k['ic'][0]:.2f}-{k['ic'][1]:.2f}); por día, sin contar el tráfico, {k['razon_dia']:.2f}. "
+                f"Accidentes: {k['acc_lluvia']} con lluvia en {k['vkm_lluvia_millones']} millones de veh-km y {k['acc_seco']} sin lluvia en "
+                f"{k['vkm_seco_millones']} millones. En día de lluvia circula {k['trafico_lluvia_sobre_seco']:.2f} veces el tráfico de un día seco "
+                f"(misma estación y día de la semana). Este cálculo usa {k['estaciones']} de las estaciones de tráfico: las que tienen días medidos enteros y lluvia.\n{medido}\n"
+                "Fuentes: Gipuzkoa Irekia, datos de tráfico semanales (https://www.gipuzkoairekia.eus), Euskalmet y " + TRAFICO + ". Asociación, no causalidad.")
+    if tema == "hora":
+        k = c["riesgo_hora"]
+        return ("Accidentes por millón de vehículos-km según la franja, con el tráfico medido en esa hora.\n"
+                "Días\tFranja\tAccidentes\tMillones de veh-km\tTasa (IC95)\t% del tráfico\t% de pesados\n"
+                + "\n".join(f"{f['dia']}\t{f['franja']}\t{f['acc']}\t{f['vkm_millones']}\t{f['tasa']:.2f} ({f['ic'][0]:.2f}-{f['ic'][1]:.2f})"
+                            f"\t{f['pct_trafico']}\t{f['pct_pesados']}" for f in k["franjas"])
+                + f"\n{medido}\nSi los intervalos de dos franjas se solapan, no se puede decir cuál tiene más riesgo. "
+                "Fuentes: Gipuzkoa Irekia, datos de tráfico semanales (https://www.gipuzkoairekia.eus) y " + TRAFICO + ".")
+    if tema == "desprendimientos":
+        k = c["peligros"]
+        tabla = lambda filas: "\n".join(f"{f['banda']}\t{f['casos']}\t{f['dias']}\t{_ic(f)}" for f in filas)
+        return (f"Desprendimientos registrados en las carreteras de Gipuzkoa (2023-2026): {k['recuento']['Desprendimiento']}. "
+                "Por día-estación según la lluvia de ese día, frente a días sin lluvia.\n"
+                "Lluvia del día\tDesprendimientos\tDías-estación\tVeces frente a sin lluvia (IC95)\n" + tabla(k["desprendimientos"])
+                + f"\nComo control, las averías ({k['recuento']['Avería']}) no cambian con la lluvia:\n" + tabla(k["averias"])
+                + "\nTramos de 1 km con más desprendimientos: "
+                + "; ".join(f"{x['road']} km {x['km']} ({x['municipio'] or 'sin municipio'}): {x['n']}" for x in k["tramos"][:10])
+                + ".\nFuentes: " + TRAFICO + " (incidencias de seguridad vial) y Euskalmet. Asociación, no causalidad; son avisos registrados, no todos los desprendimientos.")
+    if tema == "retraso":
+        k = c["retraso"]
+        return (f"Velocidad en las 3 horas siguientes a {k['acc']} accidentes en tramos medidos, frente a lo habitual en ese tramo, día de "
+                f"la semana y media hora. La velocidad baja más de 15 km/h en el {k['pct_caida_15']} % de los accidentes; en las mismas horas "
+                f"de otras semanas, en el {k['pct_caida_15_control']} %. Tiempo perdido estimado: {k['veh_hora_por_accidente']} horas de vehículo "
+                f"por accidente de media ({k['veh_hora_total']} en total), descontado lo que se pierde en las semanas de control.\n"
+                "Carretera\tAccidentes\t% con caída de más de 15 km/h\tHoras de vehículo perdidas por accidente\n"
+                + "\n".join(f"{x['road']}\t{x['acc']}\t{x['pct_caida_15']}\t{x['veh_hora_por_accidente']}" for x in k["carreteras"])
+                + f"\n{medido}\nEs una estimación: la velocidad se mide en un punto del tramo y se aplica a todo él, con todos los sentidos juntos. "
+                "Fuentes: Gipuzkoa Irekia, datos de tráfico semanales (https://www.gipuzkoairekia.eus) y " + TRAFICO + ".")
+    if tema == "gravedad":
+        k = c["perfil"]
+        def por_100(g):
+            n, e = g["graves"]["casos"], g["con_victimas"]["casos"] / 100
+            return f"{n / e:.1f} ({chi2.ppf(.025, 2 * n) / 2 / e:.1f}-{chi2.ppf(.975, 2 * (n + 1)) / 2 / e:.1f})"
+        via = lambda x: ("doble calzada" if x["doble"] == x["km"] else "calzada única" if not x["doble"]
+                         else f"calzada única, salvo {x['doble']} km de doble calzada")
+        f = lambda x: f"{x['casos']}\t{x['tasa']:.2f} ({x['ic'][0]:.2f}-{x['ic'][1]:.2f})"
+        return (f"Víctimas por cada 100 millones de vehículos-km, {k['anios_victimas'][0]}-{k['anios_victimas'][1]} (anuario oficial de accidentes con "
+                f"víctimas e IMD 2024), en los {k['km']} km con dato de tráfico.\n"
+                "Tipo de vía\tKm\tAccidentes con víctimas\tTasa (IC95)\tPersonas fallecidas o heridas graves\tTasa (IC95)\tFallecidas o heridas graves por cada 100 accidentes con víctimas (IC95)\n"
+                + "\n".join(f"{g['calzada']}\t{g['km']}\t{f(g['con_victimas'])}\t{f(g['graves'])}\t{por_100(g)}" for g in k["gravedad"])
+                + "\nLa última columna responde a si cada accidente es más grave; las tasas, a cuántas víctimas hay para el tráfico que pasa. Si preguntan por gravedad, da las dos."
+                + "\nCarreteras con 10 o más personas fallecidas o heridas graves:\nCarretera\tTipo de vía\tKm con dato\tAccidentes con víctimas\tFallecidas o heridas graves\tPor 100 millones de veh-km (IC95)\n"
+                + "\n".join(f"{x['road']}\t{via(x)}\t{x['km']}\t{x['con_victimas']}\t{x['graves']}\t{x['tasa']:.2f} ({x['ic'][0]:.2f}-{x['ic'][1]:.2f})" for x in k["carreteras"])
+                + "\nSi los intervalos de dos carreteras se solapan, no se puede decir cuál es más grave. No dice por qué: en calzada única hay "
+                f"choques frontales, cruces y travesías que una autovía no tiene. Fuentes: Dirección de Tráfico del Gobierno Vasco ({ANUARIO}) y aforos de la Diputación Foral de Gipuzkoa.")
+    if tema == "rasgos":
+        k = c["perfil"]["rasgos"]
+        tabla = lambda filas: "\n".join(f"{x['grupo']}\t{x['km']}\t{x['casos']}\t{x['tasa']:.2f} ({x['ic'][0]:.2f}-{x['ic'][1]:.2f})" for x in filas)
+        return (f"Accidentes del registro ({ANIOS}) por millón de vehículos-km según cómo es cada km. Se compara dentro de cada tipo de vía.\n"
+                "DOBLE CALZADA\nRasgo del km\tKm\tAccidentes\tTasa (IC95)\n" + tabla(k["doble"])
+                + "\nCALZADA ÚNICA\nRasgo del km\tKm\tAccidentes\tTasa (IC95)\n" + tabla(k["unica"])
+                + "\nCada rasgo se compara con la fila 'Todos los km' de su tipo de vía, no con otro rasgo. Si los intervalos se solapan, la diferencia no es clara."
+                + "\nLímites: describe, no explica. Los radares se colocan donde ya había accidentes, así que una tasa alta junto a un radar no "
+                "significa que el radar la cause. Curvatura: giro acumulado del eje. Pendiente: media en tramos de 100 m. "
+                "Fuentes: red viaria y modelo del terreno de geoEuskadi (https://www.geo.euskadi.eus), puntos kilométricos de la Diputación Foral de Gipuzkoa (https://b5m.gipuzkoa.eus), "
+                "radares de la Dirección de Tráfico del Gobierno Vasco y " + TRAFICO + ".")
+    if tema == "trafico_denso":
+        k = c["denso"]
+        tabla = lambda filas: "\n".join(f"{x['estado']}\t{x['acc']}\t{x['vkm_millones']}\t{x['tasa']:.2f} ({x['ic'][0]:.2f}-{x['ic'][1]:.2f})" for x in filas)
+        return ("Accidentes por millón de vehículos-km según cómo iba el tráfico en la media hora anterior al accidente.\n"
+                "TODAS LAS ESTACIONES\nEstado del tráfico\tAccidentes\tMillones de veh-km\tTasa (IC95)\n" + tabla(k["todas"])
+                + "\nSOLO N-1\nEstado del tráfico\tAccidentes\tMillones de veh-km\tTasa (IC95)\n" + tabla(k["N-1"])
+                + f"\n{medido}\nVelocidad libre: la que supera solo el 15 % de las medias horas de esa estación. Asociación, no causalidad. "
+                "Fuentes: Gipuzkoa Irekia, datos de tráfico semanales (https://www.gipuzkoairekia.eus) y " + TRAFICO + ".")
+    if tema == "nieve":
+        k = c["nieve"]
+        a, b = k["frente_al_resto"], k["frente_a_lluvia"]
+        return (f"De noviembre a marzo hubo {k['dias']} días con nieve, hielo, cadenas o cierre en algún puerto de Gipuzkoa: {k['acc']} accidentes, "
+                f"{k['por_dia']:.2f} por día. Frente al resto de días de esos meses ({a['por_dia_base']:.2f} por día): {a['razon']:.2f} veces "
+                f"(IC95 {a['ic'][0]:.2f}-{a['ic'][1]:.2f}). Frente a los días de lluvia de 5 mm o más sin nieve ({b['por_dia_base']:.2f} por día): "
+                f"{b['razon']:.2f} veces (IC95 {b['ic'][0]:.2f}-{b['ic'][1]:.2f}); es decir, no se distingue de un día de lluvia.\n"
+                "Límites: son accidentes en toda la red, no en los puertos; pocos días. Fuentes: " + TRAFICO + " (estado de puertos) y Euskalmet.")
+    if tema == "encadenados":
+        k = c["encadenados"]
+        return (f"De {k['accidentes']} accidentes, {k['encadenados']} ocurrieron entre 10 minutos y 2 horas después de otro en la misma carretera, "
+                f"a entre 1 y 3 km. Si se desplaza el primer accidente una o dos semanas, salen {k['control_medio']} de media "
+                f"({', '.join(map(str, k['control']))}): unas {k['encadenados'] / k['control_medio']:.1f} veces más de lo esperable por azar.\n"
+                f"Aparte, {k['mismo_punto']} accidentes repiten carretera, km, sentido y tipo de otro de las 2 horas anteriores "
+                f"({k['mismo_punto_30min']} en menos de 30 minutos): pueden ser el mismo accidente anotado dos veces o un segundo accidente en el mismo punto; no se cuentan arriba pero sí en el total.\n"
+                "Límites: el registro no dice si un accidente provocó el otro. Fuente: " + TRAFICO + ".")
+    return ("tema debe ser 'calzada', 'lluvia_trafico', 'hora', 'desprendimientos', 'retraso', 'gravedad', 'rasgos', "
+            "'trafico_denso', 'nieve' o 'encadenados'.")
+
+
+@tool
+def consultar_cruces(tema: str) -> str:
+    """Resultados ya calculados con datos que no están en las otras herramientas. tema:
+    'calzada' (accidentes con calzada mojada o lloviendo, por hora, frente a seca);
+    'lluvia_trafico' (lluvia frente a seco por vehículo-km, con el tráfico medido de cada día);
+    'hora' (riesgo por franja horaria con tráfico medido: a qué hora es más probable un accidente por vehículo);
+    'desprendimientos' (desprendimientos según la lluvia y tramos donde más hay);
+    'retraso' (cuánto baja la velocidad y cuánto tiempo se pierde tras un accidente);
+    'gravedad' (víctimas por vehículo-km según el tipo de vía y por carretera);
+    'rasgos' (tasa según túnel, rotonda, enlace, curvas, pendiente y radar: qué tienen los km con más accidentes);
+    'trafico_denso' (riesgo con tráfico fluido, denso o congestionado);
+    'nieve' (días con nieve o hielo en los puertos);
+    'encadenados' (accidentes que ocurren poco después y cerca de otro)."""
+    return texto_cruce(tema.strip().lower())
+
+
 TOOLS = [consultar_accidentes, consultar_udalmap, cruzar_accidentes_udalmap, cruzar_indicadores_udalmap,
-         mapa_puntos_calientes, comparar_lluvia_accidentes, priorizar_tramos]
+         mapa_puntos_calientes, comparar_lluvia_accidentes, priorizar_tramos, consultar_cruces, consultar_victimas]

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATLAS · Accidentes en las carreteras de Gipuzkoa</title>
-<meta name="description" content="Dónde se concentran los accidentes registrados en las carreteras de Gipuzkoa, cuánto aumentan con lluvia y a cuántos minutos queda un hospital. Datos abiertos de 2023 a 2026.">
+<meta name="description" content="Dónde se concentran los accidentes registrados en las carreteras de Gipuzkoa, cuánto aumentan con lluvia y a cuántos minutos queda un hospital. Datos abiertos desde 2023, actualizados cada semana.">
 <meta name="theme-color" content="#131211">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="leaflet/leaflet.css">
@@ -21,8 +21,25 @@
       preguntas distintas: <strong>dónde hacen falta recursos de emergencia</strong> y
       <strong>dónde conviene prevenir</strong>. Enseña los datos y sus límites; la decisión es de las personas.</p>
     <ul class="cifras" id="cifras" aria-label="Cifras principales"></ul>
+    <p class="actualizado" id="actualizado"></p>
   </div>
 </header>
+
+<nav class="indice" id="indice" aria-label="En esta página">
+  <ul class="ancho">
+    <li id="indice-chat" hidden><a href="#t-chat">Preguntar</a></li>
+    <li><a href="#t-ahora">Ahora</a></li>
+    <li><a href="#t-decisiones">Dónde actuar</a></li>
+    <li><a href="#t-victimas">Víctimas</a></li>
+    <li><a href="#t-rasgos">Tramos</a></li>
+    <li><a href="#t-lluvia">Lluvia</a></li>
+    <li><a href="#t-horas">Horas</a></li>
+    <li><a href="#t-retraso">Atascos</a></li>
+    <li><a href="#t-desprendimientos">Desprendimientos</a></li>
+    <li><a href="#t-municipios">Municipios</a></li>
+    <li><a href="#t-metodo">Fuentes</a></li>
+  </ul>
+</nav>
 
 <main class="ancho" id="contenido" tabindex="-1">
 
@@ -52,6 +69,28 @@
       para generar la respuesta: no escribas datos personales. Hay un límite de preguntas por persona y día, y una
       comprobación automática de Cloudflare para evitar el uso por programas.</p>
   </section>
+  <section aria-labelledby="t-ahora">
+    <h2 id="t-ahora">Ahora en la carretera</h2>
+    <p id="texto-ahora" role="status">Consultando la API de tráfico…</p>
+    <div id="mapa-ahora" role="region" aria-label="Mapa de las incidencias de hoy. La misma información está en la tabla que sigue."></div>
+    <ul class="leyenda-ahora" aria-label="Colores del mapa">
+      <li class="c-accidente">Accidente</li><li class="c-seguridad">Seguridad vial</li><li class="c-obras">Obras</li><li class="c-otras">Otras</li>
+    </ul>
+    <div class="tabla-caja" id="caja-ahora" tabindex="0" role="region" aria-labelledby="t-ahora" hidden>
+      <table id="tabla-ahora">
+        <thead><tr>
+          <th scope="col">Hora</th><th scope="col">Qué ocurre</th><th scope="col">Dónde</th><th scope="col">Municipio</th>
+          <th scope="col">Sentido</th><th scope="col" class="num">Accidentes en ese km desde 2023</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p><button type="button" id="recargar-ahora" class="boton">Volver a consultar</button></p>
+    <p class="nota">Leído en este momento de la <a href="https://api.euskadi.eus/traffic/v1.0/incidences">API de tráfico de Open Data
+      Euskadi</a>. La API da la hora de inicio, pero no dice si la incidencia ya ha terminado. No es un servicio de avisos: para
+      circular, consulta la información oficial de tráfico. La última columna cuenta los accidentes del registro de ATLAS en ese kilómetro.</p>
+  </section>
+
   <section id="decisiones" aria-labelledby="t-decisiones">
     <h2 id="t-decisiones">Dos decisiones, dos mapas</h2>
     <p>El tramo con más accidentes no es necesariamente el más peligroso: por una carretera con mucho tráfico pasan
@@ -126,11 +165,79 @@
       con estos datos no se puede afirmar ni una cosa ni la otra.</p>
   </section>
 
+  <section aria-labelledby="t-victimas">
+    <h2 id="t-victimas">Dónde hay víctimas graves</h2>
+    <p id="texto-victimas"></p>
+    <div id="mapa-victimas" role="region" aria-label="Mapa de kilómetros con personas fallecidas o heridas graves. La misma información está en la tabla que sigue."></div>
+    <p class="nota" id="leyenda-victimas"></p>
+
+    <h3 id="t-victimas-km">Kilómetros con más personas fallecidas o heridas graves</h3>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-victimas-km">
+      <table id="tabla-victimas-km">
+        <thead><tr>
+          <th scope="col">Tramo</th><th scope="col" class="num">Accidentes con víctimas</th>
+          <th scope="col" class="num">Fallecidas</th><th scope="col" class="num">Heridas graves</th>
+          <th scope="col" class="num">Heridas leves</th><th scope="col" class="num">Accidentes en el registro</th>
+          <th scope="col" class="num">Minutos al hospital</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p><button type="button" id="ver-victimas" class="boton" hidden></button></p>
+    <p class="nota">Con tan pocos casos por kilómetro, el orden cambia de un año a otro: la tabla enseña dónde ha habido
+      víctimas graves, no cuál es el kilómetro más peligroso.</p>
+
+    <h3 id="t-gravedad">En calzada única, el riesgo de víctima grave es varias veces mayor</h3>
+    <p id="texto-gravedad"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-gravedad">
+      <table id="tabla-gravedad">
+        <thead><tr>
+          <th scope="col">Tipo de vía</th><th scope="col" class="num">Km con dato</th>
+          <th scope="col" class="num">Accidentes con víctimas por 100 millones de veh-km (IC95)</th>
+          <th scope="col" class="num" colspan="2">Fallecidas o heridas graves por 100 millones de veh-km (IC95)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 id="t-gravedad-carreteras">Por carretera</h3>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-gravedad-carreteras">
+      <table id="tabla-gravedad-carreteras">
+        <thead><tr>
+          <th scope="col">Carretera</th><th scope="col">Tipo de vía</th><th scope="col" class="num">Accidentes con víctimas</th>
+          <th scope="col" class="num">Fallecidas o heridas graves</th>
+          <th scope="col" class="num" colspan="2">Por 100 millones de veh-km (IC95)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota">Solo carreteras con 10 o más personas fallecidas o heridas graves. Si los intervalos de dos carreteras
+      se solapan, no se puede decir cuál es más grave. La comparación no dice por qué: en calzada única hay choques
+      frontales, cruces y travesías que una autovía no tiene.</p>
+  </section>
+
+  <section aria-labelledby="t-rasgos">
+    <h2 id="t-rasgos">Cómo son los kilómetros con más accidentes</h2>
+    <p id="texto-rasgos"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-rasgos">
+      <table id="tabla-rasgos">
+        <thead><tr>
+          <th scope="col">Rasgo del kilómetro</th><th scope="col">Tipo de vía</th><th scope="col" class="num">Km</th>
+          <th scope="col" class="num">Accidentes</th>
+          <th scope="col" class="num" colspan="2">Accidentes por millón de vehículos-km (IC95)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota">La tabla describe, no explica. Los radares se colocan donde ya había accidentes, así que una tasa
+      alta junto a un radar no significa que el radar la cause. Curvas: giro acumulado del eje de la carretera en cada
+      kilómetro. Pendiente: media en tramos de 100 m.</p>
+  </section>
+
   <section aria-labelledby="t-lluvia">
     <h2 id="t-lluvia">Cuando llueve se registran más accidentes</h2>
     <p>Se comparan los accidentes por día en días con 1 mm de lluvia o más y en días sin lluvia, según la estación de
-      Euskalmet más cercana a cada accidente. Es una <strong>asociación, no una causa</strong>: no se conoce cuánto
-      tráfico hubo cada día. Los datos de lluvia publicados llegan hasta el 31 de octubre de 2026, así que los accidentes
+      Euskalmet más cercana a cada accidente. Es una <strong>asociación, no una causa</strong>, y esta
+      tabla no tiene en cuenta el tráfico de cada día; más abajo se repite la comparación donde sí se mide. Los datos de lluvia publicados llegan hasta el <span id="lluvia-hasta"></span>, así que los accidentes
       posteriores no entran en esta comparación. La última columna repite la comparación emparejando cada día de lluvia con días secos de la
       misma estación y el mismo día de la semana, una o dos semanas antes o después.</p>
     <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-lluvia">
@@ -161,6 +268,26 @@
       </table>
     </div>
 
+    <h3 id="t-calzada">Basta con que la calzada esté mojada</h3>
+    <p>Aquí la lluvia se mira hora a hora, no por días: qué pasaba en la estación más cercana en la hora del accidente y
+      en las tres anteriores. Cada estado se compara con la calzada seca a la misma hora y el mismo día de la semana.</p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-calzada">
+      <table id="tabla-calzada">
+        <thead><tr>
+          <th scope="col">Estado de la calzada</th><th scope="col" class="num">Accidentes</th>
+          <th scope="col" class="num">Horas-estación</th>
+          <th scope="col" class="num" colspan="2">Veces frente a calzada seca (IC95)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 id="t-lluvia-trafico">Y no es porque haya más tráfico</h3>
+    <p id="texto-lluvia-trafico"></p>
+
+    <h3 id="t-nieve">Y los días de nieve en los puertos</h3>
+    <p id="texto-nieve"></p>
+
     <h3 id="t-causas">No todos los tipos de accidente aumentan igual</h3>
     <p>Días con 1 mm o más frente al resto, por tipo de accidente. Solo los tipos con 40 accidentes o más.</p>
     <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-causas">
@@ -184,8 +311,84 @@
       </table>
     </div>
     <p class="nota">Cada casilla es el número de accidentes registrados en esa hora (de las 0 a las 23) en todo el periodo;
-      cuanto más oscura, más accidentes. No se sabe cuánto tráfico hay a cada hora, así que la tabla dice cuándo se
-      registran más accidentes, no a qué hora es más peligroso circular.</p>
+      cuanto más oscura, más accidentes. La tabla no tiene en cuenta
+      cuánto tráfico pasa a cada hora: dice cuándo se registran más accidentes, no a qué hora es más peligroso circular.</p>
+  </section>
+
+  <section aria-labelledby="t-franjas">
+    <h2 id="t-franjas">A qué hora hay más riesgo por vehículo</h2>
+    <p id="texto-franjas"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-franjas">
+      <table id="tabla-franjas">
+        <thead><tr>
+          <th scope="col">Franja</th><th scope="col">Días</th><th scope="col" class="num">Accidentes</th>
+          <th scope="col" class="num" colspan="2">Accidentes por millón de vehículos-km (IC95)</th>
+          <th scope="col" class="num">Parte del tráfico</th><th scope="col" class="num">Vehículos pesados</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota">Si los intervalos de dos franjas se solapan, no se puede decir en cuál hay más riesgo. De noche se
+      registran pocos accidentes y el intervalo es amplio.</p>
+
+    <h3 id="t-denso">Según cómo iba el tráfico justo antes</h3>
+    <p id="texto-denso"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-denso">
+      <table id="tabla-denso">
+        <thead><tr>
+          <th scope="col">Tráfico en la media hora anterior</th><th scope="col">Dónde</th>
+          <th scope="col" class="num">Accidentes</th>
+          <th scope="col" class="num" colspan="2">Accidentes por millón de vehículos-km (IC95)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-retraso">
+    <h2 id="t-retraso">Cuánto se nota un accidente en el tráfico</h2>
+    <p id="texto-retraso"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-retraso">
+      <table id="tabla-retraso">
+        <thead><tr>
+          <th scope="col">Carretera</th><th scope="col" class="num">Accidentes en tramo medido</th>
+          <th scope="col" class="num">Con caída de más de 15 km/h</th>
+          <th scope="col" class="num">Horas de vehículo perdidas por accidente</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="texto-encadenados"></p>
+    <p class="nota">Es una estimación: la velocidad se mide en un punto del tramo y se aplica a todo él, con los dos
+      sentidos juntos, así que el efecto en el sentido del accidente será mayor. Solo carreteras con 20 accidentes o más
+      en tramos medidos.</p>
+  </section>
+
+  <section aria-labelledby="t-desprendimientos">
+    <h2 id="t-desprendimientos">Desprendimientos: la lluvia fuerte los multiplica</h2>
+    <p id="texto-desprendimientos"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-desprendimientos">
+      <table id="tabla-desprendimientos">
+        <thead><tr>
+          <th scope="col">Lluvia del día</th><th scope="col" class="num">Desprendimientos</th>
+          <th scope="col" class="num">Días-estación</th>
+          <th scope="col" class="num" colspan="2">Veces frente a días sin lluvia (IC95)</th>
+          <th scope="col" class="num">Averías, como control (IC95)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota">Las averías de vehículos salen del mismo registro y no dependen de la lluvia: sirven para comprobar
+      que el método no hace subir cualquier cosa en los días de lluvia. Son avisos registrados, no todos los
+      desprendimientos.</p>
+    <h3 id="t-tramos-desprendimientos">Dónde se registran más</h3>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-tramos-desprendimientos">
+      <table id="tabla-tramos-desprendimientos">
+        <thead><tr><th scope="col">Tramo</th><th scope="col">Municipio de la vía</th>
+          <th scope="col" class="num">Desprendimientos</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </section>
 
   <section aria-labelledby="t-municipios">
@@ -208,7 +411,7 @@
     <p id="estado-udalmap" class="resumen" role="status" aria-live="polite"></p>
     <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-municipios">
       <table id="tabla-udalmap">
-        <thead><tr><th scope="col">Municipio</th><th scope="col" class="num">Accidentes 2023-2026</th>
+        <thead><tr><th scope="col">Municipio</th><th scope="col" class="num">Accidentes desde 2023</th>
           <th scope="col" class="num" id="col-indicador">Indicador</th><th scope="col" class="num">Año del dato</th></tr></thead>
         <tbody></tbody>
       </table>
@@ -221,12 +424,21 @@
     <h3>De dónde salen los datos</h3>
     <ul>
       <li><strong>Accidentes:</strong> incidencias de tráfico de Euskadi
-        (<a href="https://api.euskadi.eus/traffic/v1.0/incidences">API de tráfico, Open Data Euskadi</a>), de 2023 a 2026.</li>
+        (<a href="https://api.euskadi.eus/traffic/v1.0/incidences">API de tráfico, Open Data Euskadi</a>), desde 2023. Los nuevos se añaden cada semana;
+        las incidencias de hoy se leen en vivo.</li>
       <li><strong>Indicadores municipales:</strong> <a href="https://api.euskadi.eus/udalmap/indicators">API de Udalmap</a>,
         consultada en vivo para los 88 municipios de Gipuzkoa.</li>
       <li><strong>Lluvia:</strong> lecturas diarias de 17 estaciones de Euskalmet (Open Data Euskadi).</li>
       <li><strong>Tráfico:</strong> intensidad media diaria (IMD) de 2024 de las estaciones de aforo de la Diputación Foral de
         Gipuzkoa (Gipuzkoa Irekia).</li>
+      <li id="fuente-trafico-medido"></li>
+      <li><strong>Víctimas:</strong> Anuario Estadístico de Accidentes de Tráfico de Euskadi, tabla 13.3 (accidentes con
+        víctimas por carretera y punto kilométrico), Dirección de Tráfico del Gobierno Vasco. Años completos de 2023 a
+        2025; es otra fuente y otro periodo que el registro de incidencias.</li>
+      <li><strong>Cómo es cada kilómetro:</strong> puntos kilométricos de la Diputación Foral de Gipuzkoa (b5m); red
+        viaria (túneles, puentes, rotondas, enlaces, doble calzada) y modelo del terreno LiDAR de geoEuskadi; radares
+        fijos de la Dirección de Tráfico del Gobierno Vasco.</li>
+      <li><strong>Desprendimientos y averías:</strong> incidencias de seguridad vial de la misma API de tráfico.</li>
       <li><strong>Minutos al hospital:</strong> ruta por carretera calculada con OSRM sobre OpenStreetMap, hasta los cinco
         hospitales de Osakidetza con urgencias y Asunción Klinika (Tolosa).</li>
     </ul>
@@ -240,7 +452,8 @@
         grupos iguales según sus vehículos al día). Esa referencia se calcula solo con kilómetros que tienen algún
         accidente registrado. Al comparar más de cien tramos, unos pocos quedarán por encima o por debajo por puro azar.</li>
       <li>El tráfico es el de 2024 para todo el periodo: es el último año publicado en formato reutilizable.</li>
-      <li>No se calcula tasa solo para días de lluvia: la IMD es una media anual y no se sabe cuánto tráfico hubo cada día.</li>
+      <li>No se calcula tasa solo para días de lluvia: la IMD es una media anual. El tráfico de cada día
+        solo se conoce en los tramos con estación de medida, y ahí se hace la comparación aparte.</li>
       <li>ATLAS no combina los criterios con pesos: muestra cada uno por separado.</li>
     </ul>
     <h3>Lo que estos datos no dicen</h3>
@@ -254,7 +467,11 @@
         las cubre. Lo que ATLAS muestra vale para las carreteras que sí aparecen.</li>
       <li id="limite-huecos"></li>
       <li id="limite-fin"></li>
-      <li>La fuente no recoge víctimas ni gravedad: todos los accidentes cuentan igual.</li>
+      <li>El registro de incidencias no recoge víctimas ni gravedad: en los mapas y tasas de accidentes todos cuentan igual.
+        Las víctimas vienen del anuario, que es otra fuente, cubre de 2023 a 2025 y no tiene fecha ni hora, así que
+        no se pueden cruzar con la lluvia ni con la hora.</li>
+      <li>La ficha de cada kilómetro (curvas, pendiente, túneles) se calcula con cartografía a escala 1:5.000 y un modelo
+        del terreno de 25 m: sirve para comparar grupos de kilómetros, no para describir uno solo con precisión.</li>
       <li>El kilómetro se registra sin decimales y la posición en el mapa es la del punto kilométrico, no la del
         accidente. Se han retirado nueve registros repetidos (mismo instante, lugar, tipo y sentido).</li>
       <li>Cada accidente se asigna a la estación de lluvia más cercana (a 3,4 km de mediana), no al punto exacto.</li>
@@ -276,6 +493,9 @@
       <li><a href="datos/tramos_minutos_hospital.csv" download>Tramos: minutos al hospital (CSV)</a>, calculados sobre
         OpenStreetMap y por eso con licencia <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
         (© colaboradores de OpenStreetMap)</li>
+      <li><a href="datos/kilometros_ficha.csv" download>Ficha de cada kilómetro: túneles, puentes, rotondas, enlaces, curvas, pendiente y tráfico (CSV)</a></li>
+      <li><a href="datos/kilometros_minutos_hospital.csv" download>Minutos al hospital desde cada kilómetro (CSV)</a>, también con
+        licencia <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> (© colaboradores de OpenStreetMap)</li>
       <li><a href="datos/lluvia_diaria_gipuzkoa.csv" download>Lluvia diaria por estación (CSV)</a></li>
     </ul>
   </section>

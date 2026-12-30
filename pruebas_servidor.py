@@ -1,7 +1,9 @@
 """Comprueba el servidor del chat con un modelo simulado: no hace ninguna llamada a un LLM ni usa red.
 Uso: python pruebas_servidor.py   (termina con código 1 si algo falla)"""
+import os
 import sys
 
+os.environ["ATLAS_DATOS"] = "datos_prueba"
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from starlette.testclient import TestClient

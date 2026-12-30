@@ -125,11 +125,18 @@ export class Servidor extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.listo = null;
+    this.arrancando = false;
     if (ctx.container?.running) ctx.blockConcurrencyWhile(() => ctx.container.setInactivityTimeout(INACTIVIDAD));
   }
 
   async arrancar() {
     const c = this.ctx.container;
+    // Un despliegue no reemplaza el contenedor que ya está encendido: si su imagen no es la actual, se para aquí
+    if (c.running && await this.ctx.storage.get("imagen") !== c.images.base) {
+      await c.destroy();
+      for (let i = 0; c.running && i < 40; i++) await scheduler.wait(250);
+      if (c.running) throw new Error("el contenedor anterior no se para");
+    }
     if (!c.running) {
       for (const destino of SALIDAS) {
         await c.interceptOutboundHttp(destino, this.ctx.exports.Salida);
@@ -139,6 +146,7 @@ export class Servidor extends DurableObject {
         image: c.images.base, instance: "basic", enableInternet: false,
         env: { ATLAS_MODELO: this.env.ATLAS_MODELO, ANTHROPIC_API_KEY: "la-pone-el-worker" },
       });
+      await this.ctx.storage.put("imagen", c.images.base);
       this.ctx.waitUntil(c.monitor().catch(e => console.error("el contenedor ha terminado con error:", e.exitCode)));
       await c.setInactivityTimeout(INACTIVIDAD);
     }
@@ -153,8 +161,12 @@ export class Servidor extends DurableObject {
   }
 
   async fetch(request) {
-    if (!this.ctx.container.running) this.listo = null;
-    this.listo ??= this.arrancar().catch(e => { this.listo = null; throw e; });
+    // Mientras arranca, las preguntas que lleguen esperan al mismo arranque
+    if (!this.arrancando && !this.ctx.container.running) this.listo = null;
+    if (!this.listo) {
+      this.arrancando = true;
+      this.listo = this.arrancar().catch(e => { this.listo = null; throw e; }).finally(() => { this.arrancando = false; });
+    }
     await this.listo;
     return this.ctx.container.getTcpPort(PUERTO).fetch(request);
   }

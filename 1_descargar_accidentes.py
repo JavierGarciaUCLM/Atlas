@@ -24,16 +24,22 @@ def anio(y):
     return d["incidences"]
 
 
-def main(anios):
-    os.makedirs(CACHE, exist_ok=True)
-    d = pd.DataFrame([i for y in anios for i in anio(y)]).drop_duplicates("incidenceId")
+def accidentes(d):
+    """Los accidentes de Gipuzkoa de una tabla de incidencias, sin repetidos."""
     a = d[(d.incidenceType == "Accidente") & (d.province.fillna("").str.strip().str.upper() == "GIPUZKOA")].copy()
     a["startDate"] = pd.to_datetime(a.startDate, format="ISO8601", errors="coerce")
     a["road"] = a.road.str.strip()
     # la fuente repite algunos registros con identificadores consecutivos: mismo instante, lugar, tipo y sentido
     a = a.sort_values("incidenceId", key=lambda s: s.astype(int)).drop_duplicates(
         ["startDate", "road", "pkStart", "cause", "direction"])
-    a[CAMPOS].to_csv("datos_brutos/accidentes.csv", index=False)
+    return a[CAMPOS]
+
+
+def main(anios):
+    os.makedirs(CACHE, exist_ok=True)
+    d = pd.DataFrame([i for y in anios for i in anio(y)]).drop_duplicates("incidenceId")
+    a = accidentes(d)
+    a.to_csv("datos_brutos/accidentes.csv", index=False)
     print(f"OK: {len(d)} incidencias, {len(a)} accidentes de Gipuzkoa", a.startDate.dt.year.value_counts().sort_index().to_dict())
 
 
