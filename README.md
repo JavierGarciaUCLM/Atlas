@@ -109,6 +109,8 @@ ninguna incidencia en todo Euskadi del 11 al 23 de octubre de 2023 ni del 4 al 2
 cuentan y el periodo son 681 días observados (`HUECOS` en `tools.py`). En el registro no figura ninguna incidencia de
 la AP-8, la GI-20, la A-15 ni la GI-11. No hay datos de víctimas ni de gravedad; `incidenceLevel` es el estado del
 tráfico. Se retiran seis registros repetidos (mismo instante, lugar, tipo y sentido). La relación con la
-lluvia es una asociación, no una causa. Los tiempos al hospital son de turismo sin tráfico, no de ambulancia.
+lluvia es una asociación, no una causa. La comparación de cada tramo con las «vías con tráfico parecido» usa como
+referencia la tasa conjunta de los tramos del mismo tercil de IMD, calculada solo con kilómetros que tienen algún
+accidente; con más de cien tramos, algunos salen por encima o por debajo por azar. Los tiempos al hospital son de turismo sin tráfico, no de ambulancia.
 La tasa por vehículo-km solo se calcula en tramos con 5 o más accidentes, va con su IC95 y no se calcula con
 filtro de lluvia, porque la IMD es una media anual.

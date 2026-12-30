@@ -209,6 +209,114 @@ def _lluvia(carretera="", umbral_mm=1.0):
             "ajustada": float(num / den) if den else None}
 
 
+BANDAS_LLUVIA = [(0, 0.1, "Sin lluvia"), (0.1, 1, "Menos de 1 mm"), (1, 5, "De 1 a 5 mm"), (5, 10, "De 5 a 10 mm"),
+                 (10, 20, "De 10 a 20 mm"), (20, float("inf"), "20 mm o más")]
+
+
+def _dias_estacion(carretera=""):
+    """Tabla estación-día (sin los días sin registro) con su lluvia y sus accidentes, y los accidentes usados."""
+    ll, acc = pd.read_csv(RUTA_LLUVIA), _accidentes()
+    ll = ll[(ll["fecha"] <= FIN) & ~_en_hueco(ll["fecha"])].dropna()
+    if carretera:
+        acc = acc[acc["road"] == carretera]
+    ll = ll[ll["estacion"].isin(acc["estacion"].unique())]
+    return ll, acc
+
+
+def _razon_ic(t, grupo, base):
+    """Razón de accidentes por estación-día entre dos grupos de días, con IC95 por remuestreo de fechas."""
+    por = t.groupby("fecha").agg(a1=("n", lambda s: s[grupo.loc[s.index]].sum()), d1=("n", lambda s: grupo.loc[s.index].sum()),
+                                 a0=("n", lambda s: s[base.loc[s.index]].sum()), d0=("n", lambda s: base.loc[s.index].sum()))
+    A = por.values
+    tot = A.sum(0)
+    if not (tot[0] and tot[2] and tot[1] and tot[3]):
+        return None
+    i = np.random.default_rng(0).integers(0, len(A), (1000, len(A)))
+    s = A[i].sum(1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        rs = (s[:, 0] / s[:, 1]) / (s[:, 2] / s[:, 3])
+    lo, hi = np.nanpercentile(rs, [2.5, 97.5])
+    return {"acc": int(tot[0]), "dias": int(tot[1]), "razon": float((tot[0] / tot[1]) / (tot[2] / tot[3])),
+            "ic_inf": float(lo), "ic_sup": float(hi)}
+
+
+def _lluvia_bandas(carretera=""):
+    """Accidentes por estación-día según la lluvia del día, en bandas, frente a los días sin lluvia."""
+    ll, acc = _dias_estacion(carretera)
+    n = acc.groupby(["estacion", "fecha"]).size().rename("n").reset_index()
+    t = ll.merge(n, on=["estacion", "fecha"], how="left").fillna({"n": 0}).reset_index(drop=True)
+    base = t["precipitacion_mm"] < BANDAS_LLUVIA[0][1]
+    filas = [{"banda": BANDAS_LLUVIA[0][2], "acc": int(t.loc[base, "n"].sum()), "dias": int(base.sum()),
+              "razon": 1.0, "ic_inf": None, "ic_sup": None}]
+    for lo, hi, nombre in BANDAS_LLUVIA[1:]:
+        r = _razon_ic(t, (t["precipitacion_mm"] >= lo) & (t["precipitacion_mm"] < hi), base)
+        if r:
+            filas.append({"banda": nombre, **r})
+    return filas
+
+
+def _lluvia_causas(umbral_mm=1.0, minimo=40):
+    """Razón lluvia/seco por tipo de accidente, para los tipos con al menos `minimo` accidentes."""
+    ll, acc = _dias_estacion()
+    filas = []
+    for causa, g in acc.dropna(subset=["precipitacion_mm"]).groupby("cause"):
+        if len(g) < minimo:
+            continue
+        n = g.groupby(["estacion", "fecha"]).size().rename("n").reset_index()
+        t = ll.merge(n, on=["estacion", "fecha"], how="left").fillna({"n": 0}).reset_index(drop=True)
+        r = _razon_ic(t, t["precipitacion_mm"] >= umbral_mm, t["precipitacion_mm"] < umbral_mm)
+        if r:
+            filas.append({"causa": causa, "accidentes": int(len(g)), **r})
+    return sorted(filas, key=lambda f: -f["razon"])
+
+
+@lru_cache
+def _referencia():
+    """Tasa conjunta de los tramos con dato de tráfico, por tercil de IMD: la referencia de «vías con tráfico parecido».
+    Solo entran los km con algún accidente, así que la referencia queda algo alta y «por encima» es prudente."""
+    t = _tramos().dropna(subset=["imd"]).copy()
+    n = _accidentes().dropna(subset=["road", "km"]).groupby(["road", "km"]).size()
+    t["n"] = [int(n.get((r.road, r.km), 0)) for r in t.itertuples()]
+    cortes = [float(x) for x in t["imd"].quantile([1 / 3, 2 / 3]).round()]
+    t["banda"] = np.searchsorted(cortes, t["imd"], side="right")
+    tasas = [float(g["n"].sum() / (g["imd"].sum() * DIAS / 1e6)) for _, g in t.groupby("banda")]
+    return {"cortes": cortes, "tasas": [round(x, 3) for x in tasas]}
+
+
+def _clase(imd, ic):
+    """«alta», «baja» o «no_concluyente»: el IC95 del tramo frente a la tasa de las vías con tráfico parecido."""
+    ref = _referencia()
+    r = ref["tasas"][int(np.searchsorted(ref["cortes"], imd, side="right"))]
+    return "alta" if ic[0] > r else "baja" if ic[1] < r else "no_concluyente"
+
+
+CLASES = {"alta": "por encima", "baja": "por debajo", "no_concluyente": "no se distingue"}
+
+
+def _corredores(minimo=MIN_TASA):
+    """Kilómetros seguidos de una carretera, cada uno con al menos `minimo` accidentes y con el mismo dato de tráfico
+    (el mismo tramo de aforo). Solo los de 2 km o más. Al sumar kilómetros el intervalo de la tasa se estrecha."""
+    n = _accidentes().dropna(subset=["road", "km"]).groupby(["road", "km"]).size()
+    ind, filas = _tramos().set_index(["road", "km"]), []
+    for road in n.index.get_level_values(0).unique():
+        grupo = []
+        for k in sorted(int(k) for k in n[road][n[road] >= minimo].index) + [None]:
+            imd = None if k is None else ind.loc[(road, k), "imd"]
+            if grupo and (k is None or k != grupo[-1] + 1 or pd.isna(imd) or imd != ind.loc[(road, grupo[-1]), "imd"]):
+                if len(grupo) >= 2:
+                    i = ind.loc[[(road, g) for g in grupo]]
+                    acc = int(sum(n[(road, g)] for g in grupo))
+                    tasa, *ic = (round(float(x), 2) for x in _tasa(acc, i["imd"].sum(), DIAS))
+                    filas.append({"road": road, "km_ini": grupo[0], "km_fin": grupo[-1], "km": len(grupo), "n": acc,
+                                  "imd": int(round(i["imd"].iloc[0])), "tasa": tasa, "ic": ic,
+                                  "clase": _clase(i["imd"].iloc[0], ic),
+                                  "min_min": float(i["min_hospital"].min()), "min_max": float(i["min_hospital"].max())})
+                grupo = []
+            if k is not None and not pd.isna(imd):
+                grupo.append(k)
+    return sorted(filas, key=lambda f: -f["tasa"])
+
+
 @tool
 def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> str:
     """Compara accidentes por estación-día en días con lluvia (>= umbral_mm) y sin lluvia, 2023-2024
@@ -226,6 +334,8 @@ def comparar_lluvia_accidentes(carretera: str = "", umbral_mm: float = 1.0) -> s
             f"Razón lluvia/seco: {r['razon']:.2f} (IC95 bootstrap por días: {r['ic_inf']:.2f}-{r['ic_sup']:.2f}); "
             f"ajustada por mes: {ajustada}; emparejada (mismo día de la semana y estación, ±7 o ±14 días): "
             f"{'no calculable' if r['emparejada'] is None else format(r['emparejada'], '.2f')}\n"
+            "Por lluvia del día, veces frente a días sin lluvia: "
+            + "; ".join(f"{b['banda'].lower()} {b['razon']:.2f}" for b in _lluvia_bandas(carretera)[1:]) + ".\n"
             "Días sin registro en la fuente (11-23 oct 2023 y 4-20 jun 2024) excluidos.\n"
             f"Fuentes: Euskalmet (lecturas de estaciones, Open Data Euskadi) y {TRAFICO}. "
             "Asociación, no causalidad; no controla por volumen de tráfico.")
@@ -362,11 +472,12 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
         else:
             tasa, *ic = (round(x, 2) for x in _tasa(len(g), i["imd"], dias))
         v = {"accidentes": len(g), "trafico": imd, "tasa": tasa}[color_por]
+        clase = None if tasa is None else _clase(i["imd"], ic)
         if v is None:
             continue
         tramos.append({
             "road": road, "km": int(km), "n": len(g), "v": v, "imd": imd, "tasa": tasa, "ic": ic, "sin_tasa": sin_tasa,
-            "lat": round(g["latitude"].mean(), 5), "lon": round(g["longitude"].mean(), 5),
+            "clase": clase, "lat": round(g["latitude"].mean(), 5), "lon": round(g["longitude"].mean(), 5),
             "causas": ", ".join(f"{c}: {n}" for c, n in g["cause"].value_counts().items()),
             "municipio": g["cityTown"].mode().iloc[0] if g["cityTown"].notna().any() else "sin dato",
             "hosp": "sin dato" if i is None else f"{i['min_hospital']} min ({i['hospital']})"})
@@ -392,9 +503,12 @@ def generar_mapa(min_accidentes=5, carretera="", causa="", anio=0, lluvia_min_mm
         f"coloreados por {NOMBRES[color_por]}. Filtros: {desc}. Accidentes tras filtrar: {len(acc)}, de los que "
         f"{sum(t['n'] for t in tramos)} están en los tramos mostrados.{aviso}\n"
         f"Fuentes: {TRAFICO} (2023-2024, hasta 11 dic 2024); IMD 2024 de las estaciones de aforo de la Diputación "
-        "Foral de Gipuzkoa; tiempos OSRM.\nCarretera\tPK\tMunicipio\tAccidentes\tIMD (veh/día)\tTasa por millón veh-km (IC95)\n"
+        "Foral de Gipuzkoa; tiempos OSRM. Última columna: el IC95 del tramo frente a la tasa conjunta de los tramos con "
+        "tráfico parecido (tercil de IMD); con más de cien tramos, unos pocos saldrán «por encima» o «por debajo» por azar.\n"
+        "Carretera\tPK\tMunicipio\tAccidentes\tIMD (veh/día)\tTasa por millón veh-km (IC95)\tFrente a tráfico parecido\n"
         + "\n".join(f"{t['road']}\tkm {t['km']}\t{t['municipio']}\t{t['n']}\t{t['imd'] or 'sin dato'}\t"
                     + (t["sin_tasa"] if t["tasa"] is None else f"{t['tasa']:.2f} ({t['ic'][0]:.2f}-{t['ic'][1]:.2f})")
+                    + "\t" + (CLASES[t["clase"]] if t["clase"] else "-")
                     for t in tramos[:15]))
     return texto, pagina
 

@@ -44,6 +44,19 @@ ok("Cruce 43", cruzar_accidentes_udalmap.invoke({"indicator_id": "43"}), "Andoai
 ok("Udalmap 104", consultar_udalmap.invoke({"indicator_id": "104"}), "Zestoa", "2007")
 ok("Indicadores", cruzar_indicadores_udalmap.invoke({"indicator_ids": "90,43"}), "[90]", "[43]")
 
+# Lluvia por intensidad y por tipo, corredores y comparación con vías de tráfico parecido
+import tools as _t
+ok("Lluvia por bandas", "; ".join(f"{b['banda']} {b['acc']} {b['razon']:.2f}" for b in _t._lluvia_bandas()),
+   "Sin lluvia 632 1.00", "De 1 a 5 mm 368 1.49", "20 mm o más 247 2.76")
+ok("Lluvia por bandas, N-1", "; ".join(f"{b['banda']} {b['razon']:.2f}" for b in _t._lluvia_bandas("N-1")), "20 mm o más 4.52")
+ok("Lluvia por tipo", "; ".join(f"{c['causa']} {c['accidentes']} {c['razon']:.2f}" for c in _t._lluvia_causas()),
+   "Vuelco 85 3.02", "Salida 640 2.54", "Alcance 1194 1.50")
+ok("Referencia por tráfico", str(_t._referencia()), "2157.0, 7455.0", "2.026, 1.117, 0.57")
+ok("Corredores", "; ".join(f"{c['road']} {c['km_ini']}-{c['km_fin']} {c['n']} {c['tasa']:.2f} {c['clase']}" for c in _t._corredores()),
+   "GI-631 32-34 25 4.36 alta", "N-634 12-15 39 3.29 alta", "N-1 437-443 72 0.33 baja")
+ok("Mapa por tasa: comparación", generar_mapa(color_por="tasa")[0], "Frente a tráfico parecido", "5.23 (2.51-9.62)\tpor encima",
+   "5.77 (1.87-13.46)\tno se distingue")
+
 # La página estática calcula los tramos en el navegador (web/calculo.js): debe coincidir con generar_mapa.
 import json, re, shutil, subprocess, tempfile
 from importlib import import_module
@@ -67,7 +80,7 @@ if shutil.which("node"):
         cerca = lambda x, y: (x is None and y is None) or (x is not None and y is not None and abs(x - y) < 0.011)
         igual = len(py) == len(js["tramos"]) and all(
             (p["road"], p["km"], p["n"], p["imd"], p["municipio"]) == (j["road"], j["km"], j["n"], j["imd"], j["municipio"] or "sin dato")
-            and cerca(p["tasa"], j["tasa"]) and cerca(p["v"], j["v"]) and abs(p["lat"] - j["lat"]) < 1e-4
+            and p["clase"] == j["clase"] and cerca(p["tasa"], j["tasa"]) and cerca(p["v"], j["v"]) and abs(p["lat"] - j["lat"]) < 1e-4
             and all(cerca(x, y) for x, y in zip(p["ic"] or [], j["ic"] or []))
             for p, j in zip(sorted(py, key=lambda t: (t["road"], t["km"])), sorted(js["tramos"], key=lambda t: (t["road"], t["km"]))))
         orden = [t["v"] for t in js["tramos"]] == sorted((t["v"] for t in js["tramos"]), reverse=True)

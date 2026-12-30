@@ -3,6 +3,13 @@
 
 const redondear = x => Math.round(x * 100) / 100;
 
+// El IC95 de un tramo frente a la tasa conjunta de los tramos con tráfico parecido (tercil de IMD)
+export function clase(D, imd, ic) {
+  const ref = D.meta.referencia;
+  const r = ref.tasas[ref.cortes.filter(c => c <= imd).length];
+  return ic[0] > r ? 'alta' : ic[1] < r ? 'baja' : 'no_concluyente';
+}
+
 // filtros: {min, carretera, causa, anio (0 = ambos), lluvia (mm mínimos; -1 = sin filtro), color}
 export function calcularTramos(D, f) {
   const conTasa = f.color === 'tasa';
@@ -29,7 +36,7 @@ export function calcularTramos(D, f) {
     if (g.n < min) continue;
     const ind = D.tramos[clave];
     const imd = ind && ind[0] !== null ? ind[0] : null;
-    let tasa = null, ic = null, sinTasa = null;
+    let tasa = null, ic = null, sinTasa = null, cl = null;
     if (imd === null) sinTasa = 'sin_imd';
     else if (f.lluvia >= 0) sinTasa = 'lluvia';
     else if (g.n < D.meta.min_tasa) sinTasa = 'pocos';
@@ -37,13 +44,14 @@ export function calcularTramos(D, f) {
       const e = imd * dias / 1e6;
       tasa = redondear(g.n / e);
       ic = D.poisson[g.n].map(x => redondear(x / e));
+      cl = clase(D, imd, ic);
     }
     const v = {accidentes: g.n, trafico: imd === null ? null : Math.round(imd), tasa}[f.color];
     if (v === null) continue;
     // municipio más frecuente; en empate, el primero por orden alfabético
     const municipio = Object.entries(g.munis).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
     tramos.push({
-      road: g.road, km: g.km, n: g.n, v, imd: imd === null ? null : Math.round(imd), tasa, ic, sinTasa,
+      road: g.road, km: g.km, n: g.n, v, imd: imd === null ? null : Math.round(imd), tasa, ic, sinTasa, clase: cl,
       lat: g.lat / g.n, lon: g.lon / g.n,
       causas: Object.entries(g.causas).sort((a, b) => b[1] - a[1]),
       municipio: municipio ? municipio[0] : null,

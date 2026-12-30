@@ -15,13 +15,20 @@ const celda = (texto, clase, etiqueta = 'td') => {
 const SIN_TASA = {sin_imd: 'sin dato de tráfico', lluvia: 'no se calcula con filtro de lluvia',
                   pocos: 'no se calcula con menos de 5 accidentes'};
 
+const CLASES = {alta: 'Por encima', baja: 'Por debajo', no_concluyente: 'No se distingue'};
+const ORDEN_CLASE = {alta: 3, no_concluyente: 2, baja: 1};
+const DIAS_SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+// Cinco pasos de la escala de color en los que el texto mantiene contraste suficiente (tinta en los claros, papel en los oscuros)
+const PASOS = [0, .2, .4, .75, 1];
 let D, mapa, capa, leyenda, todos = false, municipiosTodos = false, udalmap = null;
 
 // Orden de las tablas: el valor por el que se ordena cada columna. Sin orden elegido, cada tabla sale como llega.
 const COLUMNAS = {
-  'tabla': [t => `${t.road} ${String(t.km).padStart(4, '0')}`, t => t.municipio || null, t => t.n, t => t.tasa, t => t.imd,
+  'tabla': [t => `${t.road} ${String(t.km).padStart(4, '0')}`, t => t.municipio || null, t => t.n, t => t.tasa, t => t.clase ? ORDEN_CLASE[t.clase] : null, t => t.imd,
             t => t.hospital ? t.minHospital : null, t => t.hospital ? t.minDonostia : null],
   'tabla-lluvia': [r => r.carretera, r => r.acc_lluvia, r => r.acc_seco, r => r.razon, r => r.ajustada, r => r.emparejada],
+  'tabla-corredores': [c => `${c.road} ${String(c.km_ini).padStart(4, '0')}`, c => c.km, c => c.n, c => c.tasa,
+                       c => ORDEN_CLASE[c.clase], c => c.imd, c => c.min_max],
   'tabla-udalmap': [m => m.municipio, m => m.accidentes, m => m.valor, m => Number(m.anio)],
 };
 const orden = {};
@@ -49,7 +56,7 @@ function iniciarOrden(repintar) {
       boton.title = 'Ordenar por esta columna';
       th.replaceChildren(boton);
       boton.addEventListener('click', () => {
-        const texto = col === 0 || (id === 'tabla' && col === 1);
+        const texto = col === 0 || (id === 'tabla' && col === 1);  // las columnas de texto empiezan en ascendente
         const actual = orden[id];
         orden[id] = {col, dir: actual && actual.col === col ? -actual.dir : (texto ? 1 : -1)};
         [...th.parentNode.cells].forEach(c => c.removeAttribute('aria-sort'));
@@ -139,6 +146,7 @@ function pintarMapa(r, tasa) {
     linea(`${num(t.n)} accidentes (${t.causas.map(([c, n]) => `${c}: ${n}`).join(', ')})`);
     linea('Tasa: ' + (t.tasa === null ? SIN_TASA[t.sinTasa]
       : `${num(t.tasa, 2)} por millón de vehículos-km (IC95 ${num(t.ic[0], 2)}-${num(t.ic[1], 2)})`));
+    if (t.clase) linea(`Frente a vías con tráfico parecido: ${CLASES[t.clase].toLowerCase()}`);
     if (t.imd !== null) linea(`Tráfico: ${num(t.imd)} vehículos al día`);
     if (t.hospital) linea(`Hospital más cercano: ${num(t.minHospital, 1)} min (${t.hospital})`);
     L.circleMarker([t.lat, t.lon], {
@@ -177,6 +185,7 @@ function pintarTabla(r, tasa) {
       tramo, celda(t.municipio || 'sin dato'), celda(num(t.n), 'num' + (tasa ? '' : ' destacada')),
       celda(t.tasa === null ? SIN_TASA[t.sinTasa] : `${num(t.tasa, 2)} (${num(t.ic[0], 2)}-${num(t.ic[1], 2)})`,
         'num' + (tasa ? ' destacada' : '')),
+      celda(t.clase ? CLASES[t.clase] : '—', t.clase === 'alta' ? 'clase-alta' : ''),
       celda(t.imd === null ? 'sin dato' : num(t.imd), 'num'), hospital,
       celda(t.hospital ? num(t.minDonostia, 1) : 'sin dato', 'num'));
     cuerpo.append(tr);
@@ -201,6 +210,83 @@ function pintarLluvia() {
       celda(r.emparejada === null ? 'no calculable' : num(r.emparejada, 2), 'num'));
     cuerpo.append(tr);
   }
+}
+
+function barra(valor, max) {
+  const td = document.createElement('td');
+  td.className = 'barra';
+  td.setAttribute('aria-hidden', 'true');
+  const b = document.createElement('span');
+  b.style.width = `${Math.round(100 * valor / max)}%`;
+  td.append(b);
+  return td;
+}
+
+const veces = f => f.ic_inf === null ? '1 (referencia)' : `${num(f.razon, 2)} (${num(f.ic_inf, 2)}-${num(f.ic_sup, 2)})`;
+
+function pintarLluviaDetalle() {
+  const todas = D.lluvia_bandas.todas, n1 = D.lluvia_bandas['N-1'];
+  const max = Math.max(...todas.map(f => f.razon));
+  $('tabla-bandas').tBodies[0].replaceChildren(...todas.map((f, i) => {
+    const tr = document.createElement('tr');
+    const th = celda(f.banda, '', 'th');
+    th.scope = 'row';
+    tr.append(th, celda(num(f.dias), 'num'), celda(num(f.acc), 'num'), celda(veces(f), 'num destacada'), barra(f.razon, max),
+      celda(n1[i] && n1[i].banda === f.banda ? veces(n1[i]) : 'sin dato', 'num'));
+    return tr;
+  }));
+  const maxCausa = Math.max(...D.lluvia_causas.map(f => f.razon));
+  $('tabla-causas').tBodies[0].replaceChildren(...D.lluvia_causas.map(f => {
+    const tr = document.createElement('tr');
+    const th = celda(f.causa, '', 'th');
+    th.scope = 'row';
+    tr.append(th, celda(num(f.accidentes), 'num'), celda(veces(f), 'num destacada'), barra(f.razon, maxCausa));
+    return tr;
+  }));
+}
+
+function pintarHoras() {
+  const max = Math.max(...D.horas.flat());
+  const fila = $('tabla-horas').tHead.rows[0];
+  for (let h = 0; h < 24; h++) {
+    const th = celda(String(h), 'num', 'th');
+    th.scope = 'col';
+    fila.append(th);
+  }
+  const total = celda('Total', 'num', 'th');
+  total.scope = 'col';
+  fila.append(total);
+  $('tabla-horas').tBodies[0].replaceChildren(...D.horas.map((horas, d) => {
+    const tr = document.createElement('tr');
+    const th = celda(DIAS_SEMANA[d], '', 'th');
+    th.scope = 'row';
+    tr.append(th, ...horas.map(v => {
+      const paso = Math.min(4, Math.floor(5 * v / max));
+      const td = celda(String(v), 'num calor');
+      td.style.background = color(PASOS[paso]);
+      td.style.color = paso > 2 ? '#fbf8f1' : '#131211';
+      return td;
+    }), celda(num(horas.reduce((s, v) => s + v, 0)), 'num destacada'));
+    return tr;
+  }));
+  const [d, h] = D.horas.flatMap((horas, d) => horas.map((v, h) => [v, d, h])).sort((a, b) => b[0] - a[0])[0].slice(1);
+  const laborables = D.horas.slice(0, 5).flat().reduce((s, v) => s + v, 0) / 5;
+  const finde = D.horas.slice(5).flat().reduce((s, v) => s + v, 0) / 2;
+  $('resumen-horas').textContent = `La casilla con más accidentes es ${DIAS_SEMANA[d].toLowerCase()} a las ${h} h (${max}). `
+    + `En los dos años, cada día de lunes a viernes suma de media ${num(laborables)} accidentes; sábado y domingo, ${num(finde)}.`;
+}
+
+function pintarCorredores() {
+  $('tabla-corredores').tBodies[0].replaceChildren(...ordenar('tabla-corredores', D.corredores).map(c => {
+    const tr = document.createElement('tr');
+    const th = celda(`${c.road} km ${c.km_ini}-${c.km_fin}`, '', 'th');
+    th.scope = 'row';
+    tr.append(th, celda(num(c.km), 'num'), celda(num(c.n), 'num'),
+      celda(`${num(c.tasa, 2)} (${num(c.ic[0], 2)}-${num(c.ic[1], 2)})`, 'num destacada'),
+      celda(CLASES[c.clase], c.clase === 'alta' ? 'clase-alta' : ''), celda(num(c.imd), 'num'),
+      celda(c.min_min === c.min_max ? num(c.min_max, 1) : `${num(c.min_min, 1)}-${num(c.min_max, 1)}`, 'num'));
+    return tr;
+  }));
 }
 
 async function cargarUdalmap() {
@@ -314,8 +400,11 @@ async function iniciar() {
   $('indicador').addEventListener('change', cargarUdalmap);
 
   pintar();
-  iniciarOrden({'tabla': pintar, 'tabla-lluvia': pintarLluvia, 'tabla-udalmap': pintarUdalmap});
+  iniciarOrden({'tabla': pintar, 'tabla-lluvia': pintarLluvia, 'tabla-corredores': pintarCorredores, 'tabla-udalmap': pintarUdalmap});
   pintarLluvia();
+  pintarLluviaDetalle();
+  pintarHoras();
+  pintarCorredores();
   cargarUdalmap();
   iniciarChat(verMapa);
 }

@@ -83,12 +83,11 @@ textarea:focus-visible, select:focus-visible, input:focus-visible { outline: 3px
 .ejemplos { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; margin-bottom: 0; }
 .ejemplos .boton { font-weight: 600; font-size: .9rem; text-align: left; min-height: 2.5rem; padding: .35rem .75rem; border-width: 1px; }
 
-.mensajes { display: grid; gap: .6rem; margin-top: 1.1rem; }
+.mensajes { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 1.1rem; }
 .mensajes:empty { display: none; }
 .mensaje { border: 2px solid var(--tinta); border-radius: var(--radio); background: #fff; padding: .25rem 1rem .8rem; max-width: 100%; overflow-wrap: anywhere; }
 .mensaje-persona { background: var(--tinta); color: var(--papel); }
 .mensaje-persona .mensaje-quien { color: var(--oxido-en-tinta); }
-.mensaje-atlas { border-left-width: 8px; border-left-color: var(--oxido); }
 .mensaje.error { color: var(--mal); }
 .mensaje-quien { font-size: .8rem; font-weight: 800; font-stretch: 112%; color: var(--oxido); margin: .55rem 0 0; text-transform: uppercase; letter-spacing: .08em; }
 .mensaje p { margin: .5rem 0; }
@@ -155,7 +154,6 @@ td small { display: block; color: var(--suave); }
 td.destacada { font-weight: 800; background: var(--oxido-claro); }
 .mensaje .tabla-caja { background: #fff; }
 .mensaje table { overflow-wrap: normal; }
-.mensaje thead th { white-space: nowrap; }
 
 .pie { margin-top: 3.5rem; padding: 1.5rem 0; background: var(--tinta); color: #d8d1c2; font-size: .9rem; }
 .pie a { color: var(--papel); text-decoration-color: var(--oxido-en-tinta); }
@@ -178,3 +176,12 @@ td.destacada { font-weight: 800; background: var(--oxido-claro); }
   * { transition: none !important; animation: none !important; }
   .espera-puas i { transform: scaleY(.7); }
 }
+
+/* Barra que acompaña a una cifra en las tablas de lluvia */
+td.barra { width: 30%; min-width: 5rem; padding-left: 0; }
+td.barra span { display: block; height: .7rem; background: var(--oxido); border-radius: 0 2px 2px 0; }
+.clase-alta { font-weight: 800; }
+/* Tabla de día y hora: cada casilla lleva su número y un fondo más oscuro cuanto mayor es */
+#tabla-horas { font-size: .8rem; }
+#tabla-horas td.calor { padding: .35rem .3rem; text-align: center; border: 1px solid var(--ficha); min-width: 1.9rem; }
+#tabla-horas thead th.num { text-align: center; padding-left: .3rem; padding-right: .3rem; }

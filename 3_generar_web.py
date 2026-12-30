@@ -7,7 +7,8 @@ from pathlib import Path
 import pandas as pd
 from scipy.stats import chi2
 
-from tools import DATOS, DIAS, DIAS_ANIO, FIN, HUECOS, MIN_TASA, _accidentes, _lluvia, _tramos
+from tools import (DATOS, DIAS, DIAS_ANIO, FIN, HUECOS, MIN_TASA, _accidentes, _corredores, _lluvia, _lluvia_bandas,
+                   _lluvia_causas, _referencia, _tramos)
 
 WEB = Path(__file__).parent / "web"
 CARRETERAS_LLUVIA = ["", "N-1", "N-634", "GI-631"]
@@ -31,16 +32,22 @@ def generar():
     poisson = [[0.0 if n == 0 else round(chi2.ppf(.025, 2 * n) / 2, 6), round(chi2.ppf(.975, 2 * (n + 1)) / 2, 6)]
                for n in range(n_max + 1)]
     lluvia = [r for r in (_lluvia(c) for c in CARRETERAS_LLUVIA) if isinstance(r, dict)]
+    r2 = lambda filas: [{k: round(v, 2) if isinstance(v, float) else v for k, v in f.items()} for f in filas]
+    momento = pd.to_datetime(_accidentes()["startDate"])
+    horas = pd.crosstab(momento.dt.dayofweek, momento.dt.hour).reindex(index=range(7), columns=range(24), fill_value=0)
     return {
         "meta": {"accidentes": len(_accidentes()), "fin": FIN, "min_tasa": MIN_TASA,
                  "por_anio": {int(k): int(v) for k, v in _accidentes()["fecha"].str[:4].value_counts().items()},
                  "dias": {"0": DIAS, **{str(k): v for k, v in DIAS_ANIO.items()}}, "huecos": HUECOS,
-                 "tramos": len(t), "tramos_con_imd": int(t["imd"].notna().sum()),
+                 "referencia": _referencia(), "tramos": len(t), "tramos_con_imd": int(t["imd"].notna().sum()),
                  "sin_municipio": int(_accidentes()["cityTown"].isna().sum()),
                  "sin_lluvia": int(_accidentes()["precipitacion_mm"].isna().sum())},
         "carreteras": carreteras, "causas": causas, "municipios": municipios, "hospitales": hospitales,
         "codigos": {m: codigos[m] for m in municipios}, "accidentes": accidentes, "tramos": tramos,
-        "poisson": poisson, "lluvia": lluvia}
+        "poisson": poisson, "lluvia": lluvia,
+        "lluvia_bandas": {"todas": r2(_lluvia_bandas()), "N-1": r2(_lluvia_bandas("N-1"))},
+        "lluvia_causas": r2(_lluvia_causas()), "corredores": r2(_corredores()),
+        "horas": [[int(v) for v in fila] for fila in horas.values]}
 
 
 if __name__ == "__main__":

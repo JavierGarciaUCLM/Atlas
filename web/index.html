@@ -94,6 +94,7 @@
           <th scope="col">Tramo</th><th scope="col">Municipio de la vía</th>
           <th scope="col" class="num">Accidentes</th>
           <th scope="col" class="num">Tasa por millón de vehículos-km (IC95)</th>
+          <th scope="col">Frente a vías con tráfico parecido</th>
           <th scope="col" class="num">Vehículos al día</th>
           <th scope="col" class="num">Minutos al hospital más cercano</th>
           <th scope="col" class="num">Minutos al H. U. Donostia</th>
@@ -103,6 +104,26 @@
     </div>
     <p><button type="button" id="ver-todos" class="boton" hidden></button></p>
     <p class="nota" id="nota-vista"></p>
+
+    <h3 id="t-corredores">Varios kilómetros seguidos</h3>
+    <p>Un kilómetro suelto tiene pocos accidentes y su intervalo es amplio. Aquí se suman los kilómetros seguidos de una
+      misma carretera que tienen 5 accidentes o más cada uno y el mismo dato de tráfico: con más accidentes, la tasa se
+      conoce con más precisión.</p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-corredores">
+      <table id="tabla-corredores">
+        <thead><tr>
+          <th scope="col">Tramo</th><th scope="col" class="num">Kilómetros</th><th scope="col" class="num">Accidentes</th>
+          <th scope="col" class="num">Tasa por millón de vehículos-km (IC95)</th>
+          <th scope="col">Frente a vías con tráfico parecido</th>
+          <th scope="col" class="num">Vehículos al día</th>
+          <th scope="col" class="num">Minutos al hospital más cercano</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota">«Por encima» y «por debajo» quieren decir que todo el intervalo de la tasa queda a un lado de la tasa
+      conjunta de las vías con tráfico parecido. «No se distingue» no significa que el tramo sea seguro: significa que
+      con estos datos no se puede afirmar ni una cosa ni la otra.</p>
   </section>
 
   <section aria-labelledby="t-lluvia">
@@ -123,6 +144,47 @@
         <tbody></tbody>
       </table>
     </div>
+
+    <h3 id="t-bandas">Cuanto más llueve, más accidentes por día</h3>
+    <p>Los mismos días, repartidos según la lluvia recogida en la estación más cercana. Cada grupo se compara con los
+      días sin lluvia (menos de 0,1 mm).</p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-bandas">
+      <table id="tabla-bandas">
+        <thead><tr>
+          <th scope="col">Lluvia del día</th><th scope="col" class="num">Días-estación</th>
+          <th scope="col" class="num">Accidentes</th>
+          <th scope="col" class="num" colspan="2">Veces frente a días sin lluvia (IC95)</th>
+          <th scope="col" class="num">Solo en la N-1 (IC95)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 id="t-causas">No todos los tipos de accidente aumentan igual</h3>
+    <p>Días con 1 mm o más frente al resto, por tipo de accidente. Solo los tipos con 40 accidentes o más.</p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-causas">
+      <table id="tabla-causas">
+        <thead><tr>
+          <th scope="col">Tipo de accidente</th><th scope="col" class="num">Accidentes</th>
+          <th scope="col" class="num" colspan="2">Veces más por día con lluvia (IC95)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-horas">
+    <h2 id="t-horas">A qué hora y qué día se registran</h2>
+    <p id="resumen-horas"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-horas">
+      <table id="tabla-horas">
+        <thead><tr><th scope="col">Día y hora de inicio</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota">Cada casilla es el número de accidentes registrados en esa hora (de las 0 a las 23) en 2023 y 2024;
+      cuanto más oscura, más accidentes. No se sabe cuánto tráfico hay a cada hora, así que la tabla dice cuándo se
+      registran más accidentes, no a qué hora es más peligroso circular.</p>
   </section>
 
   <section aria-labelledby="t-municipios">
@@ -173,6 +235,9 @@
       <li>La tasa son los accidentes divididos entre los vehículos-km recorridos en el tramo: IMD × días del periodo × 1 km.</li>
       <li>La tasa solo se calcula con 5 accidentes o más y se acompaña de su intervalo de confianza del 95 %. Si los
         intervalos de dos tramos se solapan, no se puede decir cuál de los dos es más peligroso.</li>
+      <li>Cada tramo con tasa se compara con la tasa conjunta de los tramos con tráfico parecido (se reparten en tres
+        grupos iguales según sus vehículos al día). Esa referencia se calcula solo con kilómetros que tienen algún
+        accidente registrado. Al comparar más de cien tramos, unos pocos quedarán por encima o por debajo por puro azar.</li>
       <li>No se calcula tasa solo para días de lluvia: la IMD es una media anual y no se sabe cuánto tráfico hubo cada día.</li>
       <li>ATLAS no combina los criterios con pesos: muestra cada uno por separado.</li>
     </ul>
