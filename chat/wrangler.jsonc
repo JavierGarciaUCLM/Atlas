@@ -1,0 +1,32 @@
+{
+  // Puerta del chat de ATLAS: topes, verificación antibots y contenedor con servidor.py.
+  // Desplegar desde esta carpeta, con Docker en marcha: npx wrangler deploy
+  "name": "atlas-chat",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": false,      // sin dirección pública: solo se llega desde la página
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "CHAT_ACTIVO": "1",                              // "0" apaga el chat sin tocar nada más
+    "ATLAS_MODELO": "anthropic:claude-haiku-5-5",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAHJTjfLGx0LVd9L8",                        // clave pública del widget de Turnstile
+    "LIMITE_VISITANTE_DIA": "30",
+    "LIMITE_VISITANTE_MINUTO": "5",
+    "LIMITE_TOTAL_DIA": "2000"
+  },
+  // Secretos (npx wrangler secret put ...): ANTHROPIC_API_KEY y TURNSTILE_SECRET
+  "containers": [
+    { "class_name": "Servidor", "scheduling_policy": "durable_object", "images": { "base": { "dockerfile": "../Dockerfile" } } }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SERVIDOR", "class_name": "Servidor" },
+      { "name": "LIMITES", "class_name": "Limites" }
+    ]
+  },
+  "exports": {
+    "Servidor": { "type": "durable-object", "storage": "sqlite" },
+    "Limites": { "type": "durable-object", "storage": "sqlite" }
+  }
+}

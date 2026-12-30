@@ -45,13 +45,32 @@ el despliegue. Para usar un subdominio propio con el DNS en otro proveedor: prim
 Cloudflare (proyecto → Custom domains) y después se crea en el proveedor de DNS un registro CNAME que apunte a la
 dirección `pages.dev`. `web/_headers` fija las cabeceras de seguridad.
 
-El chat todavía no está publicado: de momento solo funciona en local con `servidor.py`.
 Nunca subas la clave y ponle un límite de gasto en la consola del proveedor.
+
+### El chat
+
+El chat se publica aparte, en la carpeta `chat/`, y no tiene dirección pública: solo se llega a él desde la página
+(`functions/api/`). Antes de pasar una pregunta al servidor comprueba el formato, una verificación antibots (Cloudflare
+Turnstile) y los topes de uso: 30 preguntas por visitante y día, 5 por minuto y 2.000 al día en total (se cambian en
+`chat/wrangler.jsonc`). `servidor.py` corre en un contenedor sin acceso a internet salvo a la API de Anthropic y a
+Udalmap; la clave de Anthropic se añade fuera del contenedor. Con `CHAT_ACTIVO` a `"0"` el chat se apaga y el resto de la
+página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
+
+    cd chat
+    npx wrangler deploy
+    npx wrangler secret put ANTHROPIC_API_KEY
+    npx wrangler secret put TURNSTILE_SECRET
+    cd ..
+    npx wrangler pages deploy
+
+    node chat/pruebas_limites.mjs    # comprueba la lógica de los topes
 
 ## Archivos
 
 - `servidor.py`: servidor del chat (`/api/chat`); en local sirve también `web/`. Acota el coste de cada pregunta.
 - `pruebas_servidor.py`: comprueba el servidor con un modelo simulado.
+- `chat/`: puerta del chat en Cloudflare (topes, verificación antibots y contenedor) y `Dockerfile` del servidor.
+- `functions/api/`: pasa `/api/*` de la página a la puerta del chat.
 - `agente.py`: prompt y modelo.
 - `tools.py`: las siete herramientas.
 - `datos/`: los tres CSV que usa la app, ya generados.
@@ -77,6 +96,7 @@ Nunca subas la clave y ponle un límite de gasto en la consola del proveedor.
 - Textos de la página y datos elaborados de `datos/` y `web/datos/`: Creative Commons Atribución 4.0
   (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es), © 2026 GIE Labs.
 - `web/leaflet/`: copia de Leaflet 1.9.4, con su propia licencia BSD de dos cláusulas (`web/leaflet/LICENSE`).
+- `web/fonts/`: tipografía Archivo (Omnibus-Type), con licencia SIL Open Font License 1.1.
 - Los datos de origen conservan la licencia de cada fuente; al reutilizarlos hay que citarlas (ver «Fuentes»).
 
 ## Límites

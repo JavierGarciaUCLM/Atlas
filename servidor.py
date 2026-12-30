@@ -127,8 +127,8 @@ async def chat(request):
     })
 
 
-app = Starlette(routes=[
-    Route("/api/estado", estado, methods=["GET"]),
-    Route("/api/chat", chat, methods=["POST"]),
-    Mount("/", StaticFiles(directory=Path(__file__).parent / "web", html=True)),
-])
+rutas = [Route("/api/estado", estado, methods=["GET"]), Route("/api/chat", chat, methods=["POST"])]
+WEB = Path(__file__).parent / "web"
+if WEB.is_dir():  # en local se sirve también la página; en el contenedor solo existe la API
+    rutas.append(Mount("/", StaticFiles(directory=WEB, html=True)))
+app = Starlette(routes=rutas)

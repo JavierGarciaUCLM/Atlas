@@ -41,7 +41,7 @@ function verMapa(f) {
 }
 
 function color(f) {
-  const a = [255, 224, 138], b = [128, 15, 47];
+  const a = [244, 222, 190], b = [112, 36, 10];
   return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * f)).join(',') + ')';
 }
 
@@ -99,7 +99,7 @@ function pintarMapa(r, tasa) {
     if (t.imd !== null) linea(`Tráfico: ${num(t.imd)} vehículos al día`);
     if (t.hospital) linea(`Hospital más cercano: ${num(t.minHospital, 1)} min (${t.hospital})`);
     L.circleMarker([t.lat, t.lon], {
-      radius: 6 + 18 * Math.sqrt(t.v / max), color: '#3a1010', weight: 1, fillColor: color(escala(t.v)), fillOpacity: .85,
+      radius: 6 + 18 * Math.sqrt(t.v / max), color: '#131211', weight: 1, fillColor: color(escala(t.v)), fillOpacity: .85,
     }).bindPopup(p).addTo(capa);
   }
   mapa.fitBounds(capa.getBounds(), {padding: [24, 24], maxZoom: 13});

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATLAS · Accidentes en las carreteras de Gipuzkoa</title>
 <meta name="description" content="Dónde se concentran los accidentes registrados en las carreteras de Gipuzkoa, cuánto aumentan con lluvia y a cuántos minutos queda un hospital. Datos abiertos de 2023 y 2024.">
+<meta name="theme-color" content="#131211">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -23,6 +25,33 @@
 </header>
 
 <main class="ancho">
+
+  <section id="chat" class="chat" aria-labelledby="t-chat" hidden>
+    <p class="chat-etiqueta">Asistente de datos</p>
+    <h2 id="t-chat">Pregunta a ATLAS</h2>
+    <p class="chat-entrada">Escribe tu pregunta sobre una carretera, un municipio, la lluvia o los hospitales. ATLAS
+      consulta los datos abiertos y responde con cifras, fuentes y límites.</p>
+    <form id="chat-formulario" class="chat-formulario">
+      <label for="chat-pregunta" class="oculto">Tu pregunta</label>
+      <textarea id="chat-pregunta" rows="2" maxlength="500" required
+        placeholder="Por ejemplo: ¿hay más accidentes cuando llueve en la N-1?"></textarea>
+      <button type="submit" id="chat-enviar" class="boton boton-principal">Preguntar</button>
+    </form>
+    <div id="chat-verificacion"></div>
+    <div id="chat-ejemplos" class="ejemplos" role="group" aria-label="Preguntas de ejemplo">
+      <button type="button" class="boton">¿Hay más accidentes cuando llueve en la N-1?</button>
+      <button type="button" class="boton">¿Qué tramos con más accidentes quedan más lejos de un hospital?</button>
+      <button type="button" class="boton">¿En qué tramos es mayor la tasa por vehículo-km?</button>
+      <button type="button" class="boton">¿A qué horas hay más accidentes en la N-634?</button>
+    </div>
+    <p id="chat-estado" class="oculto" role="status" aria-live="polite"></p>
+    <div id="chat-mensajes" class="mensajes"></div>
+    <p id="chat-restantes" class="chat-nota" role="status"></p>
+    <p class="chat-nota">Las respuestas las redacta un modelo de inteligencia artificial (Claude, de Anthropic) y pueden
+      contener errores; las cifras salen de las herramientas de ATLAS, no del modelo. Tu pregunta se envía a Anthropic
+      para generar la respuesta: no escribas datos personales. Hay un límite de preguntas por persona y día, y una
+      comprobación automática de Cloudflare para evitar el uso por programas.</p>
+  </section>
   <section id="decisiones" aria-labelledby="t-decisiones">
     <h2 id="t-decisiones">Dos decisiones, dos mapas</h2>
     <p>El tramo con más accidentes no es necesariamente el más peligroso: por una carretera con mucho tráfico pasan
@@ -73,28 +102,6 @@
     </div>
     <p><button type="button" id="ver-todos" class="boton" hidden></button></p>
     <p class="nota" id="nota-vista"></p>
-  </section>
-
-  <section id="chat" aria-labelledby="t-chat" hidden>
-    <h2 id="t-chat">Pregunta a ATLAS</h2>
-    <p>Un asistente consulta estos mismos datos y te responde con cifras, fuentes y límites. Puedes preguntar por una
-      carretera, un municipio, la lluvia o los hospitales.</p>
-    <div id="chat-ejemplos" class="ejemplos" role="group" aria-label="Preguntas de ejemplo">
-      <button type="button" class="boton">¿Hay más accidentes cuando llueve en la N-1?</button>
-      <button type="button" class="boton">¿Qué tramos con más accidentes quedan más lejos de un hospital?</button>
-      <button type="button" class="boton">¿En qué tramos es mayor la tasa por vehículo-km?</button>
-      <button type="button" class="boton">¿A qué horas hay más accidentes en la N-634?</button>
-    </div>
-    <div id="chat-mensajes" class="mensajes"></div>
-    <p id="chat-estado" class="oculto" role="status" aria-live="polite"></p>
-    <form id="chat-formulario" class="chat-formulario">
-      <label for="chat-pregunta">Tu pregunta</label>
-      <textarea id="chat-pregunta" rows="2" maxlength="500" required></textarea>
-      <button type="submit" id="chat-enviar" class="boton boton-principal">Preguntar</button>
-    </form>
-    <p class="nota">Las respuestas las redacta un modelo de inteligencia artificial (Claude, de Anthropic) y pueden
-      contener errores; las cifras salen de las herramientas de ATLAS, no del modelo. Tu pregunta se envía a Anthropic
-      para generar la respuesta: no escribas datos personales.</p>
   </section>
 
   <section aria-labelledby="t-lluvia">

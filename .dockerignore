@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!agente.py
+!servidor.py
+!tools.py
+!datos
+!datos/*.csv
