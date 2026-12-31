@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accidentes de carretera en Aduna · ATLAS</title>
+<meta name="description" content="36 accidentes registrados desde 2023 en las carreteras de Aduna: dónde, cuándo, con lluvia y a cuántos minutos del hospital.">
+<meta name="theme-color" content="#131211">
+<link rel="canonical" href="https://atlas.javiergarciatercero.es/municipio/aduna">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ATLAS">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Accidentes de carretera en Aduna · ATLAS">
+<meta property="og:description" content="36 accidentes registrados desde 2023 en las carreteras de Aduna: dónde, cuándo, con lluvia y a cuántos minutos del hospital.">
+<meta property="og:url" content="https://atlas.javiergarciatercero.es/municipio/aduna">
+<meta property="og:image" content="https://atlas.javiergarciatercero.es/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ATLAS: ¿Dónde hay que actuar en las carreteras de Gipuzkoa?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icono-180.png">
+<link rel="stylesheet" href="/leaflet/leaflet.css">
+<link rel="stylesheet" href="/estilo.css?v=020486c3">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="ancho">
+    <p class="marca"><a href="/">ATLAS</a> <span lang="en">Accident Trends and Location Analysis System</span></p>
+    <h1>Accidentes de carretera en Aduna</h1>
+    <p class="entrada"><strong>36 accidentes registrados</strong> desde 2023 en 2 carreteras del municipio.</p>
+  </div>
+</header>
+<nav class="indice indice-corto" aria-label="ATLAS">
+  <ul class="ancho">
+    <li><a href="/">Mapa y asistente</a></li>
+    <li><a href="/municipios">Municipios</a></li>
+    <li><a href="/carreteras">Carreteras</a></li>
+    <li><a href="/novedades">Novedades</a></li>
+    <li><a href="/datos-abiertos">Datos abiertos</a></li>
+  </ul>
+</nav>
+<main class="ancho" id="contenido" tabindex="-1">
+<p class="acciones"><button type="button" class="boton" id="imprimir" hidden>Imprimir o guardar en PDF</button> <a class="boton" href="/municipios">Ver otro municipio</a></p>
+<div id="mapa-ficha" class="mapa-ficha" role="region" aria-label="Mapa de los kilómetros con accidentes. La misma información está en la tabla que sigue." hidden></div>
+<h2 id="tramos">Dónde ocurren</h2>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="tramos">
+<table>
+<thead><tr><th scope="col">Tramo</th><th scope="col" class=num>Accidentes en el municipio</th><th scope="col" class=num>En todo el km</th><th scope="col" class=num>Tasa del km por millón de vehículos-km (IC95)</th><th scope="col">Frente a vías con tráfico parecido</th><th scope="col" class=num>Minutos al hospital más cercano</th></tr></thead>
+<tbody>
+<tr data-lat="43.20557" data-lon="-2.03639" data-n="34" data-nombre="N-1 km 445"><th scope="row"><a href="/carretera/N-1">N-1</a> km 445</th><td class=num>34</td><td class=num>65</td><td class=num>1,15 (0,88-1,46)</td><td>Por encima</td><td class=num>14,5<small>Hospital Universitario Donostia</small></td></tr>
+<tr data-lat="43.19673" data-lon="-2.0506" data-n="2" data-nombre="GI-3021 km 0"><th scope="row"><a href="/carretera/GI-3021">GI-3021</a> km 0</th><td class=num>2</td><td class=num>2</td><td class=num>sin dato de tráfico</td><td>—</td><td class=num>8,5<small>Asunción Klinika (Tolosa, concertada)</small></td></tr>
+</tbody>
+</table>
+</div>
+<p class="nota">El número de accidentes indica dónde se concentran, no qué tramo es más peligroso. La tasa es la de todo el kilómetro, que puede pasar por más de un municipio. Los minutos son en coche y sin tráfico: no son tiempos de ambulancia.</p>
+<h2 id="cambio">¿Ha cambiado?</h2>
+<p>Con estos datos <strong>no se distingue un cambio</strong>. Desde el 29 de agosto de 2025 hay 0,52 veces los accidentes por día de 2023-2024, comparando los mismos meses (IC95 0,20-1,05). Son 26 accidentes en 681 días y 10 en 485.</p>
+<p class="nota">No dice por qué: puede influir el tiempo, el tráfico, una obra o cómo se registran los accidentes.</p>
+<h2 id="tipos">Tipos de accidente</h2>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="tipos">
+<table>
+<thead><tr><th scope="col">Tipo</th><th scope="col" class=num>Accidentes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Alcance</th><td class=num>30</td></tr>
+<tr><th scope="row">Salida</th><td class=num>5</td></tr>
+<tr><th scope="row">Vuelco</th><td class=num>1</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="horas">A qué horas</h2>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="horas">
+<table>
+<thead><tr><th scope="col">Hora</th><th scope="col" class=num>De lunes a viernes</th><th scope="col" class=num>Fin de semana</th></tr></thead>
+<tbody>
+<tr><th scope="row">De 0 a 6 h</th><td class=num>1</td><td class=num>0</td></tr>
+<tr><th scope="row">De 6 a 12 h</th><td class=num>16</td><td class=num>0</td></tr>
+<tr><th scope="row">De 12 a 18 h</th><td class=num>12</td><td class=num>1</td></tr>
+<tr><th scope="row">De 18 a 24 h</th><td class=num>4</td><td class=num>2</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="poblacion">Población mayor y hospital</h2>
+<p>El <strong>7,1 %</strong> de la población tiene 75 años o más, y entre las mujeres el 8,3 % (2025). La mediana de los municipios de Gipuzkoa con accidentes registrados es el 10,8 %. Desde los kilómetros con accidentes del municipio hay una mediana de <strong>11,5 minutos</strong> en coche al hospital más cercano.</p>
+<p class="nota">Población: Udalmap, Gobierno Vasco.</p>
+<p class="nota">Solo cuenta los accidentes de carretera que recoge el registro de incidencias de la <a href="https://api.euskadi.eus/traffic/v1.0/incidences">API de tráfico de Open Data Euskadi</a>: no están los de las calles ni los de algunas vías, como la AP-8, la GI-20 o la A-15. Lee <a href="/#t-metodo">el método y los límites</a>.</p>
+</main>
+<footer class="pie">
+  <div class="ancho">
+    <p>Datos actualizados el 31 de diciembre de 2026, con accidentes hasta el 30 de diciembre de 2026. Fuentes: Open Data Euskadi,
+      Gipuzkoa Irekia y © colaboradores de OpenStreetMap.</p>
+    <p>© 2026 GIE Labs. Textos y datos elaborados con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, salvo los minutos al hospital,
+      que derivan de OpenStreetMap y van con licencia ODbL 1.0.</p>
+  </div>
+</footer>
+<script src="/leaflet/leaflet.js"></script>
+<script type="module" src="/ficha.js?v=fdeb1610"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import {calcularTramos, accidentesPorMunicipio} from './calculo.js';
 import {iniciarChat} from './chat.js';
 import {iniciarAhora} from './ahora.js';
+import {nuevoMapa} from './mapa.js';
 
 const UDALMAP = 'https://api.euskadi.eus/udalmap/indicators/';
 const FILAS = 15;
@@ -30,6 +31,8 @@ const COLUMNAS = {
   'tabla-lluvia': [r => r.carretera, r => r.acc_lluvia, r => r.acc_seco, r => r.razon, r => r.ajustada, r => r.emparejada],
   'tabla-corredores': [c => `${c.road} ${String(c.km_ini).padStart(4, '0')}`, c => c.km, c => c.n, c => c.tasa,
                        c => ORDEN_CLASE[c.clase], c => c.imd, c => c.min_max],
+  'tabla-cambio': [f => f.road, f => f.antes, f => f.ahora, f => f.razon, f => f.sentido === 'igual' ? 0 : f.razon],
+  'tabla-mayores': [m => m.nombre, m => m.min, m => m.mayores_75, m => m.mujeres_75, m => m.accidentes],
   'tabla-udalmap': [m => m.municipio, m => m.accidentes, m => m.valor, m => Number(m.anio)],
 };
 const orden = {};
@@ -376,18 +379,6 @@ function pintarCruces() {
     fila(`${x.road} km ${x.km}`, celda(x.municipio || 'sin dato'), celda(num(x.n), 'num destacada'))));
 }
 
-function nuevoMapa(id) {
-  // En pantallas táctiles el mapa no se arrastra con un dedo, para poder deslizar la página por encima
-  const tactil = window.matchMedia('(pointer: coarse)').matches;
-  const m = L.map(id, {scrollWheelZoom: false, zoomControl: false, dragging: !tactil, zoomSnap: .25});
-  L.control.zoom({zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar'}).addTo(m);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 17, attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(m);
-  m.on('focus', () => m.scrollWheelZoom.enable());
-  m.on('blur', () => m.scrollWheelZoom.disable());
-  return m;
-}
 
 const tasaIC = x => `${num(x.tasa, 2)} (${num(x.ic[0], 2)}-${num(x.ic[1], 2)})`;
 
@@ -538,6 +529,79 @@ function iniciarMapa() {
   mapa.on('blur', () => mapa.scrollWheelZoom.disable());
 }
 
+const CAMBIOS = {menos: 'Menos que antes', mas: 'Más que antes', igual: 'No se distingue'};
+const veces2 = c => `${num(c.razon, 2)} (${num(c.ic[0], 2)}-${num(c.ic[1], 2)})`;
+let mayoresTodos = false;
+
+// Celda de cabecera de fila con un enlace a otra página de ATLAS
+function celdaEnlace(texto, destino) {
+  const th = celda('', '', 'th'), a = document.createElement('a');
+  th.scope = 'row';
+  a.href = destino;
+  a.textContent = texto;
+  th.append(a);
+  return th;
+}
+
+function filasCambio(filas, nombre) {
+  return filas.map(c => {
+    const tr = document.createElement('tr');
+    tr.append(celdaEnlace(nombre(c), `/carretera/${c.road}`), celda(num(c.antes), 'num'), celda(num(c.ahora), 'num'),
+      celda(veces2(c), 'num destacada'), celda(CAMBIOS[c.sentido], c.sentido === 'igual' ? '' : 'clase-alta'));
+    return tr;
+  });
+}
+
+function pintarCambio() {
+  const e = D.evolucion, anios = `${D.meta.periodos[0][0].slice(0, 4)}-${D.meta.periodos[0][1].slice(0, 4)}`;
+  const desde = new Date(e.desde[1] + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'});
+  $('texto-cambio').textContent = `En el conjunto de carreteras ${{menos: 'se registran menos accidentes que antes', mas: 'se registran más accidentes que antes',
+    igual: 'no se distingue un cambio'}[e.total.sentido]}: desde el ${desde} hay ${num(e.total.razon, 2)} veces los accidentes por día de ${anios}, comparando los mismos meses `
+    + `(IC95 ${num(e.total.ic[0], 2)}-${num(e.total.ic[1], 2)}).`;
+  $('tabla-cambio').tBodies[0].replaceChildren(...filasCambio(ordenar('tabla-cambio', e.carreteras), c => c.road));
+  $('tabla-cambio-km').tBodies[0].replaceChildren(...filasCambio(e.tramos, c => `${c.road} km ${c.km}`));
+  const n = e.carreteras.length + e.tramos.length;
+  $('nota-cambio').textContent = `Se comparan las carreteras y los kilómetros con ${e.minimo} accidentes o más: ${num(n)} en total. Con tantas comparaciones, `
+    + `alrededor de ${Math.max(1, Math.round(n * .05))} saldrían distintas por puro azar. No dice por qué cambia: puede influir el tiempo, el tráfico, una obra o cómo se registran los accidentes.`;
+}
+
+function pintarPersonas() {
+  const p = D.personas, de = (g, n) => p[g].find(x => x.grupo === n);
+  const pct = x => `${num(x.pct_implicadas, 1)} % de las personas implicadas y el ${num(x.pct_graves, 1)} % de las fallecidas o heridas graves`;
+  const h = de('sexo', 'Hombres'), m = de('sexo', 'Mujeres');
+  $('texto-personas').textContent = `De ${p.anios[0]} a ${p.anios[1]}, quienes iban en vehículos de dos ruedas fueron el ${pct(de('vehiculo', 'Vehículos dos ruedas'))}. `
+    + `Las personas de más de 64 años fueron el ${pct(de('edad', 'Más de 64 años'))}. Las mujeres fueron el ${pct(m)}; `
+    + (h.ic[0] <= m.ic[1] && m.ic[0] <= h.ic[1] ? 'una vez implicadas, no se distingue diferencia de gravedad con los hombres.'
+      : 'una vez implicadas, la gravedad es distinta a la de los hombres.');
+  const max = Math.max(...['persona', 'vehiculo', 'edad', 'sexo'].flatMap(g => p[g].map(x => x.por_100)));
+  $('tabla-personas').tBodies[0].replaceChildren(...['persona', 'vehiculo', 'edad', 'sexo'].flatMap(g => p[g].map((x, i) => {
+    const tr = document.createElement('tr'), th = celda(NOMBRES_GRUPO[x.grupo] || x.grupo, '', 'th');
+    th.scope = 'row';
+    if (!i) tr.className = 'grupo';
+    tr.append(th, celda(num(x.implicadas), 'num'), celda(num(x.fallecidas), 'num'), celda(num(x.graves), 'num'),
+      celda(`${num(x.por_100, 1)} (${num(x.ic[0], 1)}-${num(x.ic[1], 1)})`, 'num destacada'), barra(x.por_100, max));
+    return tr;
+  })));
+}
+const NOMBRES_GRUPO = {Conductora: 'Personas conductoras', Ocupante: 'Ocupantes', Viandantes: 'Peatones', 'Vehículos dos ruedas': 'En dos ruedas',
+  'Vehículos ligeros': 'En vehículos ligeros', 'Vehículos pesados': 'En vehículos pesados', 'Otros vehículos': 'En otros vehículos'};
+
+function pintarMayores() {
+  const m = D.municipios_ficha.filter(x => x.mayores_75 !== null);
+  const mediana = k => { const v = m.map(x => x[k]).sort((a, b) => a - b), i = v.length >> 1; return v.length % 2 ? v[i] : (v[i - 1] + v[i]) / 2; };
+  const [min, may] = [mediana('min'), mediana('mayores_75')], ambos = m.filter(x => x.min > min && x.mayores_75 > may);
+  $('texto-mayores').textContent = `${num(ambos.length)} de los ${num(m.length)} municipios están por encima de la mediana en las dos cosas: más de ${num(min, 1)} minutos hasta el hospital `
+    + `y más de un ${num(may, 1)} % de población de 75 años o más. Salen primero los que quedan más lejos.`;
+  const filas = ordenar('tabla-mayores', [...m].sort((a, b) => b.min - a.min));
+  $('tabla-mayores').tBodies[0].replaceChildren(...(mayoresTodos ? filas : filas.slice(0, FILAS)).map(x => {
+    const tr = document.createElement('tr');
+    tr.append(celdaEnlace(x.nombre, x.pagina), celda(num(x.min, 1), 'num destacada'), celda(num(x.mayores_75, 1) + ' %', 'num'),
+      celda(num(x.mujeres_75, 1) + ' %', 'num'), celda(num(x.accidentes), 'num'));
+    return tr;
+  }));
+  $('ver-mayores').textContent = mayoresTodos ? `Ver solo los ${FILAS} primeros` : `Ver los ${num(m.length)} municipios`;
+}
+
 async function iniciar() {
   D = await (await fetch('datos.json')).json();
   for (const c of D.carreteras) $('f-carretera').add(new Option(c, c));
@@ -592,13 +656,17 @@ async function iniciar() {
   $('indicador').addEventListener('change', cargarUdalmap);
 
   pintar();
-  iniciarOrden({'tabla': pintar, 'tabla-lluvia': pintarLluvia, 'tabla-corredores': pintarCorredores, 'tabla-udalmap': pintarUdalmap});
+  iniciarOrden({'tabla': pintar, 'tabla-lluvia': pintarLluvia, 'tabla-corredores': pintarCorredores, 'tabla-cambio': pintarCambio, 'tabla-mayores': pintarMayores, 'tabla-udalmap': pintarUdalmap});
   pintarLluvia();
   pintarLluviaDetalle();
   pintarHoras();
   pintarCorredores();
   pintarCruces();
   pintarVictimas();
+  pintarCambio();
+  pintarPersonas();
+  pintarMayores();
+  $('ver-mayores').addEventListener('click', () => { mayoresTodos = !mayoresTodos; pintarMayores(); });
   iniciarAhora(D, nuevoMapa);
   cargarUdalmap();
   iniciarChat(verMapa);

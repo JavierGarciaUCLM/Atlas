@@ -21,7 +21,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
-<link rel="stylesheet" href="/estilo.css?v=40e3e512">
+<link rel="stylesheet" href="/leaflet/leaflet.css">
+<link rel="stylesheet" href="/estilo.css?v=020486c3">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -35,12 +36,15 @@
 <nav class="indice indice-corto" aria-label="ATLAS">
   <ul class="ancho">
     <li><a href="/">Mapa y asistente</a></li>
+    <li><a href="/municipios">Municipios</a></li>
     <li><a href="/carreteras">Carreteras</a></li>
+    <li><a href="/novedades">Novedades</a></li>
     <li><a href="/datos-abiertos">Datos abiertos</a></li>
   </ul>
 </nav>
 <main class="ancho" id="contenido" tabindex="-1">
-<p class="acciones"><a class="boton" href="/?carretera=GI-2635&amp;min=1#t-decisiones">Ver la GI-2635 en el mapa</a> <a class="boton" href="/v1/carreteras/GI-2635.json">Descargar sus datos (JSON)</a></p>
+<p class="acciones"><a class="boton" href="/?carretera=GI-2635&amp;min=1#t-decisiones">Ver la GI-2635 en el mapa</a> <a class="boton" href="/v1/carreteras/GI-2635.json">Descargar sus datos (JSON)</a> <button type="button" class="boton" id="imprimir" hidden>Imprimir o guardar en PDF</button></p>
+<div id="mapa-ficha" class="mapa-ficha" role="region" aria-label="Mapa de los kilómetros con accidentes. La misma información está en la tabla que sigue." hidden></div>
 <h2 id="kilometros">Dónde ocurren</h2>
 <div class="tabla-caja barras" tabindex="0" role="region" aria-label="Gráfico de accidentes por kilómetro. La tabla lleva las mismas cifras."><svg viewBox="0 0 900 190" width="900" height="190" aria-hidden="true"><line x1="34" x2="900" y1="160.0" y2="160.0"/><text x="28" y="164.0" text-anchor="end">0</text><line x1="34" x2="900" y1="25.0" y2="25.0"/><text x="28" y="29.0" text-anchor="end">3</text><rect x="35.0" y="115.0" width="37.1" height="45.0"><title>km 1: 1 accidente</title></rect><rect x="113.2" y="25.0" width="37.1" height="135.0"><title>km 3: 3 accidentes</title></rect><rect x="191.4" y="70.0" width="37.1" height="90.0"><title>km 5: 2 accidentes</title></rect><rect x="269.5" y="70.0" width="37.1" height="90.0"><title>km 7: 2 accidentes</title></rect><rect x="308.6" y="115.0" width="37.1" height="45.0"><title>km 8: 1 accidente</title></rect><rect x="425.9" y="115.0" width="37.1" height="45.0"><title>km 11: 1 accidente</title></rect><rect x="777.7" y="115.0" width="37.1" height="45.0"><title>km 20: 1 accidente</title></rect><rect x="816.8" y="115.0" width="37.1" height="45.0"><title>km 21: 1 accidente</title></rect><rect x="855.9" y="115.0" width="37.1" height="45.0"><title>km 22: 1 accidente</title></rect><text x="92.6" y="178" text-anchor="middle">2</text><text x="170.8" y="178" text-anchor="middle">4</text><text x="249.0" y="178" text-anchor="middle">6</text><text x="327.2" y="178" text-anchor="middle">8</text><text x="405.4" y="178" text-anchor="middle">10</text><text x="483.5" y="178" text-anchor="middle">12</text><text x="561.7" y="178" text-anchor="middle">14</text><text x="639.9" y="178" text-anchor="middle">16</text><text x="718.1" y="178" text-anchor="middle">18</text><text x="796.3" y="178" text-anchor="middle">20</text><text x="874.5" y="178" text-anchor="middle">22</text></svg></div><p class="nota">Accidentes registrados en cada punto kilométrico.</p>
 <h2 id="tramos">Kilómetro a kilómetro</h2>
@@ -48,19 +52,21 @@
 <table>
 <thead><tr><th scope="col">Km</th><th scope="col">Municipio de la vía</th><th scope="col" class=num>Accidentes</th><th scope="col" class=num>Tasa por millón de vehículos-km (IC95)</th><th scope="col">Frente a vías con tráfico parecido</th><th scope="col" class=num>Vehículos al día</th><th scope="col" class=num>Minutos al hospital más cercano</th></tr></thead>
 <tbody>
-<tr><th scope="row">GI-2635 km 1</th><td>Azpeitia</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>4.465</td><td class=num>21,4<small>Hospital Mendaro</small></td></tr>
-<tr><th scope="row">GI-2635 km 3</th><td>Azpeitia</td><td class=num>3</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>23,6<small>Hospital Mendaro</small></td></tr>
-<tr><th scope="row">GI-2635 km 5</th><td>Azpeitia</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>25,7<small>Hospital Mendaro</small></td></tr>
-<tr><th scope="row">GI-2635 km 7</th><td>Azpeitia</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>27,3<small>Hospital Zumarraga</small></td></tr>
-<tr><th scope="row">GI-2635 km 8</th><td>Azpeitia</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>26,2<small>Hospital Zumarraga</small></td></tr>
-<tr><th scope="row">GI-2635 km 11</th><td>Beasain</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>22,9<small>Hospital Zumarraga</small></td></tr>
-<tr><th scope="row">GI-2635 km 20</th><td>Beasain</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>13,0<small>Hospital Zumarraga</small></td></tr>
-<tr><th scope="row">GI-2635 km 21</th><td>Beasain</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>11,9<small>Hospital Zumarraga</small></td></tr>
-<tr><th scope="row">GI-2635 km 22</th><td>Beasain</td><td class=num>1</td><td class=num>sin dato de tráfico</td><td>—</td><td class=num>sin dato</td><td class=num>11,9<small>Hospital Zumarraga</small></td></tr>
+<tr data-lat="43.17029" data-lon="-2.25377" data-n="1" data-nombre="GI-2635 km 1"><th scope="row">GI-2635 km 1</th><td>Azpeitia</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>4.465</td><td class=num>21,4<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.15548" data-lon="-2.24328" data-n="3" data-nombre="GI-2635 km 3"><th scope="row">GI-2635 km 3</th><td>Azpeitia</td><td class=num>3</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>23,6<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.14205" data-lon="-2.23595" data-n="2" data-nombre="GI-2635 km 5"><th scope="row">GI-2635 km 5</th><td>Azpeitia</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>25,7<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.12683" data-lon="-2.22842" data-n="2" data-nombre="GI-2635 km 7"><th scope="row">GI-2635 km 7</th><td>Azpeitia</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>27,3<small>Hospital Zumarraga</small></td></tr>
+<tr data-lat="43.1199" data-lon="-2.22734" data-n="1" data-nombre="GI-2635 km 8"><th scope="row">GI-2635 km 8</th><td>Azpeitia</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>26,2<small>Hospital Zumarraga</small></td></tr>
+<tr data-lat="43.10008" data-lon="-2.24361" data-n="1" data-nombre="GI-2635 km 11"><th scope="row">GI-2635 km 11</th><td>Beasain</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>22,9<small>Hospital Zumarraga</small></td></tr>
+<tr data-lat="43.05973" data-lon="-2.24187" data-n="1" data-nombre="GI-2635 km 20"><th scope="row">GI-2635 km 20</th><td>Beasain</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>13,0<small>Hospital Zumarraga</small></td></tr>
+<tr data-lat="43.05464" data-lon="-2.23677" data-n="1" data-nombre="GI-2635 km 21"><th scope="row">GI-2635 km 21</th><td>Beasain</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>423</td><td class=num>11,9<small>Hospital Zumarraga</small></td></tr>
+<tr data-lat="43.05464" data-lon="-2.23677" data-n="1" data-nombre="GI-2635 km 22"><th scope="row">GI-2635 km 22</th><td>Beasain</td><td class=num>1</td><td class=num>sin dato de tráfico</td><td>—</td><td class=num>sin dato</td><td class=num>11,9<small>Hospital Zumarraga</small></td></tr>
 </tbody>
 </table>
 </div>
 <p class="nota">El número de accidentes indica dónde se concentran, no qué tramo es más peligroso: para eso hay que tener en cuenta el tráfico. Si los intervalos de dos tramos se solapan, los datos no permiten decir cuál es más peligroso. Los minutos son en coche y sin tráfico: no son tiempos de ambulancia.</p>
+<h2 id="cambio">¿Ha cambiado?</h2>
+<p>Con menos de 20 accidentes no se puede comparar un periodo con otro.</p>
 <h2 id="tipos">Tipos de accidente</h2>
 <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="tipos">
 <table>
@@ -96,5 +102,7 @@
       que derivan de OpenStreetMap y van con licencia ODbL 1.0.</p>
   </div>
 </footer>
+<script src="/leaflet/leaflet.js"></script>
+<script type="module" src="/ficha.js?v=fdeb1610"></script>
 </body>
 </html>

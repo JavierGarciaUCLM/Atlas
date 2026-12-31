@@ -1,0 +1,658 @@
+{
+ "anios": [
+  2023,
+  2025
+ ],
+ "grupos": {
+  "persona": {
+   "Conductora": {
+    "fallecidas": 41,
+    "graves": 298,
+    "leves": 2499,
+    "ilesas": 9906,
+    "total": 12744
+   },
+   "Ocupante": {
+    "fallecidas": 7,
+    "graves": 66,
+    "leves": 819,
+    "ilesas": 1916,
+    "total": 2808
+   },
+   "Viandantes": {
+    "fallecidas": 6,
+    "graves": 25,
+    "leves": 73,
+    "ilesas": 29,
+    "total": 133
+   }
+  },
+  "edad": {
+   "0-13 años": {
+    "fallecidas": 1,
+    "graves": 10,
+    "leves": 155,
+    "ilesas": 200,
+    "total": 366
+   },
+   "14-24 años": {
+    "fallecidas": 8,
+    "graves": 48,
+    "leves": 609,
+    "ilesas": 1666,
+    "total": 2331
+   },
+   "25-44 años": {
+    "fallecidas": 10,
+    "graves": 94,
+    "leves": 1140,
+    "ilesas": 4347,
+    "total": 5591
+   },
+   "45-64 años": {
+    "fallecidas": 23,
+    "graves": 150,
+    "leves": 1152,
+    "ilesas": 4508,
+    "total": 5833
+   },
+   "Más de 64 años": {
+    "fallecidas": 12,
+    "graves": 87,
+    "leves": 323,
+    "ilesas": 1033,
+    "total": 1455
+   },
+   "N/C": {
+    "fallecidas": 0,
+    "graves": 0,
+    "leves": 12,
+    "ilesas": 97,
+    "total": 109
+   }
+  },
+  "sexo": {
+   "Hombres": {
+    "fallecidas": 42,
+    "graves": 287,
+    "leves": 2125,
+    "ilesas": 8685,
+    "total": 11139
+   },
+   "Mujeres": {
+    "fallecidas": 12,
+    "graves": 102,
+    "leves": 1266,
+    "ilesas": 3166,
+    "total": 4546
+   }
+  },
+  "vehiculo": {
+   "Vehículos dos ruedas": {
+    "fallecidas": 20,
+    "graves": 190,
+    "leves": 899,
+    "ilesas": 244,
+    "total": 1353
+   },
+   "Vehículos ligeros": {
+    "fallecidas": 25,
+    "graves": 166,
+    "leves": 2326,
+    "ilesas": 10080,
+    "total": 12597
+   },
+   "Vehículos pesados": {
+    "fallecidas": 2,
+    "graves": 7,
+    "leves": 90,
+    "ilesas": 1422,
+    "total": 1521
+   },
+   "Otros vehículos": {
+    "fallecidas": 1,
+    "graves": 1,
+    "leves": 3,
+    "ilesas": 76,
+    "total": 81
+   },
+   "Viandantes": {
+    "fallecidas": 6,
+    "graves": 25,
+    "leves": 73,
+    "ilesas": 29,
+    "total": 133
+   }
+  }
+ },
+ "municipios": {
+  "20001": {
+   "nombre": "Abaltzisketa",
+   "mayores_75": 9.27,
+   "anio": 2025,
+   "mujeres_75": 12.86
+  },
+  "20002": {
+   "nombre": "Aduna",
+   "mayores_75": 7.1,
+   "anio": 2025,
+   "mujeres_75": 8.33
+  },
+  "20003": {
+   "nombre": "Aizarnazabal",
+   "mayores_75": 6.19,
+   "anio": 2025,
+   "mujeres_75": 5.61
+  },
+  "20004": {
+   "nombre": "Albiztur",
+   "mayores_75": 10.83,
+   "anio": 2025,
+   "mujeres_75": 11.11
+  },
+  "20005": {
+   "nombre": "Alegia",
+   "mayores_75": 10.69,
+   "anio": 2025,
+   "mujeres_75": 12.34
+  },
+  "20006": {
+   "nombre": "Alkiza",
+   "mayores_75": 8.09,
+   "anio": 2025,
+   "mujeres_75": 9.83
+  },
+  "20007": {
+   "nombre": "Altzo",
+   "mayores_75": 8.5,
+   "anio": 2025,
+   "mujeres_75": 10.05
+  },
+  "20008": {
+   "nombre": "Amezketa",
+   "mayores_75": 10.8,
+   "anio": 2025,
+   "mujeres_75": 12.31
+  },
+  "20009": {
+   "nombre": "Andoain",
+   "mayores_75": 13.09,
+   "anio": 2025,
+   "mujeres_75": 15.46
+  },
+  "20010": {
+   "nombre": "Anoeta",
+   "mayores_75": 8.09,
+   "anio": 2025,
+   "mujeres_75": 9.47
+  },
+  "20011": {
+   "nombre": "Antzuola",
+   "mayores_75": 11.78,
+   "anio": 2025,
+   "mujeres_75": 12.85
+  },
+  "20012": {
+   "nombre": "Arama",
+   "mayores_75": 14.92,
+   "anio": 2025,
+   "mujeres_75": 15.46
+  },
+  "20013": {
+   "nombre": "Aretxabaleta",
+   "mayores_75": 12.64,
+   "anio": 2025,
+   "mujeres_75": 14.68
+  },
+  "20014": {
+   "nombre": "Asteasu",
+   "mayores_75": 9.04,
+   "anio": 2025,
+   "mujeres_75": 10.11
+  },
+  "20015": {
+   "nombre": "Ataun",
+   "mayores_75": 11.78,
+   "anio": 2025,
+   "mujeres_75": 12.8
+  },
+  "20016": {
+   "nombre": "Aia",
+   "mayores_75": 8.6,
+   "anio": 2025,
+   "mujeres_75": 9.62
+  },
+  "20017": {
+   "nombre": "Azkoitia",
+   "mayores_75": 10.37,
+   "anio": 2025,
+   "mujeres_75": 12.25
+  },
+  "20018": {
+   "nombre": "Azpeitia",
+   "mayores_75": 11.54,
+   "anio": 2025,
+   "mujeres_75": 13.0
+  },
+  "20019": {
+   "nombre": "Beasain",
+   "mayores_75": 11.07,
+   "anio": 2025,
+   "mujeres_75": 13.13
+  },
+  "20020": {
+   "nombre": "Beizama",
+   "mayores_75": 13.86,
+   "anio": 2025,
+   "mujeres_75": 10.34
+  },
+  "20021": {
+   "nombre": "Belauntza",
+   "mayores_75": 10.51,
+   "anio": 2025,
+   "mujeres_75": 12.93
+  },
+  "20022": {
+   "nombre": "Berastegi",
+   "mayores_75": 8.46,
+   "anio": 2025,
+   "mujeres_75": 9.16
+  },
+  "20023": {
+   "nombre": "Berrobi",
+   "mayores_75": 10.37,
+   "anio": 2025,
+   "mujeres_75": 11.39
+  },
+  "20024": {
+   "nombre": "Bidania-Goiatz",
+   "mayores_75": 8.52,
+   "anio": 2025,
+   "mujeres_75": 7.63
+  },
+  "20025": {
+   "nombre": "Zegama",
+   "mayores_75": 10.0,
+   "anio": 2025,
+   "mujeres_75": 12.15
+  },
+  "20026": {
+   "nombre": "Zerain",
+   "mayores_75": 14.14,
+   "anio": 2025,
+   "mujeres_75": 13.55
+  },
+  "20027": {
+   "nombre": "Zestoa",
+   "mayores_75": 9.9,
+   "anio": 2025,
+   "mujeres_75": 11.79
+  },
+  "20028": {
+   "nombre": "Zizurkil",
+   "mayores_75": 11.67,
+   "anio": 2025,
+   "mujeres_75": 12.67
+  },
+  "20029": {
+   "nombre": "Deba",
+   "mayores_75": 12.81,
+   "anio": 2025,
+   "mujeres_75": 13.54
+  },
+  "20030": {
+   "nombre": "Eibar",
+   "mayores_75": 13.74,
+   "anio": 2025,
+   "mujeres_75": 16.36
+  },
+  "20031": {
+   "nombre": "Elduain",
+   "mayores_75": 7.95,
+   "anio": 2025,
+   "mujeres_75": 13.71
+  },
+  "20032": {
+   "nombre": "Elgoibar",
+   "mayores_75": 12.18,
+   "anio": 2025,
+   "mujeres_75": 14.34
+  },
+  "20033": {
+   "nombre": "Elgeta",
+   "mayores_75": 9.74,
+   "anio": 2025,
+   "mujeres_75": 12.09
+  },
+  "20034": {
+   "nombre": "Eskoriatza",
+   "mayores_75": 11.76,
+   "anio": 2025,
+   "mujeres_75": 13.25
+  },
+  "20035": {
+   "nombre": "Ezkio-Itsaso",
+   "mayores_75": 13.13,
+   "anio": 2025,
+   "mujeres_75": 13.31
+  },
+  "20036": {
+   "nombre": "Hondarribia",
+   "mayores_75": 13.29,
+   "anio": 2025,
+   "mujeres_75": 15.17
+  },
+  "20037": {
+   "nombre": "Gaintza",
+   "mayores_75": 10.48,
+   "anio": 2025,
+   "mujeres_75": 9.26
+  },
+  "20038": {
+   "nombre": "Gabiria",
+   "mayores_75": 10.15,
+   "anio": 2025,
+   "mujeres_75": 12.83
+  },
+  "20039": {
+   "nombre": "Getaria",
+   "mayores_75": 10.27,
+   "anio": 2025,
+   "mujeres_75": 12.14
+  },
+  "20040": {
+   "nombre": "Hernani",
+   "mayores_75": 11.25,
+   "anio": 2025,
+   "mujeres_75": 13.23
+  },
+  "20041": {
+   "nombre": "Hernialde",
+   "mayores_75": 8.36,
+   "anio": 2025,
+   "mujeres_75": 5.16
+  },
+  "20042": {
+   "nombre": "Ibarra",
+   "mayores_75": 14.08,
+   "anio": 2025,
+   "mujeres_75": 15.64
+  },
+  "20043": {
+   "nombre": "Idiazabal",
+   "mayores_75": 13.12,
+   "anio": 2025,
+   "mujeres_75": 15.63
+  },
+  "20044": {
+   "nombre": "Ikaztegieta",
+   "mayores_75": 10.04,
+   "anio": 2025,
+   "mujeres_75": 9.44
+  },
+  "20045": {
+   "nombre": "Irun",
+   "mayores_75": 12.53,
+   "anio": 2025,
+   "mujeres_75": 14.7
+  },
+  "20046": {
+   "nombre": "Irura",
+   "mayores_75": 4.93,
+   "anio": 2025,
+   "mujeres_75": 6.33
+  },
+  "20047": {
+   "nombre": "Itsasondo",
+   "mayores_75": 9.4,
+   "anio": 2025,
+   "mujeres_75": 12.25
+  },
+  "20048": {
+   "nombre": "Larraul",
+   "mayores_75": 4.58,
+   "anio": 2025,
+   "mujeres_75": 4.96
+  },
+  "20049": {
+   "nombre": "Lazkao",
+   "mayores_75": 9.48,
+   "anio": 2025,
+   "mujeres_75": 11.31
+  },
+  "20050": {
+   "nombre": "Leaburu",
+   "mayores_75": 11.23,
+   "anio": 2025,
+   "mujeres_75": 11.6
+  },
+  "20051": {
+   "nombre": "Legazpi",
+   "mayores_75": 14.21,
+   "anio": 2025,
+   "mujeres_75": 16.97
+  },
+  "20052": {
+   "nombre": "Legorreta",
+   "mayores_75": 11.01,
+   "anio": 2025,
+   "mujeres_75": 13.22
+  },
+  "20053": {
+   "nombre": "Lezo",
+   "mayores_75": 8.78,
+   "anio": 2025,
+   "mujeres_75": 10.5
+  },
+  "20054": {
+   "nombre": "Lizartza",
+   "mayores_75": 11.0,
+   "anio": 2025,
+   "mujeres_75": 12.39
+  },
+  "20055": {
+   "nombre": "Arrasate/Mondragón",
+   "mayores_75": 13.4,
+   "anio": 2025,
+   "mujeres_75": 15.67
+  },
+  "20056": {
+   "nombre": "Mutriku",
+   "mayores_75": 11.93,
+   "anio": 2025,
+   "mujeres_75": 13.86
+  },
+  "20057": {
+   "nombre": "Mutiloa",
+   "mayores_75": 10.44,
+   "anio": 2025,
+   "mujeres_75": 12.5
+  },
+  "20058": {
+   "nombre": "Olaberria",
+   "mayores_75": 15.58,
+   "anio": 2025,
+   "mujeres_75": 18.72
+  },
+  "20059": {
+   "nombre": "Oñati",
+   "mayores_75": 12.61,
+   "anio": 2025,
+   "mujeres_75": 14.36
+  },
+  "20060": {
+   "nombre": "Orexa",
+   "mayores_75": 9.09,
+   "anio": 2025,
+   "mujeres_75": 10.53
+  },
+  "20061": {
+   "nombre": "Orio",
+   "mayores_75": 9.28,
+   "anio": 2025,
+   "mujeres_75": 10.27
+  },
+  "20062": {
+   "nombre": "Ormaiztegi",
+   "mayores_75": 10.62,
+   "anio": 2025,
+   "mujeres_75": 11.2
+  },
+  "20063": {
+   "nombre": "Oiartzun",
+   "mayores_75": 10.87,
+   "anio": 2025,
+   "mujeres_75": 12.16
+  },
+  "20064": {
+   "nombre": "Pasaia",
+   "mayores_75": 12.24,
+   "anio": 2025,
+   "mujeres_75": 15.76
+  },
+  "20065": {
+   "nombre": "Soraluze-Placencia de las Armas",
+   "mayores_75": 13.17,
+   "anio": 2025,
+   "mujeres_75": 16.26
+  },
+  "20066": {
+   "nombre": "Errezil",
+   "mayores_75": 8.97,
+   "anio": 2025,
+   "mujeres_75": 12.27
+  },
+  "20067": {
+   "nombre": "Errenteria",
+   "mayores_75": 13.5,
+   "anio": 2025,
+   "mujeres_75": 15.85
+  },
+  "20068": {
+   "nombre": "Leintz-Gatzaga",
+   "mayores_75": 11.61,
+   "anio": 2025,
+   "mujeres_75": 12.37
+  },
+  "20069": {
+   "nombre": "Donostia / San Sebastián",
+   "mayores_75": 13.57,
+   "anio": 2025,
+   "mujeres_75": 15.99
+  },
+  "20070": {
+   "nombre": "Segura",
+   "mayores_75": 9.34,
+   "anio": 2025,
+   "mujeres_75": 10.29
+  },
+  "20071": {
+   "nombre": "Tolosa",
+   "mayores_75": 12.13,
+   "anio": 2025,
+   "mujeres_75": 14.4
+  },
+  "20072": {
+   "nombre": "Urnieta",
+   "mayores_75": 9.29,
+   "anio": 2025,
+   "mujeres_75": 10.82
+  },
+  "20073": {
+   "nombre": "Usurbil",
+   "mayores_75": 10.07,
+   "anio": 2025,
+   "mujeres_75": 11.79
+  },
+  "20074": {
+   "nombre": "Bergara",
+   "mayores_75": 13.24,
+   "anio": 2025,
+   "mujeres_75": 15.61
+  },
+  "20075": {
+   "nombre": "Villabona",
+   "mayores_75": 12.05,
+   "anio": 2025,
+   "mujeres_75": 13.3
+  },
+  "20076": {
+   "nombre": "Ordizia",
+   "mayores_75": 10.76,
+   "anio": 2025,
+   "mujeres_75": 12.75
+  },
+  "20077": {
+   "nombre": "Urretxu",
+   "mayores_75": 12.44,
+   "anio": 2025,
+   "mujeres_75": 14.94
+  },
+  "20078": {
+   "nombre": "Zaldibia",
+   "mayores_75": 10.59,
+   "anio": 2025,
+   "mujeres_75": 10.93
+  },
+  "20079": {
+   "nombre": "Zarautz",
+   "mayores_75": 11.65,
+   "anio": 2025,
+   "mujeres_75": 13.13
+  },
+  "20080": {
+   "nombre": "Zumarraga",
+   "mayores_75": 14.14,
+   "anio": 2025,
+   "mujeres_75": 17.09
+  },
+  "20081": {
+   "nombre": "Zumaia",
+   "mayores_75": 10.33,
+   "anio": 2025,
+   "mujeres_75": 11.95
+  },
+  "20901": {
+   "nombre": "Mendaro",
+   "mayores_75": 9.57,
+   "anio": 2025,
+   "mujeres_75": 10.91
+  },
+  "20902": {
+   "nombre": "Lasarte-Oria",
+   "mayores_75": 14.28,
+   "anio": 2025,
+   "mujeres_75": 16.07
+  },
+  "20903": {
+   "nombre": "Astigarraga",
+   "mayores_75": 5.65,
+   "anio": 2025,
+   "mujeres_75": 6.57
+  },
+  "20904": {
+   "nombre": "Baliarrain",
+   "mayores_75": 2.52,
+   "anio": 2025,
+   "mujeres_75": 2.67
+  },
+  "20905": {
+   "nombre": "Orendain",
+   "mayores_75": 9.13,
+   "anio": 2025,
+   "mujeres_75": 9.76
+  },
+  "20906": {
+   "nombre": "Altzaga",
+   "mayores_75": 11.32,
+   "anio": 2025,
+   "mujeres_75": 10.13
+  },
+  "20907": {
+   "nombre": "Gaztelu",
+   "mayores_75": 6.15,
+   "anio": 2025,
+   "mujeres_75": 4.94
+  }
+ }
+}

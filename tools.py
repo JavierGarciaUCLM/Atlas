@@ -202,7 +202,7 @@ def cruzar_indicadores_udalmap(indicator_ids: str) -> str:
             + "\t".join(f"[{i}]" for i in ids) + "\n" + "\n".join("\t".join(f[1]) for f in filas))
 
 
-def _lluvia(carretera="", umbral_mm=1.0):
+def _lluvia(carretera="", umbral_mm=1.0, municipio=""):
     """Cálculo de comparar_lluvia_accidentes. Devuelve un dict con las cifras o un str si no se puede comparar."""
     ll, acc = pd.read_csv(RUTA_LLUVIA), _accidentes()
     ll = ll[_observado(ll["fecha"])].dropna()
@@ -210,6 +210,8 @@ def _lluvia(carretera="", umbral_mm=1.0):
         acc = acc[acc["road"] == carretera]
         if acc.empty:
             return f"No hay accidentes en la carretera {carretera}."
+    if municipio:
+        acc = acc[acc["cityTown"] == municipio]
     ll = ll[ll["estacion"].isin(acc["estacion"].unique())]
     n = acc.groupby(["estacion", "fecha"]).size().rename("n").reset_index()
     t = ll.merge(n, on=["estacion", "fecha"], how="left").fillna({"n": 0})

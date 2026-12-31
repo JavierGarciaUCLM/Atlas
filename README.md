@@ -67,6 +67,12 @@ datos en JSON y GeoJSON (`/v1/`), su descripción OpenAPI 3.1 (`/v1/openapi.json
 sitio. `/documentacion-api` explica la API y permite probarla; sale del mismo OpenAPI. Son ficheros estáticos: no se editan a mano. La documentación para quien los reutilice está en `/datos-abiertos`. Si cambia un
 campo de `/v1/` de forma incompatible, se publica como `/v2/`.
 
+También escribe una página por municipio (`/municipio/andoain`, con botón para imprimirla), la lista (`/municipios`) y las novedades de
+las últimas ocho semanas (`/novedades`, y `/novedades.xml` en Atom para lectores de RSS).
+
+La evolución (`analisis.cambio`) compara los accidentes por día observado desde agosto de 2025 con los de 2023-2024, mes a mes, con un IC95 por
+remuestreo de días. Solo con 20 accidentes o más. No controla el tráfico ni la lluvia, y no dice la causa.
+
 ### Pruebas en cada cambio
 
 `python pruebas_todas.py` lanza a la vez todas las comprobaciones (necesita Node y `pip install jsonschema`). GitHub hace lo mismo en
@@ -95,7 +101,9 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
 - `servidor.py`: servidor del chat (`/api/chat`); en local sirve también `web/`. Acota el coste de cada pregunta.
 - `pruebas_servidor.py`: comprueba el servidor con un modelo simulado.
 - `8_actualizar.py`: añade los accidentes y la lluvia nuevos sin tocar el histórico.
-- `sitio.py`: páginas por carretera y datos abiertos en formatos estándar.
+- `analisis.py`: evolución de carreteras y tramos, novedades semanales, a quién afectan los accidentes y datos por municipio.
+- `9_personas.py`: descarga las personas implicadas por sexo, edad y vehículo (anuario) y la población mayor (Udalmap). Una vez al año.
+- `sitio.py`: páginas por carretera y municipio, novedades y datos abiertos en formatos estándar.
 - `pruebas_todas.py`: lanza todas las pruebas. `pruebas_datos.py` comprueba los datos antes de publicarlos; `pruebas_sitio.py`, las páginas,
   los enlaces y los datos abiertos; `pruebas_ahora.mjs`, las incidencias en vivo.
 - `chat/`: puerta del chat en Cloudflare (topes, verificación antibots y contenedor) y `Dockerfile` del servidor.
@@ -126,6 +134,7 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
 - Aforos de carreteras 2024, Diputación Foral de Gipuzkoa
 - Anuario Estadístico de Accidentes de Tráfico de Euskadi, tabla 13.3 (víctimas por carretera y km), 2023-2025,
   Dirección de Tráfico del Gobierno Vasco
+- El mismo anuario, tablas 1.3, 1.4, 1.5 y 5.2 (personas implicadas en Gipuzkoa por tipo, edad, sexo y vehículo), 2023-2025
 - Puntos kilométricos (b5m, Diputación Foral de Gipuzkoa, CC BY 4.0); red viaria BTA 1:5.000 y modelo del terreno LiDAR
   2017 de 25 m (geoEuskadi); radares fijos (Dirección de Tráfico del Gobierno Vasco)
 - Datos de tráfico semanales (velocidad y vehículos cada 30 minutos), 2023 a 2026, Diputación Foral de Gipuzkoa
@@ -147,11 +156,11 @@ página sigue igual. Hace falta el plan Workers Paid y Docker en marcha.
 ## Límites
 
 Son accidentes registrados en la gestión de tráfico, no el total. El registro tiene dos partes: del 1 de enero de
-2023 al 11 de diciembre de 2024 y del 29 de agosto de 2025 al 29 de diciembre de 2026 (`PERIODOS` en `tools.py`); entre
+2023 al 11 de diciembre de 2024 y desde el 29 de agosto de 2025 hasta la última actualización (`datos/periodo.json`); entre
 una y otra la fuente no tiene incidencias de ningún tipo. Dentro de esos periodos tampoco registró nada del 11 al 23 de
-octubre de 2023, del 4 al 20 de junio de 2024 ni del 17 al 20 de enero de 2026 (`HUECOS`). Esos días no cuentan: el
-periodo son 1.165 días observados. El tráfico (IMD) es el de 2024 para todo el periodo. En el registro no figura ninguna incidencia de
-la AP-8, la GI-20, la A-15 ni la GI-11. No hay datos de víctimas ni de gravedad; `incidenceLevel` es el estado del
+octubre de 2023, del 4 al 20 de junio de 2024 ni del 17 al 20 de enero de 2026 (`HUECOS`). Esos días no cuentan como
+días observados. El tráfico (IMD) es el de 2024 para todo el periodo. En el registro no figura ninguna incidencia de
+la AP-8, la GI-20, la A-15 ni la GI-11. El registro no lleva víctimas ni gravedad; `incidenceLevel` es el estado del
 tráfico. Se retiran nueve registros repetidos (mismo instante, lugar, tipo y sentido). Las lecturas de Euskalmet vienen en UTC y se pasan a hora local antes de sumarlas por día o por hora. El tráfico
 medido cubre unas 77 estaciones (unos 300 km) cada semana: los cruces que lo usan solo valen para esos tramos.
 Las víctimas vienen de otra fuente (años completos 2023-2025, sin fecha ni hora) y no se mezclan con el registro. La relación con la

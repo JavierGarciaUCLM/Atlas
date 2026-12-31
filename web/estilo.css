@@ -167,6 +167,14 @@ a.boton { display: inline-flex; align-items: center; text-decoration: none; }
 .operacion td code, .operacion th code { font-size: .85rem; }
 .respuesta-estado { font-weight: 700; margin: .75rem 0 .25rem; }
 
+.accesos { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: .8rem 0 0; }
+.accesos a { color: var(--papel); text-decoration-color: var(--oxido-en-tinta); padding: .15rem 0; }
+.accesos a:hover { color: var(--oxido-en-tinta); }
+.mapa-ficha { height: min(50vh, 26rem); min-height: 18rem; margin: 1rem 0; border: 2px solid var(--tinta); border-radius: var(--radio); background: #e6dfd0; z-index: 0; }
+.semana summary { cursor: pointer; font-weight: 700; padding: .4rem 0; }
+tr.grupo > * { border-top: 2px solid var(--tinta); }
+tbody tr.grupo:first-child > * { border-top: 0; }
+
 /* ---------- tablas ---------- */
 .tabla-caja { overflow-x: auto; border: 2px solid var(--tinta); border-radius: var(--radio); margin: .5rem 0; background: var(--ficha); }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
@@ -239,3 +247,20 @@ thead th button { min-height: 1.5rem; }
 .leyenda-ahora .c-obras::before { background: #f2dcb8; }
 #mapa-ahora { height: min(48vh, 26rem); }
 #caja-ahora { max-height: 26rem; overflow: auto; }
+
+/* ---------- informe impreso ---------- */
+@media print {
+  body { background: #fff; font-size: 10pt; }
+  .indice, .acciones, .saltar, .leaflet-control-zoom, .chat, #filtros, .vistas { display: none; }
+  .cabecera, .pie { background: #fff; color: #000; padding: 0 0 .5rem; }
+  .marca span, .pie a, .cifras span, .actualizado { color: #000; }
+  .accesos { display: none; }
+  .ancho { max-width: none; padding: 0; }
+  h1 { font-size: 20pt; margin: .5rem 0; }
+  h2 { margin: 1.2rem 0 .5rem; break-after: avoid; }
+  .tabla-caja { overflow: visible; max-height: none !important; }
+  .barras svg { width: 100%; height: auto; }
+  thead th { position: static; background: #fff; color: #000; border-bottom: 2px solid #000; }
+  tr { break-inside: avoid; }
+  .mapa-ficha { height: 9cm; min-height: 0; break-inside: avoid; }
+}

@@ -7,6 +7,7 @@
 <meta name="description" content="Dónde se concentran los accidentes registrados en las carreteras de Gipuzkoa, cuánto aumentan con lluvia y a cuántos minutos queda un hospital. Datos abiertos desde 2023, actualizados cada semana.">
 <meta name="theme-color" content="#131211">
 <link rel="canonical" href="https://atlas.javiergarciatercero.es/">
+<link rel="alternate" type="application/atom+xml" href="/novedades.xml" title="Novedades de ATLAS">
 <link rel="alternate" type="application/ld+json" href="/catalogo.jsonld" title="Catálogo DCAT de los datos abiertos">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ATLAS">
@@ -24,7 +25,7 @@
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
 <link rel="stylesheet" href="leaflet/leaflet.css">
-<link rel="stylesheet" href="estilo.css?v=40e3e512">
+<link rel="stylesheet" href="estilo.css?v=020486c3">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -38,6 +39,7 @@
       <strong>dónde conviene prevenir</strong>. Enseña los datos y sus límites; la decisión es de las personas.</p>
     <ul class="cifras" id="cifras" aria-label="Cifras principales"></ul>
     <p class="actualizado" id="actualizado"></p>
+    <p class="accesos"><a href="/municipios">Busca tu municipio</a> <a href="/carreteras">Busca una carretera</a> <a href="/novedades">Novedades de la semana</a> <a href="/datos-abiertos">Datos abiertos</a></p>
   </div>
 </header>
 
@@ -47,6 +49,8 @@
     <li><a href="#t-ahora">Ahora</a></li>
     <li><a href="#t-decisiones">Dónde actuar</a></li>
     <li><a href="#t-victimas">Víctimas</a></li>
+    <li><a href="#t-personas">Personas</a></li>
+    <li><a href="#t-cambio">Cambios</a></li>
     <li><a href="#t-rasgos">Tramos</a></li>
     <li><a href="#t-lluvia">Lluvia</a></li>
     <li><a href="#t-horas">Horas</a></li>
@@ -234,6 +238,78 @@
       frontales, cruces y travesías que una autovía no tiene.</p>
   </section>
 
+  <section aria-labelledby="t-personas">
+    <h2 id="t-personas">A quién afectan</h2>
+    <p id="texto-personas"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-personas">
+      <table id="tabla-personas">
+        <thead><tr>
+          <th scope="col">Personas</th>
+          <th scope="col" class="num">Implicadas</th>
+          <th scope="col" class="num">Fallecidas</th>
+          <th scope="col" class="num">Heridas graves</th>
+          <th scope="col" class="num">De cada 100, fallecidas o graves (IC95)</th>
+          <th scope="col" aria-hidden="true"></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota">Personas implicadas en los accidentes de Gipuzkoa que recoge el
+      <a href="https://www.trafikoa.euskadi.eus/anuario-estadistico-de-accidentes-de-trafico/webtraf00-content/es/">Anuario Estadístico de Accidentes de Tráfico de Euskadi</a>
+      (tablas 1.3, 1.4, 1.5 y 5.2). Cada bloque de la tabla reparte a las mismas personas de una manera distinta. Mide la gravedad de quien ya ha tenido un accidente, no el riesgo de tenerlo: no se sabe cuántas personas de cada
+      grupo circulan. Cuenta algunas víctimas más que la sección anterior, que solo suma las que tienen carretera y kilómetro.</p>
+
+    <h3 id="t-mayores">Población mayor lejos de un hospital</h3>
+    <p id="texto-mayores"></p>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-mayores">
+      <table id="tabla-mayores">
+        <thead><tr>
+          <th scope="col">Municipio</th>
+          <th scope="col" class="num">Minutos al hospital más cercano (mediana)</th>
+          <th scope="col" class="num">Población de 75 años o más</th>
+          <th scope="col" class="num">Mujeres de 75 años o más</th>
+          <th scope="col" class="num">Accidentes registrados</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p><button type="button" id="ver-mayores" class="boton"></button></p>
+    <p class="nota">Minutos en coche y sin tráfico desde los kilómetros con accidentes de cada municipio: no son tiempos de ambulancia. Los porcentajes son sobre toda la
+      población y sobre las mujeres del municipio. Población: <a href="https://api.euskadi.eus/udalmap/indicators">Udalmap</a>, último año publicado.</p>
+  </section>
+
+  <section aria-labelledby="t-cambio">
+    <h2 id="t-cambio">¿Ha cambiado?</h2>
+    <p id="texto-cambio"></p>
+    <h3 id="t-cambio-vias">Por carretera</h3>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-cambio-vias">
+      <table id="tabla-cambio">
+        <thead><tr>
+          <th scope="col">Carretera</th>
+          <th scope="col" class="num">Accidentes antes</th>
+          <th scope="col" class="num">Accidentes ahora</th>
+          <th scope="col" class="num">Por día, ahora frente a antes (IC95)</th>
+          <th scope="col">Resultado</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 id="t-cambio-km">Por kilómetro</h3>
+    <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="t-cambio-km">
+      <table id="tabla-cambio-km">
+        <thead><tr>
+          <th scope="col">Tramo</th>
+          <th scope="col" class="num">Accidentes antes</th>
+          <th scope="col" class="num">Accidentes ahora</th>
+          <th scope="col" class="num">Por día, ahora frente a antes (IC95)</th>
+          <th scope="col">Resultado</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota" id="nota-cambio"></p>
+  </section>
+
   <section aria-labelledby="t-rasgos">
     <h2 id="t-rasgos">Cómo son los kilómetros con más accidentes</h2>
     <p id="texto-rasgos"></p>
@@ -412,6 +488,7 @@
 
   <section aria-labelledby="t-municipios">
     <h2 id="t-municipios">Contexto de cada municipio, en vivo</h2>
+    <p>Los accidentes de cada municipio, con su mapa y un informe para imprimir, están en <a href="/municipios">las páginas por municipio</a>.</p>
     <p>Indicadores municipales de Udalmap, consultados ahora mismo en la API de Open Data Euskadi, junto a los
       accidentes registrados en las carreteras de cada municipio. El accidente se cuenta donde está la vía, no donde
       viven las personas implicadas: un municipio pequeño atravesado por una carretera principal tendrá muchos.</p>
@@ -533,6 +610,6 @@
 </footer>
 
 <script src="leaflet/leaflet.js"></script>
-<script type="module" src="app.js?v=afd52b2b"></script>
+<script type="module" src="app.js?v=7fcb1951"></script>
 </body>
 </html>

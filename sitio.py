@@ -3,11 +3,14 @@ Son ficheros estáticos dentro de web/. Los escribe 3_generar_web.py; pruebas_si
 import hashlib
 import json
 import re
+import unicodedata
+from datetime import date, timedelta
 from html import escape
 from pathlib import Path
 
 import pandas as pd
 
+import analisis
 import tools
 from tools import ANUARIO, DIAS, FIN, MIN_TASA, PERIODO, SUMAS, TRAFICO, fecha_texto
 
@@ -74,8 +77,7 @@ def ficha(road, filas):
     return {"carretera": road, **cabecera(), "accidentes": len(a),
             "por_anio": {k: int(v) for k, v in a.fecha.str[:4].value_counts().sort_index().items()},
             "por_tipo": {k: int(v) for k, v in a.cause.value_counts().sort_index().sort_values(ascending=False, kind="stable").items()},
-            "lluvia": None if isinstance(r, str) else {"razon": round(r["razon"], 2), "ic95": [round(r["ic_inf"], 2), round(r["ic_sup"], 2)],
-                                                       "accidentes_con_lluvia": r["acc_lluvia"], "accidentes_sin_lluvia": r["acc_seco"]},
+            "lluvia": resumen_lluvia(r),
             "tramos": [publico(t) for t in filas]}
 
 
@@ -217,10 +219,10 @@ def con_version(texto):
     def poner(m):
         contenido = (WEB / m[2]).read_text(encoding="utf-8")
         return f'{m[1]}{m[2]}?v={hashlib.sha256(contenido.encode()).hexdigest()[:8]}"'
-    return re.sub(r'((?:href|src)="/?)(estilo\.css|app\.js|documentacion-api\.js)(?:\?v=\w+)?"', poner, texto)
+    return re.sub(r'((?:href|src)="/?)(estilo\.css|app\.js|documentacion-api\.js|ficha\.js)(?:\?v=\w+)?"', poner, texto)
 
 
-def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada, programa=""):
+def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada, programa="", cabeza=""):
     t, d = escape(titulo), escape(descripcion)
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -245,7 +247,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada, programa=""):
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
-<link rel="stylesheet" href="/estilo.css">
+{cabeza}<link rel="stylesheet" href="/estilo.css">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -259,7 +261,9 @@ def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada, programa=""):
 <nav class="indice indice-corto" aria-label="ATLAS">
   <ul class="ancho">
     <li><a href="/">Mapa y asistente</a></li>
+    <li><a href="/municipios">Municipios</a></li>
     <li><a href="/carreteras">Carreteras</a></li>
+    <li><a href="/novedades">Novedades</a></li>
     <li><a href="/datos-abiertos">Datos abiertos</a></li>
   </ul>
 </nav>
@@ -279,11 +283,12 @@ def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada, programa=""):
 """
 
 
-def tabla(ident, titulo, columnas, filas):
+def tabla(ident, titulo, columnas, filas, atributos=None):
     """columnas: [(texto, es_numero)]; la primera celda de cada fila es su cabecera. Las celdas llegan ya escapadas."""
     cab = "".join(f'<th scope="col"{" class=num" if n else ""}>{c}</th>' for c, n in columnas)
-    cuerpo = "\n".join("<tr>" + f'<th scope="row">{f[0]}</th>' + "".join(
-        f'<td{" class=num" if columnas[i][1] else ""}>{v}</td>' for i, v in enumerate(f) if i) + "</tr>" for f in filas)
+    cuerpo = "\n".join(f"<tr{a}>" + f'<th scope="row">{f[0]}</th>' + "".join(
+        f'<td{" class=num" if columnas[i][1] else ""}>{v}</td>' for i, v in enumerate(f) if i) + "</tr>"
+        for f, a in zip(filas, atributos or [""] * len(filas)))
     return (f'<h2 id="{ident}">{titulo}</h2>\n<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="{ident}">\n<table>\n'
             f"<thead><tr>{cab}</tr></thead>\n<tbody>\n{cuerpo}\n</tbody>\n</table>\n</div>")
 
@@ -302,6 +307,42 @@ def barras(filas):
     return (f'<div class="tabla-caja barras" tabindex="0" role="region" aria-label="Gráfico de accidentes por kilómetro. La tabla lleva las mismas cifras.">'
             f'<svg viewBox="0 0 {ancho} {alto}" width="{ancho}" height="{alto}" aria-hidden="true">{"".join(s)}</svg></div>'
             '<p class="nota">Accidentes registrados en cada punto kilométrico.</p>')
+
+
+MAPA = ('<div id="mapa-ficha" class="mapa-ficha" role="region" aria-label="Mapa de los kilómetros con accidentes. La misma información está en la tabla que sigue." hidden></div>')
+CON_MAPA = {"programa": '<script src="/leaflet/leaflet.js"></script>\n<script type="module" src="/ficha.js"></script>\n',
+            "cabeza": '<link rel="stylesheet" href="/leaflet/leaflet.css">\n'}
+IMPRIMIR = '<button type="button" class="boton" id="imprimir" hidden>Imprimir o guardar en PDF</button>'
+PARTES = f"{tools.PERIODOS[0][0][:4]}-{tools.PERIODOS[0][1][:4]}"
+
+
+def punto(t, nombre):
+    """Lo que ficha.js necesita para dibujar en el mapa la fila de un km."""
+    return f' data-lat="{t["lat"]}" data-lon="{t["lon"]}" data-n="{t["accidentes"]}" data-nombre="{escape(nombre)}"'
+
+
+def texto_cambio(a):
+    """¿Hay más o menos accidentes que antes? Las dos partes del registro, comparadas mes a mes."""
+    c = analisis.cambio(a)
+    if not c:
+        return (f'<h2 id="cambio">¿Ha cambiado?</h2>\n<p>Con menos de {analisis.MIN_CAMBIO} accidentes no se puede comparar un periodo con otro.</p>')
+    fin = {"menos": "Se registran <strong>menos accidentes que antes</strong>.", "mas": "Se registran <strong>más accidentes que antes</strong>.",
+           "igual": "Con estos datos <strong>no se distingue un cambio</strong>."}[c["sentido"]]
+    return (f'<h2 id="cambio">¿Ha cambiado?</h2>\n<p>{fin} Desde el {fecha_texto(tools.PERIODOS[-1][0])} hay {num(c["razon"], 2)} veces los accidentes por día de {PARTES}, '
+            f'comparando los mismos meses (IC95 {num(c["ic"][0], 2)}-{num(c["ic"][1], 2)}). Son {c["antes"]} accidentes en {c["dias_antes"]} días y {c["ahora"]} en {c["dias_ahora"]}.</p>\n'
+            '<p class="nota">No dice por qué: puede influir el tiempo, el tráfico, una obra o cómo se registran los accidentes.</p>')
+
+
+def resumen_lluvia(r):
+    return None if isinstance(r, str) else {"razon": round(r["razon"], 2), "ic95": [round(r["ic_inf"], 2), round(r["ic_sup"], 2)],
+                                            "accidentes_con_lluvia": r["acc_lluvia"], "accidentes_sin_lluvia": r["acc_seco"]}
+
+
+def texto_lluvia(ll):
+    return (f'<h2 id="lluvia">Con lluvia</h2>\n<p>Por día con 1 mm de lluvia o más se registran <strong>{num(ll["razon"], 2)} veces</strong> los accidentes de un día '
+            f'sin lluvia (IC95 {num(ll["ic95"][0], 2)}-{num(ll["ic95"][1], 2)}): {ll["accidentes_con_lluvia"]} con lluvia y {ll["accidentes_sin_lluvia"]} sin ella.'
+            + (" El intervalo incluye el 1, así que con estos datos no se distingue una diferencia." if ll["ic95"][0] <= 1 <= ll["ic95"][1] else "")
+            + f' Es una asociación, no una causa. Lluvia medida hasta el {fecha_texto(tools.LLUVIA_HASTA)}.</p>')
 
 
 def victimas(road):
@@ -323,7 +364,7 @@ def pagina_carretera(road, f, filas):
     entrada = (f"<strong>{cuantos(n, 'accidente registrado', 'accidentes registrados')}</strong> desde {desde}, en {cuantos(len(filas), 'kilómetro distinto', 'kilómetros distintos')}."
                + (f" El kilómetro con más accidentes es el <strong>{peor['km']}</strong>, con {peor['accidentes']}." if peor["accidentes"] >= MIN_TASA else ""))
     p = [f'<p class="acciones"><a class="boton" href="/?carretera={r}&amp;min=1#t-decisiones">Ver la {r} en el mapa</a> '
-         f'<a class="boton" href="/v1/carreteras/{r}.json">Descargar sus datos (JSON)</a></p>']
+         f'<a class="boton" href="/v1/carreteras/{r}.json">Descargar sus datos (JSON)</a> {IMPRIMIR}</p>', MAPA]
     if len(filas) > 1:
         p.append('<h2 id="kilometros">Dónde ocurren</h2>\n' + barras(filas))
     corredores = [c for c in tools._corredores() if c["road"] == road]
@@ -333,19 +374,17 @@ def pagina_carretera(road, f, filas):
                      f"{num(t['tasa'], 2)} ({num(t['ic'][0], 2)}-{num(t['ic'][1], 2)})" if t["ic"] else
                      "sin dato de tráfico" if t["imd"] is None else f"no se calcula con menos de {MIN_TASA} accidentes",
                      CLASES.get(t["clase"], "—"), "sin dato" if t["imd"] is None else num(t["imd"]),
-                     f"{num(t['min'], 1)}<small>{escape(t['hospital'])}</small>"] for t in filas]))
+                     f"{num(t['min'], 1)}<small>{escape(t['hospital'])}</small>"] for t in filas], [punto(t, f"{road} km {t['km']}") for t in filas]))
     p.append('<p class="nota">El número de accidentes indica dónde se concentran, no qué tramo es más peligroso: para eso hay que tener en cuenta el tráfico. '
              "Si los intervalos de dos tramos se solapan, los datos no permiten decir cuál es más peligroso. Los minutos son en coche y sin tráfico: "
              "no son tiempos de ambulancia.</p>")
     for c in corredores:
         p.append(f"<p>Del km {c['km_ini']} al {c['km_fin']}, seguidos: {c['n']} accidentes y una tasa de <strong>{num(c['tasa'], 2)}</strong> por millón de "
                  f"vehículos-km (IC95 {num(c['ic'][0], 2)}-{num(c['ic'][1], 2)}). Frente a vías con tráfico parecido: {CLASES[c['clase']].lower()}.</p>")
+    a = tools._accidentes()
+    p.append(texto_cambio(a[a.road == road]))
     if f["lluvia"]:
-        ll = f["lluvia"]
-        p.append(f'<h2 id="lluvia">Con lluvia</h2>\n<p>Por día con 1 mm de lluvia o más se registran <strong>{num(ll["razon"], 2)} veces</strong> los accidentes de un día '
-                 f'sin lluvia (IC95 {num(ll["ic95"][0], 2)}-{num(ll["ic95"][1], 2)}): {ll["accidentes_con_lluvia"]} con lluvia y {ll["accidentes_sin_lluvia"]} sin ella.'
-                 + (" El intervalo incluye el 1, así que con estos datos no se distingue una diferencia." if ll["ic95"][0] <= 1 <= ll["ic95"][1] else "")
-                 + f' Es una asociación, no una causa. Lluvia medida hasta el {fecha_texto(tools.LLUVIA_HASTA)}.</p>')
+        p.append(texto_lluvia(f["lluvia"]))
     p.append(tabla("tipos", "Tipos de accidente", [("Tipo", 0), ("Accidentes", 1)], [[escape(k), num(v)] for k, v in f["por_tipo"].items()]))
     p.append(victimas(road))
     p.append(f'<p class="nota">Registro de incidencias de la <a href="{TRAFICO}">API de tráfico de Open Data Euskadi</a>, con '
@@ -353,7 +392,103 @@ def pagina_carretera(road, f, filas):
              + ". Los años no cubren los mismos meses, así que no son comparables.</p>")
     return pagina(f"/carretera/{road}", f"Accidentes en la {road} · ATLAS",
                   f"{cuantos(n, 'accidente registrado', 'accidentes registrados')} en la {road} (Gipuzkoa) desde {desde}, kilómetro a kilómetro, con el tráfico y los minutos al hospital.",
-                  "\n".join(x for x in p if x), f"Accidentes en la {road}", entrada)
+                  "\n".join(x for x in p if x), f"Accidentes en la {road}", entrada, **CON_MAPA)
+
+
+def direccion(nombre):
+    """Arrasate/Mondragón -> arrasate-mondragon"""
+    sin = unicodedata.normalize("NFD", nombre).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", sin).strip("-")
+
+
+FRANJAS = [("De 0 a 6 h", 0, 6), ("De 6 a 12 h", 6, 12), ("De 12 a 18 h", 12, 18), ("De 18 a 24 h", 18, 24)]
+
+
+def pagina_municipio(m, a, ts):
+    """a: accidentes del municipio; ts: {(carretera, km): tramo entero}."""
+    nombre, n = escape(m["nombre"]), len(a)
+    por_km = a.dropna(subset=["km"]).groupby(["road", "km"]).agg(n=("incidenceId", "size"), lat=("latitude", "mean"), lon=("longitude", "mean")).reset_index()
+    por_km = por_km.sort_values(["n", "road", "km"], ascending=[False, True, True])
+    vias = a.road.value_counts().sort_index().sort_values(ascending=False, kind="stable")
+    desde = tools.PERIODOS[0][0][:4]
+    entrada = f"<strong>{cuantos(n, 'accidente registrado', 'accidentes registrados')}</strong> desde {desde} en {cuantos(len(vias), 'carretera', 'carreteras')} del municipio."
+    p = [f'<p class="acciones">{IMPRIMIR} <a class="boton" href="/municipios">Ver otro municipio</a></p>', MAPA]
+    filas, atributos = [], []
+    for x in por_km.itertuples():
+        t = ts[(x.road, int(x.km))]
+        filas.append([f'<a href="/carretera/{x.road}">{x.road}</a> km {int(x.km)}', num(x.n), num(t["accidentes"]),
+                      f"{num(t['tasa'], 2)} ({num(t['ic'][0], 2)}-{num(t['ic'][1], 2)})" if t["ic"] else "sin dato de tráfico" if t["imd"] is None
+                      else f"no se calcula con menos de {MIN_TASA} accidentes", CLASES.get(t["clase"], "—"), f"{num(t['min'], 1)}<small>{escape(t['hospital'])}</small>"])
+        atributos.append(punto({"lat": round(x.lat, 5), "lon": round(x.lon, 5), "accidentes": x.n}, f"{x.road} km {int(x.km)}"))
+    p.append(tabla("tramos", "Dónde ocurren", [("Tramo", 0), ("Accidentes en el municipio", 1), ("En todo el km", 1), ("Tasa del km por millón de vehículos-km (IC95)", 1),
+                   ("Frente a vías con tráfico parecido", 0), ("Minutos al hospital más cercano", 1)], filas, atributos))
+    p.append('<p class="nota">El número de accidentes indica dónde se concentran, no qué tramo es más peligroso. La tasa es la de todo el kilómetro, que puede '
+             "pasar por más de un municipio. Los minutos son en coche y sin tráfico: no son tiempos de ambulancia.</p>")
+    p.append(texto_cambio(a))
+    r = tools._lluvia(municipio=m["nombre"]) if n >= MIN_LLUVIA else ""
+    if r and (ll := resumen_lluvia(r)):
+        p.append(texto_lluvia(ll))
+    p.append(tabla("tipos", "Tipos de accidente", [("Tipo", 0), ("Accidentes", 1)],
+                   [[escape(k), num(v)] for k, v in a.cause.value_counts().sort_index().sort_values(ascending=False, kind="stable").items()]))
+    h = pd.to_datetime(a.startDate).dt
+    p.append(tabla("horas", "A qué horas", [("Hora", 0), ("De lunes a viernes", 1), ("Fin de semana", 1)],
+                   [[f, num(((h.hour >= i) & (h.hour < j) & (h.dayofweek < 5)).sum()), num(((h.hour >= i) & (h.hour < j) & (h.dayofweek >= 5)).sum())] for f, i, j in FRANJAS]))
+    if m["mayores_75"] is not None:
+        media = mediana_75()
+        p.append(f'<h2 id="poblacion">Población mayor y hospital</h2>\n<p>El <strong>{num(m["mayores_75"], 1)} %</strong> de la población tiene 75 años o más, y entre las mujeres el '
+                 f'{num(m["mujeres_75"], 1)} % ({m["anio"]}). La mediana de los municipios de Gipuzkoa con accidentes registrados es el {num(media, 1)} %. Desde los kilómetros con accidentes del municipio hay una '
+                 f'mediana de <strong>{num(m["min"], 1)} minutos</strong> en coche al hospital más cercano.</p>\n<p class="nota">Población: Udalmap, Gobierno Vasco.</p>')
+    p.append(f'<p class="nota">Solo cuenta los accidentes de carretera que recoge el registro de incidencias de la <a href="{TRAFICO}">API de tráfico de Open Data Euskadi</a>: '
+             'no están los de las calles ni los de algunas vías, como la AP-8, la GI-20 o la A-15. Lee <a href="/#t-metodo">el método y los límites</a>.</p>')
+    return pagina(f"/municipio/{direccion(m['nombre'])}", f"Accidentes de carretera en {m['nombre']} · ATLAS",
+                  f"{cuantos(n, 'accidente registrado', 'accidentes registrados')} desde {desde} en las carreteras de {m['nombre']}: dónde, cuándo, con lluvia y a cuántos minutos del hospital.",
+                  "\n".join(p), f"Accidentes de carretera en {m['nombre']}", entrada, **CON_MAPA)
+
+
+def mediana_75():
+    return float(pd.Series([x["mayores_75"] for x in analisis.municipios().values()]).dropna().median())
+
+
+def semana(s):
+    a, b = s["desde"], s["hasta"]
+    return f"del {int(a[8:])} al {fecha_texto(b)}" if a[:7] == b[:7] else f"del {fecha_texto(a)} al {fecha_texto(b)}"
+
+
+def resumen_semana(s, media):
+    """Una semana en un párrafo de texto sin formato, que vale para la página y para el canal."""
+    t = f"{cuantos(s['accidentes'], 'accidente registrado', 'accidentes registrados')}; la media es de {num(media)} por semana."
+    if s["dias"] < 7:
+        t += f" La fuente solo tuvo registro {s['dias']} de los 7 días."
+    if len(s["carreteras"]):
+        t += " Carreteras con más: " + ", ".join(f"{r} ({n})" for r, n in s["carreteras"].head(3).items()) + "."
+    if s["nuevos"]:
+        t += f" Han llegado a {MIN_TASA} accidentes desde {tools.PERIODOS[0][0][:4]}: " + ", ".join(f"{r} km {k}" for r, k in s["nuevos"]) + "."
+    return t
+
+
+def paginas_novedades():
+    n = analisis.novedades()
+    partes, entradas = [], []
+    for i, s in enumerate(n["semanas"]):
+        ident, texto = f"semana-{s['desde']}", resumen_semana(s, n["media"])
+        filas = [[f"{int(x.fecha[8:])}/{int(x.fecha[5:7])}, {x.startDate[11:16]}", escape(x.cause), f'<a href="/carretera/{x.road}">{x.road}</a>' + (f" km {int(x.km)}" if x.km == x.km else ""),
+                  escape(x.cityTown) if isinstance(x.cityTown, str) else "sin dato"] for x in s["filas"].itertuples()]
+        t = tabla(f"{ident}-tabla", "Accidentes", [("Cuándo", 0), ("Tipo", 0), ("Dónde", 0), ("Municipio", 0)], filas).replace("<h2", '<h3', 1).replace("</h2>", "</h3>", 1) if filas else ""
+        partes.append(f'<h2 id="{ident}">Semana {semana(s)}</h2>\n<p>{escape(texto)}</p>\n<details class="semana"{" open" if not i else ""}>\n<summary>Ver los accidentes</summary>\n{t}\n</details>')
+        publicada = date.fromisoformat(s["hasta"]) + timedelta(days=1)
+        entradas.append(f"<entry><id>{SITIO}/novedades#{ident}</id><title>Semana {escape(semana(s))}: {s['accidentes']} accidentes</title>"
+                        f'<link href="{SITIO}/novedades#{ident}"/><updated>{publicada}T06:00:00Z</updated><summary>{escape(texto)}</summary></entry>')
+    ultima = date.fromisoformat(n["semanas"][0]["hasta"]) + timedelta(days=1)
+    canal = (f'<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="es"><id>{SITIO}/novedades</id><title>ATLAS: accidentes de la semana en Gipuzkoa</title>'
+             f'<link href="{SITIO}/novedades"/><link rel="self" href="{SITIO}/novedades.xml"/><updated>{ultima}T06:00:00Z</updated><author><name>GIE Labs</name></author>'
+             f'<rights>CC BY 4.0</rights>\n' + "\n".join(entradas) + "\n</feed>\n")
+    html = pagina("/novedades", "Novedades de la semana · ATLAS", "Los accidentes registrados cada semana en las carreteras de Gipuzkoa y los tramos que se suman a la lista.",
+                  '<p class="acciones"><a class="boton" href="/novedades.xml">Seguir por RSS</a></p>\n' + "\n".join(partes)
+                  + f'\n<p class="nota">Semanas completas, de lunes a domingo. Una semana con más o menos accidentes que la media no indica por sí sola un cambio. Un tramo que llega a {MIN_TASA} accidentes no es '
+                    "un tramo peligroso: es el mínimo con el que ATLAS calcula su tasa.</p>",
+                  "Novedades de la semana", "Lo que se ha registrado en las últimas semanas. Se actualiza cada lunes.",
+                  cabeza='<link rel="alternate" type="application/atom+xml" href="/novedades.xml" title="Novedades de ATLAS">\n')
+    return html, canal
 
 
 def pagina_solo_anuario(road):
@@ -472,8 +607,21 @@ def generar():
         + '\n<p class="nota">El registro de incidencias no cubre estas carreteras. Las dos columnas de accidentes vienen de fuentes distintas y no se pueden comparar.</p>',
         "Carretera a carretera", f"{len(por) + len(solo_anuario)} carreteras de Gipuzkoa, cada una con su página.")
     s["documentacion-api.html"] = pagina_api(orden)
+    a, muni = tools._accidentes(), analisis.municipios()
+    por_tramo = {(t["carretera"], t["km"]): t for t in ts}
+    s |= {f"municipio/{direccion(m['nombre'])}.html": pagina_municipio(m, a[a.cityTown == m["nombre"]], por_tramo) for m in muni.values()}
+    lista = sorted(muni.values(), key=lambda m: direccion(m["nombre"]))
+    s["municipios.html"] = pagina(
+        "/municipios", "Todos los municipios · ATLAS", "Accidentes de carretera registrados en cada municipio de Gipuzkoa, con una página para cada uno, lista para imprimir.",
+        tabla("lista", "Municipios", [("Municipio", 0), ("Accidentes registrados", 1), ("Minutos al hospital (mediana)", 1), ("Población de 75 años o más", 1)],
+              [[f'<a href="/municipio/{direccion(m["nombre"])}">{escape(m["nombre"])}</a>', num(m["accidentes"]), num(m["min"], 1),
+                "sin dato" if m["mayores_75"] is None else f'{num(m["mayores_75"], 1)} %'] for m in lista])
+        + '\\n<p class="nota">Un municipio con más carretera o más tráfico tiene más accidentes sin ser por eso más peligroso. Solo salen los que tienen algún accidente en el registro. '
+          "Los minutos son en coche, sin tráfico, desde los kilómetros con accidentes del municipio.</p>",
+        "Municipio a municipio", f"{len(lista)} municipios de Gipuzkoa, cada uno con su página para consultar o imprimir.")
+    s["novedades.html"], s["novedades.xml"] = paginas_novedades()
     s |= {f: (WEB / f).read_text(encoding="utf-8") for f in A_MANO}
-    rutas = ["/", "/carreteras", "/datos-abiertos", "/documentacion-api"] + [f"/carretera/{r}" for r in sorted(list(por) + solo_anuario)]
+    rutas = ["/", "/carreteras", "/municipios", "/novedades", "/datos-abiertos", "/documentacion-api"] + [f"/municipio/{direccion(m['nombre'])}" for m in lista] + [f"/carretera/{r}" for r in sorted(list(por) + solo_anuario)]
     s["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                         + "".join(f"<url><loc>{SITIO}{r}</loc><lastmod>{PERIODO['actualizado']}</lastmod></url>\n" for r in rutas) + "</urlset>\n")
     return {r: con_version(t) if r.endswith(".html") else t for r, t in s.items()}
@@ -481,7 +629,7 @@ def generar():
 
 def escribir(web):
     s = generar()
-    for carpeta in ("carretera", "v1/carreteras"):    # fuera las de carreteras que ya no salen
+    for carpeta in ("carretera", "municipio", "v1/carreteras"):    # fuera las de carreteras que ya no salen
         for f in (web / carpeta).glob("*"):
             if f"{carpeta}/{f.name}" not in s:
                 f.unlink()

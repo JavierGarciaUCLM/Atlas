@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accidentes de carretera en Bergara · ATLAS</title>
+<meta name="description" content="135 accidentes registrados desde 2023 en las carreteras de Bergara: dónde, cuándo, con lluvia y a cuántos minutos del hospital.">
+<meta name="theme-color" content="#131211">
+<link rel="canonical" href="https://atlas.javiergarciatercero.es/municipio/bergara">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ATLAS">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Accidentes de carretera en Bergara · ATLAS">
+<meta property="og:description" content="135 accidentes registrados desde 2023 en las carreteras de Bergara: dónde, cuándo, con lluvia y a cuántos minutos del hospital.">
+<meta property="og:url" content="https://atlas.javiergarciatercero.es/municipio/bergara">
+<meta property="og:image" content="https://atlas.javiergarciatercero.es/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ATLAS: ¿Dónde hay que actuar en las carreteras de Gipuzkoa?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icono-180.png">
+<link rel="stylesheet" href="/leaflet/leaflet.css">
+<link rel="stylesheet" href="/estilo.css?v=020486c3">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="ancho">
+    <p class="marca"><a href="/">ATLAS</a> <span lang="en">Accident Trends and Location Analysis System</span></p>
+    <h1>Accidentes de carretera en Bergara</h1>
+    <p class="entrada"><strong>135 accidentes registrados</strong> desde 2023 en 7 carreteras del municipio.</p>
+  </div>
+</header>
+<nav class="indice indice-corto" aria-label="ATLAS">
+  <ul class="ancho">
+    <li><a href="/">Mapa y asistente</a></li>
+    <li><a href="/municipios">Municipios</a></li>
+    <li><a href="/carreteras">Carreteras</a></li>
+    <li><a href="/novedades">Novedades</a></li>
+    <li><a href="/datos-abiertos">Datos abiertos</a></li>
+  </ul>
+</nav>
+<main class="ancho" id="contenido" tabindex="-1">
+<p class="acciones"><button type="button" class="boton" id="imprimir" hidden>Imprimir o guardar en PDF</button> <a class="boton" href="/municipios">Ver otro municipio</a></p>
+<div id="mapa-ficha" class="mapa-ficha" role="region" aria-label="Mapa de los kilómetros con accidentes. La misma información está en la tabla que sigue." hidden></div>
+<h2 id="tramos">Dónde ocurren</h2>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="tramos">
+<table>
+<thead><tr><th scope="col">Tramo</th><th scope="col" class=num>Accidentes en el municipio</th><th scope="col" class=num>En todo el km</th><th scope="col" class=num>Tasa del km por millón de vehículos-km (IC95)</th><th scope="col">Frente a vías con tráfico parecido</th><th scope="col" class=num>Minutos al hospital más cercano</th></tr></thead>
+<tbody>
+<tr data-lat="43.1591" data-lon="-2.42741" data-n="12" data-nombre="AP-1 km 141"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 141</th><td class=num>12</td><td class=num>13</td><td class=num>0,50 (0,27-0,86)</td><td>No se distingue</td><td class=num>13,0<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.09682" data-lon="-2.43375" data-n="11" data-nombre="AP-1 km 134"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 134</th><td class=num>11</td><td class=num>11</td><td class=num>0,50 (0,25-0,89)</td><td>No se distingue</td><td class=num>16,5<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.09711" data-lon="-2.43029" data-n="9" data-nombre="GI-627 km 42"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 42</th><td class=num>9</td><td class=num>10</td><td class=num>0,76 (0,36-1,39)</td><td>No se distingue</td><td class=num>8,3<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.09063" data-lon="-2.43759" data-n="8" data-nombre="GI-627 km 41"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 41</th><td class=num>8</td><td class=num>8</td><td class=num>0,60 (0,26-1,19)</td><td>No se distingue</td><td class=num>7,4<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.10995" data-lon="-2.41732" data-n="8" data-nombre="GI-627 km 44"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 44</th><td class=num>8</td><td class=num>8</td><td class=num>0,82 (0,36-1,62)</td><td>No se distingue</td><td class=num>10,2<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.1312" data-lon="-2.42491" data-n="7" data-nombre="AP-1 km 138"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 138</th><td class=num>7</td><td class=num>7</td><td class=num>0,29 (0,12-0,60)</td><td>No se distingue</td><td class=num>14,0<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.11795" data-lon="-2.41622" data-n="7" data-nombre="GI-627 km 45"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 45</th><td class=num>7</td><td class=num>8</td><td class=num>1,29 (0,56-2,55)</td><td>No se distingue</td><td class=num>11,1<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.12144" data-lon="-2.42608" data-n="7" data-nombre="GI-627 km 46"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 46</th><td class=num>7</td><td class=num>7</td><td class=num>1,13 (0,45-2,33)</td><td>No se distingue</td><td class=num>12,1<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.087" data-lon="-2.43591" data-n="6" data-nombre="AP-1 km 133"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 133</th><td class=num>6</td><td class=num>6</td><td class=num>0,27 (0,10-0,59)</td><td>No se distingue</td><td class=num>7,5<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.14893" data-lon="-2.42865" data-n="6" data-nombre="AP-1 km 140"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 140</th><td class=num>6</td><td class=num>6</td><td class=num>0,23 (0,08-0,50)</td><td>Por debajo</td><td class=num>12,4<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.12955" data-lon="-2.42276" data-n="6" data-nombre="GI-627 km 47"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 47</th><td class=num>6</td><td class=num>6</td><td class=num>0,97 (0,36-2,11)</td><td>No se distingue</td><td class=num>13,3<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.1452" data-lon="-2.41309" data-n="5" data-nombre="GI-627 km 49"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 49</th><td class=num>5</td><td class=num>5</td><td class=num>0,81 (0,26-1,89)</td><td>No se distingue</td><td class=num>14,7<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.1529" data-lon="-2.40757" data-n="5" data-nombre="GI-627 km 50"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 50</th><td class=num>5</td><td class=num>6</td><td class=num>0,97 (0,36-2,11)</td><td>No se distingue</td><td class=num>13,7<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.16634" data-lon="-2.4262" data-n="4" data-nombre="AP-1 km 142"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 142</th><td class=num>4</td><td class=num>5</td><td class=num>0,19 (0,06-0,45)</td><td>Por debajo</td><td class=num>13,5<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.08415" data-lon="-2.44283" data-n="4" data-nombre="GI-627 km 40"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 40</th><td class=num>4</td><td class=num>4</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>6,5<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.13208" data-lon="-2.44359" data-n="3" data-nombre="GI-2632 km 29"><th scope="row"><a href="/carretera/GI-2632">GI-2632</a> km 29</th><td class=num>3</td><td class=num>4</td><td class=num>sin dato de tráfico</td><td>—</td><td class=num>14,7<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.08167" data-lon="-2.44415" data-n="2" data-nombre="AP-1 km 132"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 132</th><td class=num>2</td><td class=num>8</td><td class=num>0,36 (0,16-0,71)</td><td>No se distingue</td><td class=num>11,3<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.11478" data-lon="-2.42921" data-n="2" data-nombre="AP-1 km 136"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 136</th><td class=num>2</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>9,5<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.12286" data-lon="-2.42857" data-n="2" data-nombre="AP-1 km 137"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 137</th><td class=num>2</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>10,0<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.14062" data-lon="-2.42578" data-n="2" data-nombre="AP-1 km 139"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 139</th><td class=num>2</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>13,2<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.1262" data-lon="-2.42376" data-n="2" data-nombre="GI-2632 km 27"><th scope="row"><a href="/carretera/GI-2632">GI-2632</a> km 27</th><td class=num>2</td><td class=num>5</td><td class=num>sin dato de tráfico</td><td>—</td><td class=num>13,0<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.12815" data-lon="-2.43304" data-n="2" data-nombre="GI-2632 km 28"><th scope="row"><a href="/carretera/GI-2632">GI-2632</a> km 28</th><td class=num>2</td><td class=num>2</td><td class=num>sin dato de tráfico</td><td>—</td><td class=num>13,6<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.13348" data-lon="-2.45527" data-n="2" data-nombre="GI-2632 km 30"><th scope="row"><a href="/carretera/GI-2632">GI-2632</a> km 30</th><td class=num>2</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>15,8<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.13486" data-lon="-2.46388" data-n="2" data-nombre="GI-2632 km 31"><th scope="row"><a href="/carretera/GI-2632">GI-2632</a> km 31</th><td class=num>2</td><td class=num>2</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>16,9<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.16019" data-lon="-2.40201" data-n="2" data-nombre="GI-627 km 51"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 51</th><td class=num>2</td><td class=num>3</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>12,8<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.1069" data-lon="-2.43452" data-n="1" data-nombre="AP-1 km 135"><th scope="row"><a href="/carretera/AP-1">AP-1</a> km 135</th><td class=num>1</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>15,8<small>Hospital Mendaro</small></td></tr>
+<tr data-lat="43.11086" data-lon="-2.50072" data-n="1" data-nombre="GI-2639 km 2"><th scope="row"><a href="/carretera/GI-2639">GI-2639</a> km 2</th><td class=num>1</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>12,5<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.11712" data-lon="-2.49569" data-n="1" data-nombre="GI-2639 km 3"><th scope="row"><a href="/carretera/GI-2639">GI-2639</a> km 3</th><td class=num>1</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>13,6<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.1141" data-lon="-2.47044" data-n="1" data-nombre="GI-3360 km 5"><th scope="row"><a href="/carretera/GI-3360">GI-3360</a> km 5</th><td class=num>1</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>18,2<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.13053" data-lon="-2.3708" data-n="1" data-nombre="GI-3750 km 9"><th scope="row"><a href="/carretera/GI-3750">GI-3750</a> km 9</th><td class=num>1</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>23,5<small>Hospital Zumarraga</small></td></tr>
+<tr data-lat="43.12728" data-lon="-2.38966" data-n="1" data-nombre="GI-3750 km 11"><th scope="row"><a href="/carretera/GI-3750">GI-3750</a> km 11</th><td class=num>1</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>22,4<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.08004" data-lon="-2.45247" data-n="1" data-nombre="GI-627 km 39"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 39</th><td class=num>1</td><td class=num>12</td><td class=num>0,81 (0,42-1,42)</td><td>No se distingue</td><td class=num>5,5<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.13801" data-lon="-2.42031" data-n="1" data-nombre="GI-627 km 48"><th scope="row"><a href="/carretera/GI-627">GI-627</a> km 48</th><td class=num>1</td><td class=num>1</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>13,9<small>Hospital Alto Deba</small></td></tr>
+<tr data-lat="43.13287" data-lon="-2.35207" data-n="1" data-nombre="GI-631 km 26"><th scope="row"><a href="/carretera/GI-631">GI-631</a> km 26</th><td class=num>1</td><td class=num>4</td><td class=num>no se calcula con menos de 5 accidentes</td><td>—</td><td class=num>11,6<small>Hospital Zumarraga</small></td></tr>
+</tbody>
+</table>
+</div>
+<p class="nota">El número de accidentes indica dónde se concentran, no qué tramo es más peligroso. La tasa es la de todo el kilómetro, que puede pasar por más de un municipio. Los minutos son en coche y sin tráfico: no son tiempos de ambulancia.</p>
+<h2 id="cambio">¿Ha cambiado?</h2>
+<p>Se registran <strong>menos accidentes que antes</strong>. Desde el 29 de agosto de 2025 hay 0,64 veces los accidentes por día de 2023-2024, comparando los mismos meses (IC95 0,44-0,92). Son 89 accidentes en 681 días y 46 en 485.</p>
+<p class="nota">No dice por qué: puede influir el tiempo, el tráfico, una obra o cómo se registran los accidentes.</p>
+<h2 id="lluvia">Con lluvia</h2>
+<p>Por día con 1 mm de lluvia o más se registran <strong>2,07 veces</strong> los accidentes de un día sin lluvia (IC95 1,39-3,03): 68 con lluvia y 59 sin ella. Es una asociación, no una causa. Lluvia medida hasta el 31 de octubre de 2026.</p>
+<h2 id="tipos">Tipos de accidente</h2>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="tipos">
+<table>
+<thead><tr><th scope="col">Tipo</th><th scope="col" class=num>Accidentes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Alcance</th><td class=num>82</td></tr>
+<tr><th scope="row">Salida</th><td class=num>44</td></tr>
+<tr><th scope="row">Vuelco</th><td class=num>7</td></tr>
+<tr><th scope="row">Atropello</th><td class=num>2</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="horas">A qué horas</h2>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="horas">
+<table>
+<thead><tr><th scope="col">Hora</th><th scope="col" class=num>De lunes a viernes</th><th scope="col" class=num>Fin de semana</th></tr></thead>
+<tbody>
+<tr><th scope="row">De 0 a 6 h</th><td class=num>5</td><td class=num>3</td></tr>
+<tr><th scope="row">De 6 a 12 h</th><td class=num>44</td><td class=num>11</td></tr>
+<tr><th scope="row">De 12 a 18 h</th><td class=num>37</td><td class=num>9</td></tr>
+<tr><th scope="row">De 18 a 24 h</th><td class=num>19</td><td class=num>7</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="poblacion">Población mayor y hospital</h2>
+<p>El <strong>13,2 %</strong> de la población tiene 75 años o más, y entre las mujeres el 15,6 % (2025). La mediana de los municipios de Gipuzkoa con accidentes registrados es el 10,8 %. Desde los kilómetros con accidentes del municipio hay una mediana de <strong>13,1 minutos</strong> en coche al hospital más cercano.</p>
+<p class="nota">Población: Udalmap, Gobierno Vasco.</p>
+<p class="nota">Solo cuenta los accidentes de carretera que recoge el registro de incidencias de la <a href="https://api.euskadi.eus/traffic/v1.0/incidences">API de tráfico de Open Data Euskadi</a>: no están los de las calles ni los de algunas vías, como la AP-8, la GI-20 o la A-15. Lee <a href="/#t-metodo">el método y los límites</a>.</p>
+</main>
+<footer class="pie">
+  <div class="ancho">
+    <p>Datos actualizados el 31 de diciembre de 2026, con accidentes hasta el 30 de diciembre de 2026. Fuentes: Open Data Euskadi,
+      Gipuzkoa Irekia y © colaboradores de OpenStreetMap.</p>
+    <p>© 2026 GIE Labs. Textos y datos elaborados con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, salvo los minutos al hospital,
+      que derivan de OpenStreetMap y van con licencia ODbL 1.0.</p>
+  </div>
+</footer>
+<script src="/leaflet/leaflet.js"></script>
+<script type="module" src="/ficha.js?v=fdeb1610"></script>
+</body>
+</html>

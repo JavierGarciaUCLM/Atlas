@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import analisis
 import sitio
 from scipy.stats import chi2
 
@@ -63,7 +64,9 @@ def generar():
         "poisson": poisson, "lluvia": lluvia,
         "lluvia_bandas": {"todas": r2(_lluvia_bandas()), "N-1": r2(_lluvia_bandas("N-1"))},
         "lluvia_causas": r2(_lluvia_causas()), "corredores": r2(_corredores()),
-        "horas": [[int(v) for v in fila] for fila in horas.values], "cruces": _cruces(), "victimas": victimas()}
+        "horas": [[int(v) for v in fila] for fila in horas.values], "cruces": _cruces(), "victimas": victimas(),
+        "evolucion": analisis.evolucion(), "personas": analisis.personas(),
+        "municipios_ficha": [{**m, "pagina": f"/municipio/{sitio.direccion(m['nombre'])}"} for m in analisis.municipios().values()]}
 
 
 if __name__ == "__main__":

@@ -1,12 +1,15 @@
 """Comprueba las páginas por carretera, los datos abiertos y los enlaces de web/. No usa red ni ningún LLM.
 Necesita jsonschema (pip install jsonschema). Uso: python pruebas_sitio.py"""
 import json, re, sys
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import unquote
+from xml.etree import ElementTree
 
+import pandas as pd
 from jsonschema import Draft202012Validator
 
-import sitio, tools
+import analisis, sitio, tools
 
 sys.stdout.reconfigure(encoding="utf-8")
 WEB, fallos = Path("web"), []
@@ -21,7 +24,7 @@ def ok(nombre, condicion, detalle=""):
 leer = lambda r: (WEB / r).read_text(encoding="utf-8")
 s = sitio.generar()
 viejos = [r for r, t in s.items() if not (WEB / r).is_file() or leer(r) != t]
-sobran = [f.name for c in ("carretera", "v1/carreteras") for f in (WEB / c).glob("*") if f"{c}/{f.name}" not in s]
+sobran = [f.name for c in ("carretera", "municipio", "v1/carreteras") for f in (WEB / c).glob("*") if f"{c}/{f.name}" not in s]
 ok("Ficheros generados al día", not viejos and not sobran, f"{len(s)} ficheros; {(viejos + sobran)[:3]}")
 
 # Las cifras son las del registro y las de la tabla de tramos que se descarga
@@ -77,6 +80,29 @@ ok("Vista previa al compartir", all('property="og:image"' in x and 'rel="canonic
 doc = s["documentacion-api.html"]
 ok("Documentación de la API: todas las direcciones", all(f'data-ruta="{r}"' in doc for r in api["paths"]))
 ok("Estilos con versión en todas las páginas", all("estilo.css?v=" in x for x in html.values()))
+# Municipios, novedades, evolución y personas
+muni = {r: x for r, x in s.items() if r.startswith("municipio/")}
+ok("Una página por municipio con accidentes", len(muni) == a.cityTown.nunique() and sum(m["accidentes"] for m in analisis.municipios().values()) == a.cityTown.notna().sum(), f"{len(muni)}")
+nov = analisis.novedades()["semanas"]
+ok("Novedades: semanas completas y seguidas", all(date.fromisoformat(x["desde"]).weekday() == 0 and (date.fromisoformat(x["hasta"]) - date.fromisoformat(x["desde"])).days == 6 for x in nov)
+   and all(date.fromisoformat(x["desde"]) - date.fromisoformat(y["hasta"]) == timedelta(days=1) for x, y in zip(nov, nov[1:])) and nov[0]["hasta"] <= tools.FIN)
+ok("Novedades: accidentes de cada semana", all(x["accidentes"] == ((a.fecha >= x["desde"]) & (a.fecha <= x["hasta"])).sum() for x in nov))
+canal = ElementTree.fromstring(s["novedades.xml"])
+ok("Canal de novedades: XML válido con una entrada por semana", len(canal.findall("{http://www.w3.org/2005/Atom}entry")) == len(nov))
+# la razón de la N-1, vuelta a calcular de otra manera
+dias = [str(f)[:10] for f in pd.date_range(tools.PERIODOS[0][0], tools.FIN) if tools._observado(pd.Series([str(f)[:10]])).iloc[0]]
+n1, corte = a[a.road == "N-1"].fecha.tolist(), tools.PERIODOS[-1][0]
+num = den = 0
+for mes in {f[5:7] for f in dias}:
+    d0, d1 = (sum(f[5:7] == mes and (f >= corte) == p for f in dias) for p in (False, True))
+    n0, n1m = (sum(f[5:7] == mes and (f >= corte) == p for f in n1) for p in (False, True))
+    num += n1m * d0 / (d0 + d1)
+    den += n0 * d1 / (d0 + d1)
+c = next(x for x in analisis.evolucion()["carreteras"] if x["road"] == "N-1")
+ok("Evolución de la N-1, por otro camino", abs(num / den - c["razon"]) < .006 and c["ic"][0] <= c["razon"] <= c["ic"][1] and c["antes"] + c["ahora"] == len(n1), f"{num / den:.3f}")
+ok("Evolución: el resultado concuerda con el intervalo", all((x["sentido"] == "igual") == (x["ic"][0] <= 1 <= x["ic"][1]) for k in ("carreteras", "tramos") for x in analisis.evolucion()[k]))
+p = analisis.personas()
+ok("Personas: sexo y tipo suman lo mismo", sum(x["implicadas"] for x in p["sexo"]) == sum(x["implicadas"] for x in p["persona"]), f"{sum(x['implicadas'] for x in p['sexo'])}")
 ok("Icono en todas las páginas", all('href="/icono.svg"' in x for x in html.values()))
 # en la documentación, /{carretera}.json es la forma de escribir la dirección
 ok("Ningún valor sin rellenar", not [p for p, x in html.items() if re.search(r"\bnan\b|\bNone\b|\binf\b|\{[a-z_]+\}", x if p != "documentacion-api.html" else x.replace("/{carretera}.json", ""))])
