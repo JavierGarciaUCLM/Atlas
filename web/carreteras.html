@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
-<link rel="stylesheet" href="/estilo.css?v=020486c3">
+<link rel="stylesheet" href="/estilo.css?v=461d51f3">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -42,6 +42,7 @@
   </ul>
 </nav>
 <main class="ancho" id="contenido" tabindex="-1">
+<div id="buscador" hidden><label class="suelto">Busca una carretera <input type="search" id="buscar" placeholder="Por ejemplo: GI-631" autocomplete="off"></label><p class="nota" id="encontrados" role="status"></p></div>
 <h2 id="registro">Con accidentes en el registro</h2>
 <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="registro">
 <table>
@@ -187,5 +188,6 @@
       que derivan de OpenStreetMap y van con licencia ODbL 1.0.</p>
   </div>
 </footer>
+<script type="module" src="/lista.js?v=924050f8"></script>
 </body>
 </html>

@@ -72,6 +72,10 @@ for pagina, texto in html.items():
             if f'id="{ancla}"' not in html[otra]:
                 rotos.append(f"{pagina}: {destino}")
 ok("Enlaces internos y anclas", not rotos, f"{len(html)} páginas; {rotos[:3]}")
+desvios = [x.split() for x in leer("_redirects").splitlines()]
+sueltos = [r for r, x in s.items() if r.endswith(".html") and r != "documentacion-api.html" and "\\n" in x]
+ok("Sin saltos de línea escritos como texto", not sueltos, f"{sueltos[:3]}")
+ok("Direcciones que redirigen", desvios and all(existe(b) and not (WEB / (a.strip("/") + ".html")).exists() for a, b, _ in desvios), f"{len(desvios)}")
 ok("Mapa del sitio", all(existe(u.removeprefix(sitio.SITIO)) for u in re.findall("<loc>(.*?)</loc>", s["sitemap.xml"])))
 ok("Sin estilos ni código dentro del HTML", not [p for p, x in html.items() if re.search(r"<style| style=|<script(?! src| type=\"module\" src)| on[a-z]+=", x)])
 titulos = [re.search("<title>(.*?)</title>", x)[1] for x in html.values()]

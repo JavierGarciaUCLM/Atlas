@@ -219,7 +219,7 @@ def con_version(texto):
     def poner(m):
         contenido = (WEB / m[2]).read_text(encoding="utf-8")
         return f'{m[1]}{m[2]}?v={hashlib.sha256(contenido.encode()).hexdigest()[:8]}"'
-    return re.sub(r'((?:href|src)="/?)(estilo\.css|app\.js|documentacion-api\.js|ficha\.js)(?:\?v=\w+)?"', poner, texto)
+    return re.sub(r'((?:href|src)="/?)(estilo\.css|app\.js|documentacion-api\.js|ficha\.js|lista\.js)(?:\?v=\w+)?"', poner, texto)
 
 
 def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada, programa="", cabeza=""):
@@ -491,6 +491,15 @@ def paginas_novedades():
     return html, canal
 
 
+def buscador(etiqueta, ejemplo):
+    """Filtra las tablas de la página según se escribe (lista.js). Sin JavaScript no aparece y queda la lista entera."""
+    return (f'<div id="buscador" hidden><label class="suelto">{etiqueta} <input type="search" id="buscar" placeholder="Por ejemplo: {ejemplo}" autocomplete="off"></label>'
+            '<p class="nota" id="encontrados" role="status"></p></div>\n')
+
+
+CON_BUSCADOR = {"programa": '<script type="module" src="/lista.js"></script>\n'}
+
+
 def pagina_solo_anuario(road):
     v = tools._victimas()
     n = int(v[v.road == road].accidentes_victimas.sum())
@@ -599,13 +608,13 @@ def generar():
     enlace = lambda r: f'<a href="/carretera/{r}">{r}</a>'
     s["carreteras.html"] = pagina(
         "/carreteras", "Todas las carreteras · ATLAS", "Accidentes registrados en cada carretera de Gipuzkoa, con una página para cada una.",
-        tabla("registro", "Con accidentes en el registro", [("Carretera", 0), ("Accidentes registrados", 1), ("Kilómetros con accidentes", 1)],
+        buscador("Busca una carretera", "GI-631") + tabla("registro", "Con accidentes en el registro", [("Carretera", 0), ("Accidentes registrados", 1), ("Kilómetros con accidentes", 1)],
               [[enlace(r), num(fichas[r]["accidentes"]), num(len(por[r]))] for r in orden])
         + '\n<p class="nota">Una carretera larga o con mucho tráfico tiene más accidentes sin ser por eso más peligrosa.</p>\n'
         + tabla("anuario", "Solo en el anuario oficial", [("Carretera", 0), (f"Accidentes con víctimas, {tools._victimas().anio.min()}-{tools._victimas().anio.max()}", 1)],
                 [[enlace(r), num(int(v[r]))] for r in sorted(solo_anuario, key=lambda r: (-v[r], r))])
         + '\n<p class="nota">El registro de incidencias no cubre estas carreteras. Las dos columnas de accidentes vienen de fuentes distintas y no se pueden comparar.</p>',
-        "Carretera a carretera", f"{len(por) + len(solo_anuario)} carreteras de Gipuzkoa, cada una con su página.")
+        "Carretera a carretera", f"{len(por) + len(solo_anuario)} carreteras de Gipuzkoa, cada una con su página.", **CON_BUSCADOR)
     s["documentacion-api.html"] = pagina_api(orden)
     a, muni = tools._accidentes(), analisis.municipios()
     por_tramo = {(t["carretera"], t["km"]): t for t in ts}
@@ -613,12 +622,12 @@ def generar():
     lista = sorted(muni.values(), key=lambda m: direccion(m["nombre"]))
     s["municipios.html"] = pagina(
         "/municipios", "Todos los municipios · ATLAS", "Accidentes de carretera registrados en cada municipio de Gipuzkoa, con una página para cada uno, lista para imprimir.",
-        tabla("lista", "Municipios", [("Municipio", 0), ("Accidentes registrados", 1), ("Minutos al hospital (mediana)", 1), ("Población de 75 años o más", 1)],
+        buscador("Busca tu municipio", "Tolosa") + tabla("lista", "Municipios", [("Municipio", 0), ("Accidentes registrados", 1), ("Minutos al hospital (mediana)", 1), ("Población de 75 años o más", 1)],
               [[f'<a href="/municipio/{direccion(m["nombre"])}">{escape(m["nombre"])}</a>', num(m["accidentes"]), num(m["min"], 1),
                 "sin dato" if m["mayores_75"] is None else f'{num(m["mayores_75"], 1)} %'] for m in lista])
-        + '\\n<p class="nota">Un municipio con más carretera o más tráfico tiene más accidentes sin ser por eso más peligroso. Solo salen los que tienen algún accidente en el registro. '
+        + '\n<p class="nota">Un municipio con más carretera o más tráfico tiene más accidentes sin ser por eso más peligroso. Solo salen los que tienen algún accidente en el registro. '
           "Los minutos son en coche, sin tráfico, desde los kilómetros con accidentes del municipio.</p>",
-        "Municipio a municipio", f"{len(lista)} municipios de Gipuzkoa, cada uno con su página para consultar o imprimir.")
+        "Municipio a municipio", f"{len(lista)} municipios de Gipuzkoa, cada uno con su página para consultar o imprimir.", **CON_BUSCADOR)
     s["novedades.html"], s["novedades.xml"] = paginas_novedades()
     s |= {f: (WEB / f).read_text(encoding="utf-8") for f in A_MANO}
     rutas = ["/", "/carreteras", "/municipios", "/novedades", "/datos-abiertos", "/documentacion-api"] + [f"/municipio/{direccion(m['nombre'])}" for m in lista] + [f"/carretera/{r}" for r in sorted(list(por) + solo_anuario)]

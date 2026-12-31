@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
-<link rel="stylesheet" href="/estilo.css?v=020486c3">
+<link rel="stylesheet" href="/estilo.css?v=461d51f3">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -42,6 +42,7 @@
   </ul>
 </nav>
 <main class="ancho" id="contenido" tabindex="-1">
+<div id="buscador" hidden><label class="suelto">Busca tu municipio <input type="search" id="buscar" placeholder="Por ejemplo: Tolosa" autocomplete="off"></label><p class="nota" id="encontrados" role="status"></p></div>
 <h2 id="lista">Municipios</h2>
 <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="lista">
 <table>
@@ -132,7 +133,8 @@
 <tr><th scope="row"><a href="/municipio/zumarraga">Zumarraga</a></th><td class=num>36</td><td class=num>8,7</td><td class=num>14,1 %</td></tr>
 </tbody>
 </table>
-</div>\n<p class="nota">Un municipio con más carretera o más tráfico tiene más accidentes sin ser por eso más peligroso. Solo salen los que tienen algún accidente en el registro. Los minutos son en coche, sin tráfico, desde los kilómetros con accidentes del municipio.</p>
+</div>
+<p class="nota">Un municipio con más carretera o más tráfico tiene más accidentes sin ser por eso más peligroso. Solo salen los que tienen algún accidente en el registro. Los minutos son en coche, sin tráfico, desde los kilómetros con accidentes del municipio.</p>
 </main>
 <footer class="pie">
   <div class="ancho">
@@ -142,5 +144,6 @@
       que derivan de OpenStreetMap y van con licencia ODbL 1.0.</p>
   </div>
 </footer>
+<script type="module" src="/lista.js?v=924050f8"></script>
 </body>
 </html>

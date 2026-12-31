@@ -14,7 +14,7 @@ from typing import Annotated
 from langgraph.errors import GraphRecursionError
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 from starlette.applications import Starlette
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, RedirectResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -137,5 +137,6 @@ class Web(StaticFiles):
 rutas = [Route("/api/estado", estado, methods=["GET"]), Route("/api/chat", chat, methods=["POST"])]
 WEB = Path(__file__).parent / "web"
 if WEB.is_dir():  # en local se sirve también la página; en el contenedor solo existe la API
+    rutas += [Route(a, lambda r, b=b: RedirectResponse(b, 301)) for a, b in (x.split()[:2] for x in (WEB / "_redirects").read_text().splitlines())]
     rutas.append(Mount("/", Web(directory=WEB, html=True)))
 app = Starlette(routes=rutas)
