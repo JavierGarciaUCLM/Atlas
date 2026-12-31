@@ -46,6 +46,9 @@
   "dcat:endpointDescription": {
    "@id": "https://atlas.javiergarciatercero.es/v1/openapi.json"
   },
+  "foaf:page": {
+   "@id": "https://atlas.javiergarciatercero.es/documentacion-api"
+  },
   "dct:license": {
    "@id": "https://creativecommons.org/licenses/by/4.0/"
   },

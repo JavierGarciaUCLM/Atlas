@@ -81,6 +81,29 @@ def geojson(ts):
          "properties": {"carretera": t["carretera"], **{k: v for k, v in publico(t).items() if k not in ("latitud", "longitud")}}} for t in ts]}
 
 
+# Explicación de cada campo que no la lleva ya en su esquema
+CAMPOS = {
+    "actualizado": "Fecha de la última actualización.", "dias_observados": "Días con registro, sin contar los huecos de la fuente.",
+    "licencia": "Licencia de estos datos.", "atribucion": "Cómo citarlos.", "carretera": "Nombre de la carretera.",
+    "carreteras": "Una entrada por carretera, de más a menos accidentes.", "accidentes": "Accidentes registrados en todo el periodo.",
+    "datos": "Dirección de los datos de esa carretera.", "pagina": "Dirección de su página en ATLAS.",
+    "por_anio": "Accidentes de cada año. Los años no cubren los mismos meses.", "por_tipo": "Accidentes de cada tipo.",
+    "razon": "Accidentes por día con lluvia, divididos entre los de un día sin lluvia.",
+    "accidentes_con_lluvia": "Accidentes en días con 1 mm o más.", "accidentes_sin_lluvia": "Accidentes en el resto de días.",
+    "latitud": "Latitud, en grados (WGS 84).", "longitud": "Longitud, en grados (WGS 84).",
+    "type": "Tipo de objeto GeoJSON.", "features": "Una entrada por tramo de 1 km.", "id": "Carretera y km, por ejemplo N-1_445.",
+    "geometry": "Posición del tramo.", "coordinates": "Longitud y latitud, en ese orden (WGS 84).", "properties": "Datos del tramo."}
+
+
+def describir(esquema):
+    for nombre, p in esquema.get("properties", {}).items():
+        if "description" not in p:
+            p["description"] = ("Un tramo de 1 km por entrada." if p.get("type") == "array" else "Número de tramos de 1 km con accidentes.") \
+                if nombre == "tramos" else CAMPOS[nombre]
+        describir(p)
+        describir(p.get("items", {}))
+
+
 def openapi():
     nulo = lambda tipo, **k: {"type": [tipo, "null"], **k}
     ic = {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "Intervalo de confianza del 95 %: límite inferior y superior."}
@@ -98,7 +121,7 @@ def openapi():
     contadores = {"type": "object", "additionalProperties": {"type": "integer"}}
     ref = lambda n: {"$ref": f"#/components/schemas/{n}"}
     ok = lambda n, tipo="application/json": {"200": {"description": "Correcto", "content": {tipo: {"schema": ref(n)}}}}
-    return {
+    api = {
         "openapi": "3.1.0",
         "info": {"title": "Datos abiertos de ATLAS", "version": "1.0.0", "license": {"name": "CC BY 4.0", "url": CC},
                  "description": "Accidentes registrados en las carreteras de Gipuzkoa por tramo de 1 km, con el tráfico y la tasa. Son ficheros "
@@ -126,6 +149,10 @@ def openapi():
                 "type": {"const": "Feature"}, "id": {"type": "string"},
                 "geometry": obj({"type": {"const": "Point"}, "coordinates": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}}),
                 "properties": obj({"carretera": {"type": "string"}, **tramo})}))})}}}
+    api = json.loads(json.dumps(api))   # copia: varios esquemas comparten trozos
+    for e in api["components"]["schemas"].values():
+        describir(e)
+    return api
 
 
 def dcat():
@@ -157,7 +184,7 @@ def dcat():
         "dct:publisher": {"@type": "foaf:Agent", "@id": f"{SITIO}/#gie-labs", "foaf:name": "GIE Labs"}, "foaf:homepage": {"@id": f"{SITIO}/"},
         "dct:license": {"@id": CC}, "dct:language": {"@id": f"{ue}language/SPA"}, "dct:modified": fecha(PERIODO["actualizado"]),
         "dcat:service": {"@type": "dcat:DataService", "@id": f"{SITIO}/v1/openapi.json", "dct:title": es("API de datos de ATLAS"),
-                         "dcat:endpointURL": {"@id": f"{SITIO}/v1/"}, "dcat:endpointDescription": {"@id": f"{SITIO}/v1/openapi.json"},
+                         "dcat:endpointURL": {"@id": f"{SITIO}/v1/"}, "dcat:endpointDescription": {"@id": f"{SITIO}/v1/openapi.json"}, "foaf:page": {"@id": f"{SITIO}/documentacion-api"},
                          "dct:license": {"@id": CC}, "dcat:servesDataset": [{"@id": f"{SITIO}/datos-abiertos#tramos"}]},
         "dcat:dataset": [
             conjunto("tramos", "Tramos de 1 km: accidentes, tráfico y tasa",
@@ -181,7 +208,7 @@ def dcat():
 
 # ---------- páginas ----------
 
-def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada):
+def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada, programa=""):
     t, d = escape(titulo), escape(descripcion)
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -235,7 +262,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada):
       que derivan de OpenStreetMap y van con licencia ODbL 1.0.</p>
   </div>
 </footer>
-</body>
+{programa}</body>
 </html>
 """
 
@@ -327,6 +354,80 @@ def pagina_solo_anuario(road):
                   f"Accidentes en la {road}", f"<strong>{num(n)} accidentes con víctimas</strong> de {v.anio.min()} a {v.anio.max()}.")
 
 
+TIPOS = {"integer": "entero", "number": "número", "string": "texto", "array": "lista", "object": "objeto"}
+
+
+def campos(esquema, prefijo=""):
+    """Los campos de un esquema en filas (nombre, tipo, explicación), con los de dentro a continuación."""
+    for nombre, p in esquema.get("properties", {}).items():
+        tipos = p.get("type", "string")
+        tipos = [tipos] if isinstance(tipos, str) else tipos
+        tipo = TIPOS[tipos[0]] + (" o null" if "null" in tipos else "")
+        valores = [v for v in p.get("enum", []) if v] or ([p["const"]] if "const" in p else [])
+        texto = escape(p["description"]) + (" Valores: " + ", ".join(f"<code>{v}</code>" for v in valores) + "." if valores else "")
+        yield f"<code>{prefijo}{nombre}</code>", tipo, texto
+        yield from campos(p, f"{prefijo}{nombre}.")
+        yield from campos(p.get("items", {}), f"{prefijo}{nombre}[].")
+
+
+def pagina_api(carreteras):
+    """La documentación de la API, escrita a partir de openapi.json, con un botón para probar cada dirección."""
+    api, partes = openapi(), []
+    for i, (ruta, metodo) in enumerate(api["paths"].items()):
+        op = metodo["get"]
+        ident, params = op["operationId"], op.get("parameters", [])
+        esquema = next(iter(op["responses"]["200"]["content"].values()))["schema"]["$ref"].rsplit("/", 1)[1]
+        ejemplo = ruta
+        for x in params:
+            ejemplo = ejemplo.replace("{" + x["name"] + "}", x["example"])
+        url = f'<span class="url">{SITIO}{ejemplo}</span>'
+        control = "".join(
+            f'<label class="suelto">Carretera <select class="parametro" name="{x["name"]}">'
+            + "".join(f'<option{" selected" if c == x["example"] else ""}>{c}</option>' for c in carreteras) + "</select></label>" for x in params)
+        codigos = [("Terminal", f"curl {url}"), ("Python", f'import requests\ndatos = requests.get("{url}").json()'),
+                   ("JavaScript", f'const datos = await (await fetch("{url}")).json();')]
+        filas = "\n".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in campos(api["components"]["schemas"][esquema]))
+        partes.append(f"""<details class="operacion" data-ruta="{ruta}"{" open" if not i else ""}>
+<summary><span class="metodo">GET</span> <code>{ruta}</code> <span class="operacion-texto">{escape(op["summary"])}</span></summary>
+<div class="operacion-cuerpo">
+{control}
+<p class="acciones"><button type="button" class="boton boton-principal probar" hidden>Probar</button>
+  <a class="boton abrir" href="{ejemplo}">Abrir la respuesta</a></p>
+<div class="respuesta" hidden>
+<p class="respuesta-estado" role="status"></p>
+<pre tabindex="0" role="region" aria-label="Respuesta de {ruta}"></pre>
+</div>
+<h3>Cómo llamarla</h3>
+{"".join(f'<p class="codigo-titulo">{n}</p><pre tabindex="0" role="region" aria-label="Ejemplo en {n} de {ident}"><code>{c}</code></pre>' for n, c in codigos)}
+<h3 id="campos-{ident}">Qué devuelve</h3>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="campos-{ident}">
+<table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Tipo</th><th scope="col">Qué es</th></tr></thead>
+<tbody>
+{filas}
+</tbody>
+</table>
+</div>
+</div>
+</details>""")
+    cuerpo = f"""<h2 id="direcciones">Direcciones</h2>
+<p>Pulsa una para ver qué devuelve y probarla aquí mismo.</p>
+{chr(10).join(partes)}
+<h2 id="uso">Antes de usarla</h2>
+<ul>
+<li>No hace falta clave ni registro, y se puede leer desde cualquier web. Solo hay consultas: nada se puede modificar.</li>
+<li>Los datos se actualizan cada semana, así que basta con pedirlos una vez al día como mucho.</li>
+<li><code>null</code> quiere decir que no hay dato o que no se puede calcular, no que valga cero.</li>
+<li>Una dirección que no existe devuelve un error 404. Los nombres de carretera van en mayúsculas.</li>
+<li>Licencia <a href="{CC}deed.es">CC BY 4.0</a>, citando «ATLAS (GIE Labs), con datos de Open Data Euskadi y Gipuzkoa Irekia».</li>
+<li>La descripción completa está en <a href="/v1/openapi.json">openapi.json</a>, en el estándar OpenAPI 3.1, para programas como Swagger o Postman.</li>
+</ul>"""
+    return pagina("/documentacion-api", "Documentación de la API · ATLAS",
+                  "API abierta de accidentes en las carreteras de Gipuzkoa: direcciones, campos, ejemplos de código y un botón para probarla. Sin clave.",
+                  cuerpo, "API de ATLAS", "Accidentes, tráfico y tasa por tramo de 1 km, en JSON. Sin clave ni registro.",
+                  '<script type="module" src="/documentacion-api.js"></script>\n')
+
+
 def generar():
     """Todos los ficheros del sitio que se calculan: {ruta dentro de web/: texto}."""
     ts, js = tramos(), lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
@@ -356,7 +457,8 @@ def generar():
                 [[enlace(r), num(int(v[r]))] for r in sorted(solo_anuario, key=lambda r: (-v[r], r))])
         + '\n<p class="nota">El registro de incidencias no cubre estas carreteras. Las dos columnas de accidentes vienen de fuentes distintas y no se pueden comparar.</p>',
         "Carretera a carretera", f"{len(por) + len(solo_anuario)} carreteras de Gipuzkoa, cada una con su página.")
-    rutas = ["/", "/carreteras", "/datos-abiertos"] + [f"/carretera/{r}" for r in sorted(list(por) + solo_anuario)]
+    s["documentacion-api.html"] = pagina_api(orden)
+    rutas = ["/", "/carreteras", "/datos-abiertos", "/documentacion-api"] + [f"/carretera/{r}" for r in sorted(list(por) + solo_anuario)]
     s["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                         + "".join(f"<url><loc>{SITIO}{r}</loc><lastmod>{PERIODO['actualizado']}</lastmod></url>\n" for r in rutas) + "</urlset>\n")
     return s

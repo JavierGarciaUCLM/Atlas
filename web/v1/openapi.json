@@ -110,18 +110,22 @@
       "description": "Fechas con registro en la fuente."
      },
      "dias_observados": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Días con registro, sin contar los huecos de la fuente."
      },
      "actualizado": {
       "type": "string",
-      "format": "date"
+      "format": "date",
+      "description": "Fecha de la última actualización."
      },
      "licencia": {
       "type": "string",
-      "format": "uri"
+      "format": "uri",
+      "description": "Licencia de estos datos."
      },
      "atribucion": {
-      "type": "string"
+      "type": "string",
+      "description": "Cómo citarlos."
      },
      "carreteras": {
       "type": "array",
@@ -136,24 +140,30 @@
        ],
        "properties": {
         "carretera": {
-         "type": "string"
+         "type": "string",
+         "description": "Nombre de la carretera."
         },
         "accidentes": {
-         "type": "integer"
+         "type": "integer",
+         "description": "Accidentes registrados en todo el periodo."
         },
         "tramos": {
-         "type": "integer"
+         "type": "integer",
+         "description": "Número de tramos de 1 km con accidentes."
         },
         "datos": {
          "type": "string",
-         "format": "uri"
+         "format": "uri",
+         "description": "Dirección de los datos de esa carretera."
         },
         "pagina": {
          "type": "string",
-         "format": "uri"
+         "format": "uri",
+         "description": "Dirección de su página en ATLAS."
         }
        }
-      }
+      },
+      "description": "Una entrada por carretera, de más a menos accidentes."
      }
     }
    },
@@ -174,7 +184,8 @@
     ],
     "properties": {
      "carretera": {
-      "type": "string"
+      "type": "string",
+      "description": "Nombre de la carretera."
      },
      "periodos": {
       "type": "array",
@@ -188,33 +199,40 @@
       "description": "Fechas con registro en la fuente."
      },
      "dias_observados": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Días con registro, sin contar los huecos de la fuente."
      },
      "actualizado": {
       "type": "string",
-      "format": "date"
+      "format": "date",
+      "description": "Fecha de la última actualización."
      },
      "licencia": {
       "type": "string",
-      "format": "uri"
+      "format": "uri",
+      "description": "Licencia de estos datos."
      },
      "atribucion": {
-      "type": "string"
+      "type": "string",
+      "description": "Cómo citarlos."
      },
      "accidentes": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Accidentes registrados en todo el periodo."
      },
      "por_anio": {
       "type": "object",
       "additionalProperties": {
        "type": "integer"
-      }
+      },
+      "description": "Accidentes de cada año. Los años no cubren los mismos meses."
      },
      "por_tipo": {
       "type": "object",
       "additionalProperties": {
        "type": "integer"
-      }
+      },
+      "description": "Accidentes de cada tipo."
      },
      "lluvia": {
       "type": [
@@ -224,7 +242,8 @@
       "description": "Veces más accidentes por día con 1 mm o más que sin lluvia. Asociación, no causa. null con menos de 40 accidentes.",
       "properties": {
        "razon": {
-        "type": "number"
+        "type": "number",
+        "description": "Accidentes por día con lluvia, divididos entre los de un día sin lluvia."
        },
        "ic95": {
         "type": [
@@ -239,10 +258,12 @@
         "description": "Intervalo de confianza del 95 %: límite inferior y superior."
        },
        "accidentes_con_lluvia": {
-        "type": "integer"
+        "type": "integer",
+        "description": "Accidentes en días con 1 mm o más."
        },
        "accidentes_sin_lluvia": {
-        "type": "integer"
+        "type": "integer",
+        "description": "Accidentes en el resto de días."
        }
       }
      },
@@ -274,7 +295,8 @@
          "description": "Municipio más frecuente en los accidentes del tramo."
         },
         "accidentes": {
-         "type": "integer"
+         "type": "integer",
+         "description": "Accidentes registrados en todo el periodo."
         },
         "vehiculos_dia": {
          "type": [
@@ -316,13 +338,16 @@
          "description": "El intervalo de la tasa frente a la tasa conjunta de las vías con tráfico parecido."
         },
         "latitud": {
-         "type": "number"
+         "type": "number",
+         "description": "Latitud, en grados (WGS 84)."
         },
         "longitud": {
-         "type": "number"
+         "type": "number",
+         "description": "Longitud, en grados (WGS 84)."
         }
        }
-      }
+      },
+      "description": "Un tramo de 1 km por entrada."
      }
     }
    },
@@ -339,7 +364,8 @@
     ],
     "properties": {
      "type": {
-      "const": "FeatureCollection"
+      "const": "FeatureCollection",
+      "description": "Tipo de objeto GeoJSON."
      },
      "periodos": {
       "type": "array",
@@ -353,18 +379,22 @@
       "description": "Fechas con registro en la fuente."
      },
      "dias_observados": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Días con registro, sin contar los huecos de la fuente."
      },
      "actualizado": {
       "type": "string",
-      "format": "date"
+      "format": "date",
+      "description": "Fecha de la última actualización."
      },
      "licencia": {
       "type": "string",
-      "format": "uri"
+      "format": "uri",
+      "description": "Licencia de estos datos."
      },
      "atribucion": {
-      "type": "string"
+      "type": "string",
+      "description": "Cómo citarlos."
      },
      "features": {
       "type": "array",
@@ -378,10 +408,12 @@
        ],
        "properties": {
         "type": {
-         "const": "Feature"
+         "const": "Feature",
+         "description": "Tipo de objeto GeoJSON."
         },
         "id": {
-         "type": "string"
+         "type": "string",
+         "description": "Carretera y km, por ejemplo N-1_445."
         },
         "geometry": {
          "type": "object",
@@ -391,7 +423,8 @@
          ],
          "properties": {
           "type": {
-           "const": "Point"
+           "const": "Point",
+           "description": "Tipo de objeto GeoJSON."
           },
           "coordinates": {
            "type": "array",
@@ -399,9 +432,11 @@
             "type": "number"
            },
            "minItems": 2,
-           "maxItems": 2
+           "maxItems": 2,
+           "description": "Longitud y latitud, en ese orden (WGS 84)."
           }
-         }
+         },
+         "description": "Posición del tramo."
         },
         "properties": {
          "type": "object",
@@ -417,7 +452,8 @@
          ],
          "properties": {
           "carretera": {
-           "type": "string"
+           "type": "string",
+           "description": "Nombre de la carretera."
           },
           "km": {
            "type": "integer",
@@ -431,7 +467,8 @@
            "description": "Municipio más frecuente en los accidentes del tramo."
           },
           "accidentes": {
-           "type": "integer"
+           "type": "integer",
+           "description": "Accidentes registrados en todo el periodo."
           },
           "vehiculos_dia": {
            "type": [
@@ -472,10 +509,12 @@
            ],
            "description": "El intervalo de la tasa frente a la tasa conjunta de las vías con tráfico parecido."
           }
-         }
+         },
+         "description": "Datos del tramo."
         }
        }
-      }
+      },
+      "description": "Una entrada por tramo de 1 km."
      }
     }
    }

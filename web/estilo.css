@@ -141,12 +141,27 @@ select, input[type=number] {
 a.boton { display: inline-flex; align-items: center; text-decoration: none; }
 #enlace-copiado:empty { display: none; }
 .marca a { color: inherit; font-weight: inherit; text-decoration: none; }
-.indice-corto ul { justify-content: flex-start; gap: 1.75rem; }
+.indice.indice-corto ul { justify-content: flex-start; gap: 1.75rem; }
 .barras { padding: .75rem .5rem .25rem; }
 .barras svg { display: block; }
 .barras rect { fill: var(--oxido); }
 .barras line { stroke: var(--linea); }
 .barras text { fill: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* ---------- documentación de la API ---------- */
+.operacion { border: 2px solid var(--tinta); border-radius: var(--radio); background: var(--ficha); margin: .75rem 0; }
+.operacion summary { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .8rem 1rem; cursor: pointer; }
+.operacion summary::after { content: '+'; margin-left: auto; font-weight: 900; font-size: 1.3rem; line-height: 1; }
+.operacion[open] summary::after { content: '−'; }
+.operacion[open] summary { border-bottom: 2px solid var(--tinta); }
+.operacion summary code { font-weight: 700; overflow-wrap: anywhere; }
+.operacion-texto { color: var(--suave); }
+.metodo { background: var(--oxido); color: #fff; padding: .15rem .55rem; font-size: .8rem; font-weight: 800; font-stretch: 112%; letter-spacing: .06em; }
+.operacion-cuerpo { padding: .5rem 1rem 1rem; }
+.operacion pre { margin: .3rem 0 .8rem; padding: .75rem .9rem; max-height: 24rem; overflow: auto; background: var(--tinta); color: var(--papel); border-radius: var(--radio); font-size: .85rem; line-height: 1.5; }
+.operacion td code, .operacion th code { font-size: .85rem; }
+.codigo-titulo { margin: .6rem 0 0; font-weight: 700; font-size: .9rem; }
+.respuesta-estado { font-weight: 700; margin: .75rem 0 .25rem; }
 
 /* ---------- tablas ---------- */
 .tabla-caja { overflow-x: auto; border: 2px solid var(--tinta); border-radius: var(--radio); margin: .5rem 0; background: var(--ficha); }

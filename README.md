@@ -64,7 +64,7 @@ de referencia no cambien cada semana.
 
 `sitio.py` (lo llama `3_generar_web.py`) escribe en `web/` una página por carretera (`/carretera/N-1`), la lista (`/carreteras`), los
 datos en JSON y GeoJSON (`/v1/`), su descripción OpenAPI 3.1 (`/v1/openapi.json`), el catálogo DCAT (`/catalogo.jsonld`) y el mapa del
-sitio. Son ficheros estáticos: no se editan a mano. La documentación para quien los reutilice está en `/datos-abiertos`. Si cambia un
+sitio. `/documentacion-api` explica la API y permite probarla; sale del mismo OpenAPI. Son ficheros estáticos: no se editan a mano. La documentación para quien los reutilice está en `/datos-abiertos`. Si cambia un
 campo de `/v1/` de forma incompatible, se publica como `/v2/`.
 
 ### Pruebas en cada cambio
