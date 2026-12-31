@@ -312,7 +312,12 @@ def barras(filas):
 MAPA = ('<div id="mapa-ficha" class="mapa-ficha" role="region" aria-label="Mapa de los kilómetros con accidentes. La misma información está en la tabla que sigue." hidden></div>')
 CON_MAPA = {"programa": '<script src="/leaflet/leaflet.js"></script>\n<script type="module" src="/ficha.js"></script>\n',
             "cabeza": '<link rel="stylesheet" href="/leaflet/leaflet.css">\n'}
-IMPRIMIR = '<button type="button" class="boton" id="imprimir" hidden>Imprimir o guardar en PDF</button>'
+def descargar(*cifras):
+    """Botón del informe en PDF (informe.js). cifras: las que abren el informe, como (valor, qué es)."""
+    return f'<button type="button" class="boton" id="descargar" data-cifras="{escape(json.dumps(cifras, ensure_ascii=False))}" hidden>Descargar informe en PDF</button>'
+
+
+
 PARTES = f"{tools.PERIODOS[0][0][:4]}-{tools.PERIODOS[0][1][:4]}"
 
 
@@ -363,8 +368,12 @@ def pagina_carretera(road, f, filas):
     desde = tools.PERIODOS[0][0][:4]
     entrada = (f"<strong>{cuantos(n, 'accidente registrado', 'accidentes registrados')}</strong> desde {desde}, en {cuantos(len(filas), 'kilómetro distinto', 'kilómetros distintos')}."
                + (f" El kilómetro con más accidentes es el <strong>{peor['km']}</strong>, con {peor['accidentes']}." if peor["accidentes"] >= MIN_TASA else ""))
+    unico = peor["accidentes"] >= MIN_TASA and sum(t["accidentes"] == peor["accidentes"] for t in filas) == 1
+    boton = descargar((num(n), f"accidentes registrados desde {desde}" if n > 1 else f"accidente registrado desde {desde}"),
+                      (num(len(filas)), "kilómetros con accidentes" if len(filas) > 1 else "kilómetro con accidentes"),
+                      *([(f"km {peor['km']}", f"donde más se registran: {peor['accidentes']}")] if unico and len(filas) > 1 else []))
     p = [f'<p class="acciones"><a class="boton" href="/?carretera={r}&amp;min=1#t-decisiones">Ver la {r} en el mapa</a> '
-         f'<a class="boton" href="/v1/carreteras/{r}.json">Descargar sus datos (JSON)</a> {IMPRIMIR}</p>', MAPA]
+         f'<a class="boton" href="/v1/carreteras/{r}.json">Descargar sus datos (JSON)</a> {boton}</p>', MAPA]
     if len(filas) > 1:
         p.append('<h2 id="kilometros">Dónde ocurren</h2>\n' + barras(filas))
     corredores = [c for c in tools._corredores() if c["road"] == road]
@@ -412,7 +421,12 @@ def pagina_municipio(m, a, ts):
     vias = a.road.value_counts().sort_index().sort_values(ascending=False, kind="stable")
     desde = tools.PERIODOS[0][0][:4]
     entrada = f"<strong>{cuantos(n, 'accidente registrado', 'accidentes registrados')}</strong> desde {desde} en {cuantos(len(vias), 'carretera', 'carreteras')} del municipio."
-    p = [f'<p class="acciones">{IMPRIMIR} <a class="boton" href="/municipios">Ver otro municipio</a></p>', MAPA]
+    unico = len(por_km) > 1 and por_km.n.iloc[0] >= MIN_TASA and por_km.n.iloc[0] > por_km.n.iloc[1]
+    boton = descargar((num(n), f"accidentes registrados desde {desde}" if n > 1 else f"accidente registrado desde {desde}"),
+                      *([(f"{por_km.road.iloc[0]} km {int(por_km.km.iloc[0])}", f"donde más se registran: {por_km.n.iloc[0]}")] if unico else []),
+                      (f"{num(m['min'], 1)} min", "en coche al hospital más cercano (mediana)"),
+                      *([(f"{num(m['mayores_75'], 1)} %", "de la población tiene 75 años o más")] if m["mayores_75"] is not None else []))
+    p = [f'<p class="acciones">{boton} <a class="boton" href="/municipios">Ver otro municipio</a></p>', MAPA]
     filas, atributos = [], []
     for x in por_km.itertuples():
         t = ts[(x.road, int(x.km))]
@@ -621,13 +635,13 @@ def generar():
     s |= {f"municipio/{direccion(m['nombre'])}.html": pagina_municipio(m, a[a.cityTown == m["nombre"]], por_tramo) for m in muni.values()}
     lista = sorted(muni.values(), key=lambda m: direccion(m["nombre"]))
     s["municipios.html"] = pagina(
-        "/municipios", "Todos los municipios · ATLAS", "Accidentes de carretera registrados en cada municipio de Gipuzkoa, con una página para cada uno, lista para imprimir.",
+        "/municipios", "Todos los municipios · ATLAS", "Accidentes de carretera registrados en cada municipio de Gipuzkoa, con una página para cada uno y su informe en PDF.",
         buscador("Busca tu municipio", "Tolosa") + tabla("lista", "Municipios", [("Municipio", 0), ("Accidentes registrados", 1), ("Minutos al hospital (mediana)", 1), ("Población de 75 años o más", 1)],
               [[f'<a href="/municipio/{direccion(m["nombre"])}">{escape(m["nombre"])}</a>', num(m["accidentes"]), num(m["min"], 1),
                 "sin dato" if m["mayores_75"] is None else f'{num(m["mayores_75"], 1)} %'] for m in lista])
         + '\n<p class="nota">Un municipio con más carretera o más tráfico tiene más accidentes sin ser por eso más peligroso. Solo salen los que tienen algún accidente en el registro. '
           "Los minutos son en coche, sin tráfico, desde los kilómetros con accidentes del municipio.</p>",
-        "Municipio a municipio", f"{len(lista)} municipios de Gipuzkoa, cada uno con su página para consultar o imprimir.", **CON_BUSCADOR)
+        "Municipio a municipio", f"{len(lista)} municipios de Gipuzkoa, cada uno con su página y su informe en PDF.", **CON_BUSCADOR)
     s["novedades.html"], s["novedades.xml"] = paginas_novedades()
     s |= {f: (WEB / f).read_text(encoding="utf-8") for f in A_MANO}
     rutas = ["/", "/carreteras", "/municipios", "/novedades", "/datos-abiertos", "/documentacion-api"] + [f"/municipio/{direccion(m['nombre'])}" for m in lista] + [f"/carretera/{r}" for r in sorted(list(por) + solo_anuario)]

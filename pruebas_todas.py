@@ -4,7 +4,7 @@ import subprocess, sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 PRUEBAS = [[sys.executable, f] for f in ("pruebas.py", "pruebas_servidor.py", "pruebas_datos.py", "pruebas_sitio.py")] + [
-    ["node", f] for f in ("chat/pruebas_limites.mjs", "chat/pruebas_contenedor.mjs", "pruebas_ahora.mjs")]
+    ["node", f] for f in ("chat/pruebas_limites.mjs", "chat/pruebas_contenedor.mjs", "pruebas_ahora.mjs", "pruebas_pdf.mjs")]
 procesos = [(p[1], subprocess.Popen(p, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")) for p in PRUEBAS]
 mal = 0
 for nombre, p in procesos:
