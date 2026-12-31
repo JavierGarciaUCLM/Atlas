@@ -18,6 +18,7 @@ const MENSAJES = {
   limite_minuto: "Has hecho varias preguntas seguidas. Espera un minuto.",
   limite_visitante: "Has llegado al límite de preguntas de hoy. Mañana puedes seguir; el resto de la página funciona igual.",
   limite_diario: "El asistente ha llegado a su límite de preguntas de hoy. El resto de la página funciona igual.",
+  voto: "Esta respuesta ya está valorada o es de otro día.",
   no_disponible: "El asistente no está disponible ahora.",
   modelo: "No he podido completar la respuesta. Inténtalo de nuevo en un momento.",
 };
@@ -49,7 +50,24 @@ async function verificarPersona(token, ip, env) {
   }
 }
 
-async function chat(request, env) {
+// Suma al recuento del día. Si falla, la pregunta sigue su curso.
+async function apuntar(env, suma) {
+  try { await env.LIMITES.getByName("uso").apuntar(suma); } catch (e) { console.error("fallo del recuento:", e.name); }
+}
+
+// «¿Te ha servido?»: solo cuenta con el código que se entregó con una respuesta, y una vez
+async function opinion(request, env) {
+  if (!(request.headers.get("content-type") || "").includes("application/json")) return error("peticion", 415);
+  const texto = await request.text();
+  let cuerpo;
+  try { cuerpo = texto.length <= 200 ? JSON.parse(texto) : null; } catch { cuerpo = null; }
+  if (typeof cuerpo?.voto !== "string" || !/^[0-9a-f-]{36}$/.test(cuerpo.voto) || typeof cuerpo.sirve !== "boolean") return error("peticion", 422);
+  if (!await env.LIMITES.getByName("global").gastarVoto(cuerpo.voto)) return error("voto", 409);
+  await apuntar(env, cuerpo.sirve ? { si: 1 } : { no: 1 });
+  return json({ ok: true });
+}
+
+async function chat(request, env, ctx) {
   if (!activo(env)) return error("no_disponible", 503);
   if (!(request.headers.get("content-type") || "").includes("application/json")) return error("peticion", 415);
   const texto = await request.text();
@@ -72,6 +90,7 @@ async function chat(request, env) {
   };
   const uso = await env.LIMITES.getByName("global").consumir(visitante, limites);
   if (!uso.ok) return error(uso.motivo, 429);
+  ctx.waitUntil(apuntar(env, { preguntas: 1, visitantes: uso.nuevo ? 1 : 0 }));
 
   // Al servidor solo llegan la pregunta y el historial recortado
   const limpio = JSON.stringify({ pregunta: cuerpo.pregunta, historial: (cuerpo.historial || []).slice(-MAX_TURNOS) });
@@ -91,18 +110,28 @@ async function chat(request, env) {
   try { datos = await respuesta.json(); } catch { return error("modelo", 502); }
   if (datos.uso) console.log(JSON.stringify({ evento: "pregunta", estado: respuesta.status, ...datos.uso }));
   delete datos.uso;
+  if (respuesta.ok) {
+    ctx.waitUntil(apuntar(env, { respondidas: 1 }));
+    try {
+      const voto = crypto.randomUUID();
+      await env.LIMITES.getByName("global").abrirVoto(voto);
+      datos.voto = voto;
+    } catch (e) { console.error("fallo del voto:", e.name); }   // sin código, la página no pregunta
+  }
   return json({ ...datos, restantes: uso.restantes }, respuesta.status);
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/estado" && request.method === "GET") {
       return json(activo(env)
         ? { disponible: true, max_pregunta: MAX_PREGUNTA, max_turnos: MAX_TURNOS, verificacion: env.TURNSTILE_SITEKEY }
         : { disponible: false });
     }
-    if (pathname === "/api/chat" && request.method === "POST") return chat(request, env);
+    if (pathname === "/api/chat" && request.method === "POST") return chat(request, env, ctx);
+    if (pathname === "/api/opinion" && request.method === "POST") return opinion(request, env);
+    if (pathname === "/api/uso" && request.method === "GET") return json(await env.LIMITES.getByName("uso").resumen());
     return json({ error: "no_encontrado" }, 404);
   },
 };

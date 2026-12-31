@@ -201,6 +201,226 @@
   },
   {
    "@type": "dcat:Dataset",
+   "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#municipios",
+   "dct:identifier": "municipios",
+   "dct:title": {
+    "@language": "es",
+    "@value": "Accidentes por municipio"
+   },
+   "dct:description": {
+    "@language": "es",
+    "@value": "Accidentes registrados en cada uno de los 88 municipios de Gipuzkoa, con su código INE, por carretera y tipo."
+   },
+   "dcat:keyword": [
+    {
+     "@language": "es",
+     "@value": "accidentes"
+    },
+    {
+     "@language": "es",
+     "@value": "municipios"
+    },
+    {
+     "@language": "es",
+     "@value": "seguridad vial"
+    }
+   ],
+   "dcat:theme": {
+    "@id": "http://publications.europa.eu/resource/authority/data-theme/TRAN"
+   },
+   "dct:publisher": {
+    "@id": "https://atlas.javiergarciatercero.es/#gie-labs"
+   },
+   "dct:language": {
+    "@id": "http://publications.europa.eu/resource/authority/language/SPA"
+   },
+   "dct:spatial": {
+    "@id": "http://data.europa.eu/nuts/code/ES212"
+   },
+   "dct:accrualPeriodicity": {
+    "@id": "http://publications.europa.eu/resource/authority/frequency/WEEKLY"
+   },
+   "dct:temporal": {
+    "@type": "dct:PeriodOfTime",
+    "dcat:startDate": {
+     "@type": "xsd:date",
+     "@value": "2023-01-01"
+    },
+    "dcat:endDate": {
+     "@type": "xsd:date",
+     "@value": "2026-12-30"
+    }
+   },
+   "dct:modified": {
+    "@type": "xsd:date",
+    "@value": "2026-12-31"
+   },
+   "dct:source": [
+    {
+     "@id": "https://api.euskadi.eus/traffic/v1.0/incidences"
+    }
+   ],
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/v1/municipios.json",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Municipios (JSON)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/v1/municipios.json"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/application/json"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/JSON"
+     }
+    },
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/datos/municipios.csv",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Municipios (CSV)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos/municipios.csv"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/text/csv"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/CSV"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#evolucion",
+   "dct:identifier": "evolucion",
+   "dct:title": {
+    "@language": "es",
+    "@value": "Evolución de los accidentes"
+   },
+   "dct:description": {
+    "@language": "es",
+    "@value": "Accidentes por día del periodo más reciente frente al anterior, con su intervalo de confianza, en las carreteras y los tramos con 20 accidentes o más."
+   },
+   "dcat:keyword": [
+    {
+     "@language": "es",
+     "@value": "accidentes"
+    },
+    {
+     "@language": "es",
+     "@value": "evolución"
+    },
+    {
+     "@language": "es",
+     "@value": "seguridad vial"
+    }
+   ],
+   "dcat:theme": {
+    "@id": "http://publications.europa.eu/resource/authority/data-theme/TRAN"
+   },
+   "dct:publisher": {
+    "@id": "https://atlas.javiergarciatercero.es/#gie-labs"
+   },
+   "dct:language": {
+    "@id": "http://publications.europa.eu/resource/authority/language/SPA"
+   },
+   "dct:spatial": {
+    "@id": "http://data.europa.eu/nuts/code/ES212"
+   },
+   "dct:accrualPeriodicity": {
+    "@id": "http://publications.europa.eu/resource/authority/frequency/WEEKLY"
+   },
+   "dct:temporal": {
+    "@type": "dct:PeriodOfTime",
+    "dcat:startDate": {
+     "@type": "xsd:date",
+     "@value": "2023-01-01"
+    },
+    "dcat:endDate": {
+     "@type": "xsd:date",
+     "@value": "2026-12-30"
+    }
+   },
+   "dct:modified": {
+    "@type": "xsd:date",
+    "@value": "2026-12-31"
+   },
+   "dct:source": [
+    {
+     "@id": "https://api.euskadi.eus/traffic/v1.0/incidences"
+    }
+   ],
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/v1/evolucion.json",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Evolución (JSON)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/v1/evolucion.json"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/application/json"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/JSON"
+     }
+    },
+    {
+     "@type": "dcat:Distribution",
+     "@id": "https://atlas.javiergarciatercero.es/datos/evolucion.csv",
+     "dct:title": {
+      "@language": "es",
+      "@value": "Evolución (CSV)"
+     },
+     "dcat:accessURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos-abiertos"
+     },
+     "dcat:downloadURL": {
+      "@id": "https://atlas.javiergarciatercero.es/datos/evolucion.csv"
+     },
+     "dct:license": {
+      "@id": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "dcat:mediaType": {
+      "@id": "https://www.iana.org/assignments/media-types/text/csv"
+     },
+     "dct:format": {
+      "@id": "http://publications.europa.eu/resource/authority/file-type/CSV"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
    "@id": "https://atlas.javiergarciatercero.es/datos-abiertos#accidentes",
    "dct:identifier": "accidentes",
    "dct:title": {

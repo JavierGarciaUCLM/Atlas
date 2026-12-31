@@ -83,6 +83,42 @@
      }
     }
    }
+  },
+  "/v1/municipios.json": {
+   "get": {
+    "operationId": "municipios",
+    "summary": "Los 88 municipios: accidentes por carretera y tipo, y si han cambiado",
+    "responses": {
+     "200": {
+      "description": "Correcto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Municipios"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/evolucion.json": {
+   "get": {
+    "operationId": "evolucion",
+    "summary": "Si hay más o menos accidentes que antes, por carretera y tramo",
+    "responses": {
+     "200": {
+      "description": "Correcto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Evolucion"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -344,6 +380,352 @@
         "longitud": {
          "type": "number",
          "description": "Longitud, en grados (WGS 84)."
+        }
+       }
+      },
+      "description": "Un tramo de 1 km por entrada."
+     }
+    }
+   },
+   "Municipios": {
+    "type": "object",
+    "required": [
+     "periodos",
+     "dias_observados",
+     "actualizado",
+     "licencia",
+     "atribucion",
+     "municipios"
+    ],
+    "properties": {
+     "periodos": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date"
+       }
+      },
+      "description": "Fechas con registro en la fuente."
+     },
+     "dias_observados": {
+      "type": "integer",
+      "description": "Días con registro, sin contar los huecos de la fuente."
+     },
+     "actualizado": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la última actualización."
+     },
+     "licencia": {
+      "type": "string",
+      "format": "uri",
+      "description": "Licencia de estos datos."
+     },
+     "atribucion": {
+      "type": "string",
+      "description": "Cómo citarlos."
+     },
+     "municipios": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "codigo",
+        "municipio",
+        "accidentes",
+        "por_carretera",
+        "por_tipo",
+        "evolucion",
+        "pagina"
+       ],
+       "properties": {
+        "codigo": {
+         "type": "string",
+         "description": "Código INE del municipio, para cruzarlo con otras fuentes."
+        },
+        "municipio": {
+         "type": "string",
+         "description": "Nombre del municipio."
+        },
+        "accidentes": {
+         "type": "integer",
+         "description": "Accidentes registrados. Un 0 quiere decir que el registro no recoge ninguno, no que no los haya."
+        },
+        "por_carretera": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "description": "Accidentes en cada carretera del municipio."
+        },
+        "por_tipo": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "description": "Accidentes de cada tipo."
+        },
+        "evolucion": {
+         "type": [
+          "object",
+          "null"
+         ],
+         "description": "El periodo más reciente frente al anterior. null con menos de 20 accidentes.",
+         "properties": {
+          "accidentes_antes": {
+           "type": "integer",
+           "description": "Accidentes del primer periodo."
+          },
+          "accidentes_ahora": {
+           "type": "integer",
+           "description": "Accidentes del segundo periodo, que no dura lo mismo."
+          },
+          "ic95": {
+           "type": [
+            "array",
+            "null"
+           ],
+           "items": {
+            "type": "number"
+           },
+           "minItems": 2,
+           "maxItems": 2,
+           "description": "Intervalo de confianza del 95 %: límite inferior y superior."
+          },
+          "resultado": {
+           "type": "string",
+           "enum": [
+            "baja",
+            "sube",
+            "no_se_distingue"
+           ],
+           "description": "sube o baja solo si el intervalo no incluye el 1."
+          },
+          "razon": {
+           "type": "number",
+           "description": "Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes."
+          }
+         }
+        },
+        "pagina": {
+         "type": "string",
+         "format": "uri",
+         "description": "Dirección de su página en ATLAS."
+        }
+       }
+      },
+      "description": "Los 88 municipios de Gipuzkoa, por orden alfabético."
+     }
+    }
+   },
+   "Evolucion": {
+    "type": "object",
+    "required": [
+     "periodos",
+     "dias_observados",
+     "actualizado",
+     "licencia",
+     "atribucion",
+     "dias_antes",
+     "dias_ahora",
+     "total",
+     "carreteras",
+     "tramos"
+    ],
+    "properties": {
+     "periodos": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date"
+       }
+      },
+      "description": "Fechas con registro en la fuente."
+     },
+     "dias_observados": {
+      "type": "integer",
+      "description": "Días con registro, sin contar los huecos de la fuente."
+     },
+     "actualizado": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la última actualización."
+     },
+     "licencia": {
+      "type": "string",
+      "format": "uri",
+      "description": "Licencia de estos datos."
+     },
+     "atribucion": {
+      "type": "string",
+      "description": "Cómo citarlos."
+     },
+     "dias_antes": {
+      "type": "integer",
+      "description": "Días con registro del primer periodo."
+     },
+     "dias_ahora": {
+      "type": "integer",
+      "description": "Días con registro del segundo."
+     },
+     "total": {
+      "type": "object",
+      "required": [
+       "accidentes_antes",
+       "accidentes_ahora",
+       "ic95",
+       "resultado",
+       "razon"
+      ],
+      "properties": {
+       "accidentes_antes": {
+        "type": "integer",
+        "description": "Accidentes del primer periodo."
+       },
+       "accidentes_ahora": {
+        "type": "integer",
+        "description": "Accidentes del segundo periodo, que no dura lo mismo."
+       },
+       "ic95": {
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Intervalo de confianza del 95 %: límite inferior y superior."
+       },
+       "resultado": {
+        "type": "string",
+        "enum": [
+         "baja",
+         "sube",
+         "no_se_distingue"
+        ],
+        "description": "sube o baja solo si el intervalo no incluye el 1."
+       },
+       "razon": {
+        "type": "number",
+        "description": "Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes."
+       }
+      },
+      "description": "Todas las carreteras juntas."
+     },
+     "carreteras": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "carretera",
+        "accidentes_antes",
+        "accidentes_ahora",
+        "ic95",
+        "resultado",
+        "razon"
+       ],
+       "properties": {
+        "carretera": {
+         "type": "string",
+         "description": "Nombre de la carretera."
+        },
+        "accidentes_antes": {
+         "type": "integer",
+         "description": "Accidentes del primer periodo."
+        },
+        "accidentes_ahora": {
+         "type": "integer",
+         "description": "Accidentes del segundo periodo, que no dura lo mismo."
+        },
+        "ic95": {
+         "type": [
+          "array",
+          "null"
+         ],
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Intervalo de confianza del 95 %: límite inferior y superior."
+        },
+        "resultado": {
+         "type": "string",
+         "enum": [
+          "baja",
+          "sube",
+          "no_se_distingue"
+         ],
+         "description": "sube o baja solo si el intervalo no incluye el 1."
+        },
+        "razon": {
+         "type": "number",
+         "description": "Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes."
+        }
+       }
+      },
+      "description": "Una entrada por carretera, de más a menos accidentes."
+     },
+     "tramos": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "carretera",
+        "km",
+        "accidentes_antes",
+        "accidentes_ahora",
+        "ic95",
+        "resultado",
+        "razon"
+       ],
+       "properties": {
+        "carretera": {
+         "type": "string",
+         "description": "Nombre de la carretera."
+        },
+        "km": {
+         "type": "integer",
+         "description": "Punto kilométrico: el tramo va de ese km al siguiente."
+        },
+        "accidentes_antes": {
+         "type": "integer",
+         "description": "Accidentes del primer periodo."
+        },
+        "accidentes_ahora": {
+         "type": "integer",
+         "description": "Accidentes del segundo periodo, que no dura lo mismo."
+        },
+        "ic95": {
+         "type": [
+          "array",
+          "null"
+         ],
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Intervalo de confianza del 95 %: límite inferior y superior."
+        },
+        "resultado": {
+         "type": "string",
+         "enum": [
+          "baja",
+          "sube",
+          "no_se_distingue"
+         ],
+         "description": "sube o baja solo si el intervalo no incluye el 1."
+        },
+        "razon": {
+         "type": "number",
+         "description": "Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes."
         }
        }
       },

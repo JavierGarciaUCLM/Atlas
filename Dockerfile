@@ -4,7 +4,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --system --no-create-home atlas
-COPY agente.py servidor.py tools.py ./
+COPY agente.py analisis.py servidor.py tools.py ./
 COPY datos ./datos
 USER atlas
 EXPOSE 8000

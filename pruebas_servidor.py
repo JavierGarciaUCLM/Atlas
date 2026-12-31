@@ -50,6 +50,10 @@ ok("Respuesta con herramienta", r.status_code == 200 and r.json()["respuesta"] =
 ok("La herramienta devolvió el dato real", "3330" in str(m.recibido[1][-1].content), m.recibido[1][-1].content[:80])
 ok("Cuenta las llamadas al modelo", r.json()["uso"]["llamadas"] == 2, r.json()["uso"])
 
+m = con([llamada("consultar_analisis", {"tema": "personas"}), AIMessage(content="Listo.")])
+r = chat({"pregunta": "¿A quién afectan más los accidentes?"})
+ok("El agente tiene la herramienta de análisis", r.status_code == 200 and "Viandantes" in str(m.recibido[1][-1].content), r.text)
+
 # Mapa: la página recibe filtros, no HTML
 con([llamada("mapa_puntos_calientes", {"carretera": "N-1", "color_por": "tasa"}), AIMessage(content="Mapa listo.")])
 r = chat({"pregunta": "Mapa de riesgo de la N-1"})

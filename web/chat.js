@@ -146,6 +146,30 @@ function pintarEspera(caja) {
   return () => { clearInterval(reloj); fila.remove(); };
 }
 
+// «¿Te ha servido?»: envía solo sí o no, con el código de un solo uso de esa respuesta
+function pintarOpinion(caja, voto) {
+  const fila = document.createElement('p'), texto = Object.assign(document.createElement('span'), {textContent: '¿Te ha servido?'});
+  fila.className = 'opinion';
+  fila.setAttribute('role', 'group');
+  fila.setAttribute('aria-label', '¿Te ha servido esta respuesta?');
+  const botones = [['Sí', true], ['No', false]].map(([rotulo, sirve]) => {
+    const b = Object.assign(document.createElement('button'), {type: 'button', className: 'boton', textContent: rotulo});
+    b.addEventListener('click', async () => {
+      botones.forEach(x => { x.disabled = true; });
+      let mensaje = 'Gracias por decirlo.';
+      try {
+        const r = await fetch('/api/opinion', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({voto, sirve})});
+        if (!r.ok) mensaje = (await r.json()).mensaje;
+      } catch { mensaje = 'No se ha podido enviar.'; }
+      fila.replaceChildren(mensaje);
+      $('chat-estado').textContent = mensaje;
+    });
+    return b;
+  });
+  fila.append(texto, ...botones);
+  caja.append(fila);
+}
+
 async function preguntar(pregunta, verMapa) {
   if (ocupado || !pregunta.trim()) return;
   ocupado = true;
@@ -178,6 +202,7 @@ async function preguntar(pregunta, verMapa) {
       boton.addEventListener('click', () => verMapa(datos.mapa));
       caja.append(boton);
     }
+    if (datos.voto) pintarOpinion(caja, datos.voto);
     $('chat-estado').textContent = 'Respuesta lista.';
     $('chat-pregunta').value = '';
   } catch (e) {

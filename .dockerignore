@@ -1,6 +1,7 @@
 *
 !requirements.txt
 !agente.py
+!analisis.py
 !servidor.py
 !tools.py
 !datos

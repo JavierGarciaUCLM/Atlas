@@ -3,7 +3,6 @@ Son ficheros estáticos dentro de web/. Los escribe 3_generar_web.py; pruebas_si
 import hashlib
 import json
 import re
-import unicodedata
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
@@ -12,6 +11,7 @@ import pandas as pd
 
 import analisis
 import tools
+from analisis import direccion
 from tools import ANUARIO, DIAS, FIN, MIN_TASA, PERIODO, SUMAS, TRAFICO, fecha_texto
 
 WEB = Path(__file__).parent / "web"
@@ -23,6 +23,7 @@ NOMBRE = re.compile(r"[A-Z]+-\d+[A-Z]?")   # deja fuera los ramales de enlace de
 MIN_LLUVIA = 40     # accidentes para comparar días con y sin lluvia, el mismo mínimo que por tipo de accidente
 MIN_VICTIMAS = 5    # accidentes con víctimas para dar página a una carretera que el registro no cubre
 CLASES = {"alta": "Por encima", "baja": "Por debajo", "no_concluyente": "No se distingue"}
+CAMBIOS_API = {"menos": "baja", "mas": "sube", "igual": "no_se_distingue"}
 CLASES_API = {"alta": "por_encima", "baja": "por_debajo", "no_concluyente": "no_se_distingue"}
 
 
@@ -81,6 +82,39 @@ def ficha(road, filas):
             "tramos": [publico(t) for t in filas]}
 
 
+def cambio_api(c):
+    return c and {"accidentes_antes": c["antes"], "accidentes_ahora": c["ahora"], "razon": c["razon"], "ic95": c["ic"], "resultado": CAMBIOS_API[c["sentido"]]}
+
+
+def evolucion_api():
+    e = analisis.evolucion()
+    return {**cabecera(), "dias_antes": e["total"]["dias_antes"], "dias_ahora": e["total"]["dias_ahora"], "total": cambio_api(e["total"]),
+            "carreteras": [{"carretera": c["road"], **cambio_api(c)} for c in e["carreteras"]],
+            "tramos": [{"carretera": c["road"], "km": c["km"], **cambio_api(c)} for c in e["tramos"]]}
+
+
+def municipios_api():
+    a, filas = tools._accidentes(), []
+    for cod, nombre in {**{c: m["nombre"] for c, m in analisis.municipios().items()}, **analisis.sin_registro()}.items():
+        g = a[a.cityTown == nombre]
+        filas.append({"codigo": cod, "municipio": nombre, "accidentes": len(g),
+                      "por_carretera": {k: int(v) for k, v in g.road.value_counts().sort_index().sort_values(ascending=False, kind="stable").items()},
+                      "por_tipo": {k: int(v) for k, v in g.cause.value_counts().sort_index().sort_values(ascending=False, kind="stable").items()},
+                      "evolucion": cambio_api(analisis.cambio(g)), "pagina": f"{SITIO}/municipio/{direccion(nombre)}"})
+    return {**cabecera(), "municipios": sorted(filas, key=lambda f: direccion(f["municipio"]))}
+
+
+COLUMNAS_CAMBIO = ["accidentes_antes", "accidentes_ahora", "razon", "ic95_inf", "ic95_sup", "resultado"]
+
+
+def csv(columnas, filas):
+    return pd.DataFrame(filas, columns=columnas).to_csv(index=False, lineterminator="\n")
+
+
+def fila_cambio(c):
+    return [c["accidentes_antes"], c["accidentes_ahora"], c["razon"], *c["ic95"], c["resultado"]] if c else [None] * 6
+
+
 def geojson(ts):
     return {"type": "FeatureCollection", **cabecera(), "features": [
         {"type": "Feature", "id": f"{t['carretera']}_{t['km']}", "geometry": {"type": "Point", "coordinates": [t["lon"], t["lat"]]},
@@ -94,7 +128,11 @@ CAMPOS = {
     "carreteras": "Una entrada por carretera, de más a menos accidentes.", "accidentes": "Accidentes registrados en todo el periodo.",
     "datos": "Dirección de los datos de esa carretera.", "pagina": "Dirección de su página en ATLAS.",
     "por_anio": "Accidentes de cada año. Los años no cubren los mismos meses.", "por_tipo": "Accidentes de cada tipo.",
-    "razon": "Accidentes por día con lluvia, divididos entre los de un día sin lluvia.",
+    "dias_antes": "Días con registro del primer periodo.", "dias_ahora": "Días con registro del segundo.",
+    "accidentes_antes": "Accidentes del primer periodo.", "accidentes_ahora": "Accidentes del segundo periodo, que no dura lo mismo.",
+    "total": "Todas las carreteras juntas.", "municipios": "Los 88 municipios de Gipuzkoa, por orden alfabético.",
+    "codigo": "Código INE del municipio, para cruzarlo con otras fuentes.", "por_carretera": "Accidentes en cada carretera del municipio.",
+    "resultado": "sube o baja solo si el intervalo no incluye el 1.",
     "accidentes_con_lluvia": "Accidentes en días con 1 mm o más.", "accidentes_sin_lluvia": "Accidentes en el resto de días.",
     "latitud": "Latitud, en grados (WGS 84).", "longitud": "Longitud, en grados (WGS 84).",
     "type": "Tipo de objeto GeoJSON.", "features": "Una entrada por tramo de 1 km.", "id": "Carretera y km, por ejemplo N-1_445.",
@@ -125,6 +163,8 @@ def openapi():
     obj = lambda p, req=None: {"type": "object", "required": req or list(p), "properties": p}
     lista = lambda x: {"type": "array", "items": x}
     contadores = {"type": "object", "additionalProperties": {"type": "integer"}}
+    razon = {"accidentes_antes": {"type": "integer"}, "accidentes_ahora": {"type": "integer"}, "ic95": ic, "resultado": {"type": "string", "enum": list(CAMBIOS_API.values())},
+             "razon": {"type": "number", "description": "Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes."}}
     ref = lambda n: {"$ref": f"#/components/schemas/{n}"}
     ok = lambda n, tipo="application/json": {"200": {"description": "Correcto", "content": {tipo: {"schema": ref(n)}}}}
     api = {
@@ -142,15 +182,28 @@ def openapi():
                                 "description": "Nombre tal como aparece en /v1/carreteras.json, en mayúsculas."}],
                 "responses": {**ok("Carretera"), "404": {"description": "La carretera no está en el registro"}}}},
             "/v1/tramos.geojson": {"get": {"operationId": "tramos", "summary": "Todos los tramos de 1 km con accidentes, en GeoJSON",
-                                           "responses": ok("Tramos", "application/geo+json")}}},
+                                           "responses": ok("Tramos", "application/geo+json")}},
+            "/v1/municipios.json": {"get": {"operationId": "municipios", "summary": "Los 88 municipios: accidentes por carretera y tipo, y si han cambiado",
+                                            "responses": ok("Municipios")}},
+            "/v1/evolucion.json": {"get": {"operationId": "evolucion", "summary": "Si hay más o menos accidentes que antes, por carretera y tramo",
+                                           "responses": ok("Evolucion")}}},
         "components": {"schemas": {
             "Carreteras": obj({**comun, "carreteras": lista(obj({"carretera": {"type": "string"}, "accidentes": {"type": "integer"},
                                "tramos": {"type": "integer"}, "datos": {"type": "string", "format": "uri"}, "pagina": {"type": "string", "format": "uri"}}))}),
             "Carretera": obj({"carretera": {"type": "string"}, **comun, "accidentes": {"type": "integer"}, "por_anio": contadores, "por_tipo": contadores,
                               "lluvia": {"type": ["object", "null"], "description": "Veces más accidentes por día con 1 mm o más que sin lluvia. Asociación, no causa. null con menos de " + str(MIN_LLUVIA) + " accidentes.",
-                                         "properties": {"razon": {"type": "number"}, "ic95": ic, "accidentes_con_lluvia": {"type": "integer"},
+                                         "properties": {"razon": {"type": "number", "description": "Accidentes por día con lluvia, divididos entre los de un día sin lluvia."}, "ic95": ic, "accidentes_con_lluvia": {"type": "integer"},
                                                         "accidentes_sin_lluvia": {"type": "integer"}}},
                               "tramos": lista(obj({**tramo, "latitud": {"type": "number"}, "longitud": {"type": "number"}}))}),
+            "Municipios": obj({**comun, "municipios": lista(obj({
+                "codigo": {"type": "string"}, "municipio": {"type": "string", "description": "Nombre del municipio."},
+                "accidentes": {"type": "integer", "description": "Accidentes registrados. Un 0 quiere decir que el registro no recoge ninguno, no que no los haya."},
+                "por_carretera": contadores, "por_tipo": contadores,
+                "evolucion": {"type": ["object", "null"], "description": f"El periodo más reciente frente al anterior. null con menos de {analisis.MIN_CAMBIO} accidentes.", "properties": razon},
+                "pagina": {"type": "string", "format": "uri"}}))}),
+            "Evolucion": obj({**comun, "dias_antes": {"type": "integer"}, "dias_ahora": {"type": "integer"}, "total": obj(razon),
+                              "carreteras": lista(obj({"carretera": {"type": "string"}, **razon})),
+                              "tramos": lista(obj({"carretera": {"type": "string"}, "km": tramo["km"], **razon}))}),
             "Tramos": obj({"type": {"const": "FeatureCollection"}, **comun, "features": lista(obj({
                 "type": {"const": "Feature"}, "id": {"type": "string"},
                 "geometry": obj({"type": {"const": "Point"}, "coordinates": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}}),
@@ -198,6 +251,11 @@ def dcat():
                      ["accidentes", "carreteras", "tráfico", "seguridad vial"], [TRAFICO, IMD],
                      [dist("/v1/tramos.geojson", "Tramos (GeoJSON)"), dist("/v1/carreteras.json", "Lista de carreteras (JSON)"),
                       dist("/datos/tramos_trafico_tasa.csv", "Tráfico y tasa por tramo (CSV)")], inicio, FIN),
+            conjunto("municipios", "Accidentes por municipio", "Accidentes registrados en cada uno de los 88 municipios de Gipuzkoa, con su código INE, por carretera y tipo.",
+                     ["accidentes", "municipios", "seguridad vial"], [TRAFICO], [dist("/v1/municipios.json", "Municipios (JSON)"), dist("/datos/municipios.csv", "Municipios (CSV)")], inicio, FIN),
+            conjunto("evolucion", "Evolución de los accidentes",
+                     f"Accidentes por día del periodo más reciente frente al anterior, con su intervalo de confianza, en las carreteras y los tramos con {analisis.MIN_CAMBIO} accidentes o más.",
+                     ["accidentes", "evolución", "seguridad vial"], [TRAFICO], [dist("/v1/evolucion.json", "Evolución (JSON)"), dist("/datos/evolucion.csv", "Evolución (CSV)")], inicio, FIN),
             conjunto("accidentes", "Accidentes registrados, con la lluvia de su estación más cercana",
                      "Un accidente por fila: fecha y hora, tipo, carretera, km, municipio, coordenadas, lluvia y estado estimado de la calzada.",
                      ["accidentes", "carreteras", "lluvia"], [TRAFICO, "https://opendata.euskadi.eus"], [dist("/datos/accidentes_gipuzkoa.csv", "Accidentes (CSV)")], inicio, FIN),
@@ -404,12 +462,6 @@ def pagina_carretera(road, f, filas):
                   "\n".join(x for x in p if x), f"Accidentes en la {road}", entrada, **CON_MAPA)
 
 
-def direccion(nombre):
-    """Arrasate/Mondragón -> arrasate-mondragon"""
-    sin = unicodedata.normalize("NFD", nombre).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", "-", sin).strip("-")
-
-
 FRANJAS = [("De 0 a 6 h", 0, 6), ("De 6 a 12 h", 6, 12), ("De 12 a 18 h", 12, 18), ("De 18 a 24 h", 18, 24)]
 
 
@@ -457,6 +509,19 @@ def pagina_municipio(m, a, ts):
     return pagina(f"/municipio/{direccion(m['nombre'])}", f"Accidentes de carretera en {m['nombre']} · ATLAS",
                   f"{cuantos(n, 'accidente registrado', 'accidentes registrados')} desde {desde} en las carreteras de {m['nombre']}: dónde, cuándo, con lluvia y a cuántos minutos del hospital.",
                   "\n".join(p), f"Accidentes de carretera en {m['nombre']}", entrada, **CON_MAPA)
+
+
+def pagina_sin_registro(nombre, p):
+    """Municipio sin ningún accidente en el registro: se dice por qué puede ser y qué se sabe de él."""
+    n, vias = escape(nombre), [r for r in ("AP-8", "GI-20", "A-15", "GI-636") if (tools._victimas().road == r).any()]
+    cuerpo = (f'<h2 id="por-que">Por qué no hay datos</h2>\n<p>El registro de incidencias de la <a href="{TRAFICO}">API de tráfico de Open Data Euskadi</a> no recoge ningún accidente en {n} '
+              f"desde {tools.PERIODOS[0][0][:4]}. <strong>No significa que no haya habido ninguno</strong>.</p>\n"
+              "<p>El registro no incluye los accidentes de las calles ni los de algunas carreteras. De estas, que tampoco cubre, el anuario oficial sí publica las víctimas: "
+              + ", ".join(f'<a href="/carretera/{r}">{r}</a>' for r in vias) + ".</p>\n"
+              f'<h2 id="poblacion">Población mayor</h2>\n<p>El <strong>{num(p["mayores_75"], 1)} %</strong> de la población tiene 75 años o más, y entre las mujeres el {num(p["mujeres_75"], 1)} % ({p["anio"]}).</p>\n'
+              '<p class="nota">Población: Udalmap, Gobierno Vasco.</p>\n<p class="acciones"><a class="boton" href="/municipios">Ver otro municipio</a></p>')
+    return pagina(f"/municipio/{direccion(nombre)}", f"Accidentes de carretera en {nombre} · ATLAS", f"El registro de tráfico no recoge accidentes en {nombre}. Por qué puede ser y qué datos hay.",
+                  cuerpo, f"Accidentes de carretera en {nombre}", "El registro no recoge <strong>ningún accidente</strong> en las carreteras de este municipio.")
 
 
 def mediana_75():
@@ -615,6 +680,11 @@ def generar():
     s = {f"v1/carreteras/{r}.json": js(f) for r, f in fichas.items()}
     s["v1/carreteras.json"] = js({**cabecera(), "carreteras": [{"carretera": r, "accidentes": fichas[r]["accidentes"], "tramos": len(por[r]),
                                                               "datos": f"{SITIO}/v1/carreteras/{r}.json", "pagina": f"{SITIO}/carretera/{r}"} for r in orden]})
+    m_api, e_api = municipios_api(), evolucion_api()
+    s["v1/municipios.json"], s["v1/evolucion.json"] = js(m_api), js(e_api)
+    s["datos/municipios.csv"] = csv(["codigo", "municipio", "accidentes", *COLUMNAS_CAMBIO], [[m["codigo"], m["municipio"], m["accidentes"], *fila_cambio(m["evolucion"])] for m in m_api["municipios"]])
+    s["datos/evolucion.csv"] = csv(["ambito", "carretera", "km", *COLUMNAS_CAMBIO], [["total", "", "", *fila_cambio(e_api["total"])]]
+                                   + [["carretera", c["carretera"], "", *fila_cambio(c)] for c in e_api["carreteras"]] + [["tramo", c["carretera"], c["km"], *fila_cambio(c)] for c in e_api["tramos"]])
     s["v1/tramos.geojson"], s["v1/openapi.json"] = js(geojson(ts)), json.dumps(openapi(), ensure_ascii=False, indent=1)
     s["catalogo.jsonld"] = json.dumps(dcat(), ensure_ascii=False, indent=1)
     s |= {f"carretera/{r}.html": pagina_carretera(r, fichas[r], por[r]) for r in por}
@@ -633,13 +703,15 @@ def generar():
     a, muni = tools._accidentes(), analisis.municipios()
     por_tramo = {(t["carretera"], t["km"]): t for t in ts}
     s |= {f"municipio/{direccion(m['nombre'])}.html": pagina_municipio(m, a[a.cityTown == m["nombre"]], por_tramo) for m in muni.values()}
-    lista = sorted(muni.values(), key=lambda m: direccion(m["nombre"]))
+    vacios = {n: analisis._personas()["municipios"][c] for c, n in analisis.sin_registro().items()}
+    s |= {f"municipio/{direccion(n)}.html": pagina_sin_registro(n, p) for n, p in vacios.items()}
+    lista = sorted([*muni.values(), *({"nombre": n, "accidentes": 0, "min": None, "mayores_75": p["mayores_75"]} for n, p in vacios.items())], key=lambda m: direccion(m["nombre"]))
     s["municipios.html"] = pagina(
         "/municipios", "Todos los municipios · ATLAS", "Accidentes de carretera registrados en cada municipio de Gipuzkoa, con una página para cada uno y su informe en PDF.",
         buscador("Busca tu municipio", "Tolosa") + tabla("lista", "Municipios", [("Municipio", 0), ("Accidentes registrados", 1), ("Minutos al hospital (mediana)", 1), ("Población de 75 años o más", 1)],
-              [[f'<a href="/municipio/{direccion(m["nombre"])}">{escape(m["nombre"])}</a>', num(m["accidentes"]), num(m["min"], 1),
+              [[f'<a href="/municipio/{direccion(m["nombre"])}">{escape(m["nombre"])}</a>', num(m["accidentes"]), "sin dato" if m["min"] is None else num(m["min"], 1),
                 "sin dato" if m["mayores_75"] is None else f'{num(m["mayores_75"], 1)} %'] for m in lista])
-        + '\n<p class="nota">Un municipio con más carretera o más tráfico tiene más accidentes sin ser por eso más peligroso. Solo salen los que tienen algún accidente en el registro. '
+        + '\n<p class="nota">Un municipio con más carretera o más tráfico tiene más accidentes sin ser por eso más peligroso. Un 0 quiere decir que el registro no recoge ninguno, no que no los haya. '
           "Los minutos son en coche, sin tráfico, desde los kilómetros con accidentes del municipio.</p>",
         "Municipio a municipio", f"{len(lista)} municipios de Gipuzkoa, cada uno con su página y su informe en PDF.", **CON_BUSCADOR)
     s["novedades.html"], s["novedades.xml"] = paginas_novedades()

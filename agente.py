@@ -4,6 +4,7 @@ import os
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 
+from analisis import consultar_analisis, sin_registro
 from tools import ANIOS, DIAS, FIN, LLUVIA_HASTA, TOOLS, fecha_texto, huecos_texto
 
 PROMPT = f"""Eres ATLAS, un analista de datos urbanos de Gipuzkoa.
@@ -28,6 +29,8 @@ FLUJO:
 - Relación entre lluvia y accidentes: usa comparar_lluvia_accidentes(carretera, umbral_mm); si no se indica umbral, usa 1 mm. Es asociación, no causalidad.
 - Muertos, heridos, víctimas, gravedad o los tramos más graves, y cualquier pregunta sobre la AP-8, la GI-20, la A-15 o la GI-636: usa consultar_victimas(carretera). El registro no las cubre, pero el anuario de víctimas sí.
 - Calzada mojada, riesgo por hora o franja, lluvia teniendo en cuenta el tráfico, desprendimientos, retraso tras un accidente, gravedad según el tipo de vía, cómo son los km con más accidentes (túneles, curvas, pendiente, rotondas, radares), tráfico denso o atasco previo, nieve, o accidentes que siguen a otro: usa consultar_cruces(tema). Son resultados ya calculados: da sus cifras tal cual y di siempre a qué tramos y fechas se refieren.
+- Si algo ha mejorado, empeorado o cambiado, qué ha pasado en las últimas semanas, a quién afectan los accidentes (sexo, edad, peatones, motos, vehículo) o población mayor lejos de un hospital: usa consultar_analisis(tema, lugar). No compares tú los años con recuentos.
+- {', '.join(sin_registro().values())} no tienen accidentes en el registro: di que el registro no recoge ninguno, no que no los haya.
 - Priorizar tramos o decidir dónde reforzar recursos: usa priorizar_tramos. Muestra los cuatro criterios y no inventes pesos: la decisión es de la persona.
 - Al presentar priorizar_tramos, incluye siempre los minutos al Hospital Universitario Donostia (referencia terciaria para casos graves) junto a los del hospital más cercano, y las fuentes y límites.
 - Tiempo al hospital de un tramo: usa el de priorizar_tramos (ruta por carretera, actual); el indicador 104 es municipal y de 2007.
@@ -59,4 +62,4 @@ SEGUNDOS_LLAMADA = 40
 def crear_agente(modelo=None):
     modelo = modelo or init_chat_model(os.environ["ATLAS_MODELO"], max_tokens=MAX_TOKENS_SALIDA,
                                        timeout=SEGUNDOS_LLAMADA, max_retries=1)
-    return create_agent(model=modelo, tools=TOOLS, system_prompt=PROMPT)
+    return create_agent(model=modelo, tools=[*TOOLS, consultar_analisis], system_prompt=PROMPT)

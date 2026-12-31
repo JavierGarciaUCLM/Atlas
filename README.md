@@ -67,11 +67,16 @@ datos en JSON y GeoJSON (`/v1/`), su descripción OpenAPI 3.1 (`/v1/openapi.json
 sitio. `/documentacion-api` explica la API y permite probarla; sale del mismo OpenAPI. Son ficheros estáticos: no se editan a mano. La documentación para quien los reutilice está en `/datos-abiertos`. Si cambia un
 campo de `/v1/` de forma incompatible, se publica como `/v2/`.
 
-También escribe una página por municipio (`/municipio/andoain`, con botón para descargar un informe en PDF, que se crea en el navegador con `web/informe.js` y `web/pdf.js`), la lista (`/municipios`) y las novedades de
+También escribe una página por municipio (`/municipio/andoain`, también para los que no tienen accidentes en el registro, con botón para descargar un informe en PDF, que se crea en el navegador con `web/informe.js` y `web/pdf.js`), la lista (`/municipios`) y las novedades de
 las últimas ocho semanas (`/novedades`, y `/novedades.xml` en Atom para lectores de RSS).
 
 La evolución (`analisis.cambio`) compara los accidentes por día observado desde agosto de 2025 con los de 2023-2024, mes a mes, con un IC95 por
 remuestreo de días. Solo con 20 accidentes o más. No controla el tráfico ni la lluvia, y no dice la causa.
+
+### Medir el uso
+
+El chat suma cada día visitantes, preguntas, preguntas respondidas y votos de «¿Te ha servido?». Se ve en `/api/uso`. Son solo totales: no se guarda
+qué se pregunta ni quién. Cada voto necesita el código de un solo uso que llega con la respuesta y que caduca al cambiar de día.
 
 ### Pruebas en cada cambio
 

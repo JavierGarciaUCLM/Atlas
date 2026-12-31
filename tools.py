@@ -65,6 +65,7 @@ DIAS = sum(DIAS_ANIO.values())   # días observados en total
 def _accidentes():
     a = pd.read_csv(RUTA_ACCIDENTES)
     a["codigo_municipio"] = a["codigo_municipio"].astype("Int64").astype("string")
+    a["cityTown"] = a["cityTown"].replace("Bidegoian", "Bidania-Goiatz")   # la fuente usa el nombre antiguo
     a["fecha"] = a["startDate"].str[:10]
     a["km"] = pd.to_numeric(a["pkStart"], errors="coerce").astype("float").apply(np.floor).astype("Int64")
     return a

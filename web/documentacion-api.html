@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
-<link rel="stylesheet" href="/estilo.css?v=461d51f3">
+<link rel="stylesheet" href="/estilo.css?v=1bd68dd6">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -167,6 +167,100 @@ datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/
 <tr><th scope="row"><code>features[].properties.tasa</code></th><td>número o null</td><td>Accidentes por millón de vehículos-km. null con menos de 5 accidentes o sin dato de tráfico.</td></tr>
 <tr><th scope="row"><code>features[].properties.tasa_ic95</code></th><td>lista o null</td><td>Intervalo de confianza del 95 %: límite inferior y superior.</td></tr>
 <tr><th scope="row"><code>features[].properties.comparacion</code></th><td>texto o null</td><td>El intervalo de la tasa frente a la tasa conjunta de las vías con tráfico parecido. Valores: <code>por_encima</code>, <code>por_debajo</code>, <code>no_se_distingue</code>.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</details>
+<details class="operacion" data-ruta="/v1/municipios.json">
+<summary><span class="metodo">GET</span> <code>/v1/municipios.json</code> <span class="operacion-texto">Los 88 municipios: accidentes por carretera y tipo, y si han cambiado</span></summary>
+<div class="operacion-cuerpo">
+
+<p class="acciones"><button type="button" class="boton boton-principal probar" hidden>Probar</button>
+  <a class="boton abrir" href="/v1/municipios.json">Abrir la respuesta</a></p>
+<div class="respuesta" hidden>
+<p class="respuesta-estado" role="status"></p>
+<div class="codigo" hidden><div class="codigo-barra"><span>Respuesta</span></div>
+<pre tabindex="0" role="region" aria-label="Respuesta de /v1/municipios.json"></pre></div>
+</div>
+<h3>Cómo llamarla</h3>
+<div class="codigo"><div class="codigo-barra"><span>Terminal</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Terminal" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Terminal de municipios"><code>curl <span class="url">https://atlas.javiergarciatercero.es/v1/municipios.json</span></code></pre></div><div class="codigo"><div class="codigo-barra"><span>Python</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Python" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Python de municipios"><code>import requests
+datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/municipios.json</span>").json()</code></pre></div><div class="codigo"><div class="codigo-barra"><span>JavaScript</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de JavaScript" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en JavaScript de municipios"><code>const datos = await (await fetch("<span class="url">https://atlas.javiergarciatercero.es/v1/municipios.json</span>")).json();</code></pre></div>
+<h3 id="campos-municipios">Qué devuelve</h3>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="campos-municipios">
+<table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Tipo</th><th scope="col">Qué es</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>periodos</code></th><td>lista</td><td>Fechas con registro en la fuente.</td></tr>
+<tr><th scope="row"><code>dias_observados</code></th><td>entero</td><td>Días con registro, sin contar los huecos de la fuente.</td></tr>
+<tr><th scope="row"><code>actualizado</code></th><td>texto</td><td>Fecha de la última actualización.</td></tr>
+<tr><th scope="row"><code>licencia</code></th><td>texto</td><td>Licencia de estos datos.</td></tr>
+<tr><th scope="row"><code>atribucion</code></th><td>texto</td><td>Cómo citarlos.</td></tr>
+<tr><th scope="row"><code>municipios</code></th><td>lista</td><td>Los 88 municipios de Gipuzkoa, por orden alfabético.</td></tr>
+<tr><th scope="row"><code>municipios[].codigo</code></th><td>texto</td><td>Código INE del municipio, para cruzarlo con otras fuentes.</td></tr>
+<tr><th scope="row"><code>municipios[].municipio</code></th><td>texto</td><td>Nombre del municipio.</td></tr>
+<tr><th scope="row"><code>municipios[].accidentes</code></th><td>entero</td><td>Accidentes registrados. Un 0 quiere decir que el registro no recoge ninguno, no que no los haya.</td></tr>
+<tr><th scope="row"><code>municipios[].por_carretera</code></th><td>objeto</td><td>Accidentes en cada carretera del municipio.</td></tr>
+<tr><th scope="row"><code>municipios[].por_tipo</code></th><td>objeto</td><td>Accidentes de cada tipo.</td></tr>
+<tr><th scope="row"><code>municipios[].evolucion</code></th><td>objeto o null</td><td>El periodo más reciente frente al anterior. null con menos de 20 accidentes.</td></tr>
+<tr><th scope="row"><code>municipios[].evolucion.accidentes_antes</code></th><td>entero</td><td>Accidentes del primer periodo.</td></tr>
+<tr><th scope="row"><code>municipios[].evolucion.accidentes_ahora</code></th><td>entero</td><td>Accidentes del segundo periodo, que no dura lo mismo.</td></tr>
+<tr><th scope="row"><code>municipios[].evolucion.ic95</code></th><td>lista o null</td><td>Intervalo de confianza del 95 %: límite inferior y superior.</td></tr>
+<tr><th scope="row"><code>municipios[].evolucion.resultado</code></th><td>texto</td><td>sube o baja solo si el intervalo no incluye el 1. Valores: <code>baja</code>, <code>sube</code>, <code>no_se_distingue</code>.</td></tr>
+<tr><th scope="row"><code>municipios[].evolucion.razon</code></th><td>número</td><td>Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes.</td></tr>
+<tr><th scope="row"><code>municipios[].pagina</code></th><td>texto</td><td>Dirección de su página en ATLAS.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</details>
+<details class="operacion" data-ruta="/v1/evolucion.json">
+<summary><span class="metodo">GET</span> <code>/v1/evolucion.json</code> <span class="operacion-texto">Si hay más o menos accidentes que antes, por carretera y tramo</span></summary>
+<div class="operacion-cuerpo">
+
+<p class="acciones"><button type="button" class="boton boton-principal probar" hidden>Probar</button>
+  <a class="boton abrir" href="/v1/evolucion.json">Abrir la respuesta</a></p>
+<div class="respuesta" hidden>
+<p class="respuesta-estado" role="status"></p>
+<div class="codigo" hidden><div class="codigo-barra"><span>Respuesta</span></div>
+<pre tabindex="0" role="region" aria-label="Respuesta de /v1/evolucion.json"></pre></div>
+</div>
+<h3>Cómo llamarla</h3>
+<div class="codigo"><div class="codigo-barra"><span>Terminal</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Terminal" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Terminal de evolucion"><code>curl <span class="url">https://atlas.javiergarciatercero.es/v1/evolucion.json</span></code></pre></div><div class="codigo"><div class="codigo-barra"><span>Python</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Python" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Python de evolucion"><code>import requests
+datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/evolucion.json</span>").json()</code></pre></div><div class="codigo"><div class="codigo-barra"><span>JavaScript</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de JavaScript" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en JavaScript de evolucion"><code>const datos = await (await fetch("<span class="url">https://atlas.javiergarciatercero.es/v1/evolucion.json</span>")).json();</code></pre></div>
+<h3 id="campos-evolucion">Qué devuelve</h3>
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="campos-evolucion">
+<table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Tipo</th><th scope="col">Qué es</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>periodos</code></th><td>lista</td><td>Fechas con registro en la fuente.</td></tr>
+<tr><th scope="row"><code>dias_observados</code></th><td>entero</td><td>Días con registro, sin contar los huecos de la fuente.</td></tr>
+<tr><th scope="row"><code>actualizado</code></th><td>texto</td><td>Fecha de la última actualización.</td></tr>
+<tr><th scope="row"><code>licencia</code></th><td>texto</td><td>Licencia de estos datos.</td></tr>
+<tr><th scope="row"><code>atribucion</code></th><td>texto</td><td>Cómo citarlos.</td></tr>
+<tr><th scope="row"><code>dias_antes</code></th><td>entero</td><td>Días con registro del primer periodo.</td></tr>
+<tr><th scope="row"><code>dias_ahora</code></th><td>entero</td><td>Días con registro del segundo.</td></tr>
+<tr><th scope="row"><code>total</code></th><td>objeto</td><td>Todas las carreteras juntas.</td></tr>
+<tr><th scope="row"><code>total.accidentes_antes</code></th><td>entero</td><td>Accidentes del primer periodo.</td></tr>
+<tr><th scope="row"><code>total.accidentes_ahora</code></th><td>entero</td><td>Accidentes del segundo periodo, que no dura lo mismo.</td></tr>
+<tr><th scope="row"><code>total.ic95</code></th><td>lista o null</td><td>Intervalo de confianza del 95 %: límite inferior y superior.</td></tr>
+<tr><th scope="row"><code>total.resultado</code></th><td>texto</td><td>sube o baja solo si el intervalo no incluye el 1. Valores: <code>baja</code>, <code>sube</code>, <code>no_se_distingue</code>.</td></tr>
+<tr><th scope="row"><code>total.razon</code></th><td>número</td><td>Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes.</td></tr>
+<tr><th scope="row"><code>carreteras</code></th><td>lista</td><td>Una entrada por carretera, de más a menos accidentes.</td></tr>
+<tr><th scope="row"><code>carreteras[].carretera</code></th><td>texto</td><td>Nombre de la carretera.</td></tr>
+<tr><th scope="row"><code>carreteras[].accidentes_antes</code></th><td>entero</td><td>Accidentes del primer periodo.</td></tr>
+<tr><th scope="row"><code>carreteras[].accidentes_ahora</code></th><td>entero</td><td>Accidentes del segundo periodo, que no dura lo mismo.</td></tr>
+<tr><th scope="row"><code>carreteras[].ic95</code></th><td>lista o null</td><td>Intervalo de confianza del 95 %: límite inferior y superior.</td></tr>
+<tr><th scope="row"><code>carreteras[].resultado</code></th><td>texto</td><td>sube o baja solo si el intervalo no incluye el 1. Valores: <code>baja</code>, <code>sube</code>, <code>no_se_distingue</code>.</td></tr>
+<tr><th scope="row"><code>carreteras[].razon</code></th><td>número</td><td>Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes.</td></tr>
+<tr><th scope="row"><code>tramos</code></th><td>lista</td><td>Un tramo de 1 km por entrada.</td></tr>
+<tr><th scope="row"><code>tramos[].carretera</code></th><td>texto</td><td>Nombre de la carretera.</td></tr>
+<tr><th scope="row"><code>tramos[].km</code></th><td>entero</td><td>Punto kilométrico: el tramo va de ese km al siguiente.</td></tr>
+<tr><th scope="row"><code>tramos[].accidentes_antes</code></th><td>entero</td><td>Accidentes del primer periodo.</td></tr>
+<tr><th scope="row"><code>tramos[].accidentes_ahora</code></th><td>entero</td><td>Accidentes del segundo periodo, que no dura lo mismo.</td></tr>
+<tr><th scope="row"><code>tramos[].ic95</code></th><td>lista o null</td><td>Intervalo de confianza del 95 %: límite inferior y superior.</td></tr>
+<tr><th scope="row"><code>tramos[].resultado</code></th><td>texto</td><td>sube o baja solo si el intervalo no incluye el 1. Valores: <code>baja</code>, <code>sube</code>, <code>no_se_distingue</code>.</td></tr>
+<tr><th scope="row"><code>tramos[].razon</code></th><td>número</td><td>Accidentes por día del segundo periodo divididos entre los del primero, comparando cada mes con el mismo mes.</td></tr>
 </tbody>
 </table>
 </div>

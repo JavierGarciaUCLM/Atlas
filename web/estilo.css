@@ -250,6 +250,8 @@ thead th button { min-height: 1.5rem; }
 #mapa-ahora { height: min(48vh, 26rem); }
 #caja-ahora { max-height: 26rem; overflow: auto; }
 
+.opinion { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; font-size: .9rem; }
+
 /* ---------- informe impreso ---------- */
 @media print {
   body { background: #fff; font-size: 10pt; }

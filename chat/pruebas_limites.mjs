@@ -9,7 +9,7 @@ const origen = readFileSync(new URL("./src/limites.js", import.meta.url), "utf8"
   .replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject {}");
 const copia = join(mkdtempSync(join(tmpdir(), "atlas-")), "limites.mjs");
 writeFileSync(copia, origen);
-const { decidir, claveVisitante, LIMITES } = await import(pathToFileURL(copia));
+const { decidir, claveVisitante, LIMITES, Limites } = await import(pathToFileURL(copia));
 
 let fallos = 0;
 const ok = (nombre, condicion, detalle = "") => { if (!condicion) fallos++; console.log(condicion ? "OK   " : "FALLA", nombre, condicion ? "" : detalle); };
@@ -37,5 +37,23 @@ ok("Tope 0 cierra el chat", decidir(undefined, undefined, t0, { visitanteDia: 30
 ok("IPv6: mismo prefijo /64, mismo visitante", claveVisitante("2A02:9130:85a1:1f00:aaaa:bbbb:cccc:dddd") === claveVisitante("2a02:9130:85a1:1f00:1:2:3:4"));
 ok("IPv6: prefijos distintos, visitantes distintos", claveVisitante("2a02:9130:85a1:1f00::1") !== claveVisitante("2a02:9130:85a1:1f01::1"));
 ok("IPv4 completa", claveVisitante(" 80.26.245.197 ") === "80.26.245.197");
+// Recuento y votos, con un almacén en memoria como el de Cloudflare
+const almacen = () => {
+  const m = new Map();
+  const kv = { get: k => structuredClone(m.get(k)), put: (k, v) => { m.set(k, structuredClone(v)); }, delete: k => m.delete(k),
+               list: ({ prefix }) => [...m].filter(([k]) => k.startsWith(prefix)).sort() };
+  return { m, ctx: { storage: { kv, deleteAll: () => m.clear() } } };
+};
+const nuevo = () => { const a = almacen(), l = new Limites(); l.ctx = a.ctx; l.m = a.m; return l; };
+const global = nuevo(), uso = nuevo();
+ok("Visitante nuevo solo la primera vez del día", global.consumir("a", LIMITES).nuevo && !global.consumir("a", LIMITES).nuevo && global.consumir("b", LIMITES).nuevo);
+global.abrirVoto("x");
+ok("Cada código de voto vale una vez", global.gastarVoto("x") === true && global.gastarVoto("x") === false && global.gastarVoto("inventado") === false);
+global.abrirVoto("y"); global.m.set("total", { dia: "2020-01-01", n: 5 }); global.consumir("a", LIMITES);
+ok("Al cambiar de día caducan los votos y vuelve a contar el visitante", global.gastarVoto("y") === false);
+uso.apuntar({ preguntas: 1, visitantes: 1 }); uso.apuntar({ respondidas: 1 }); uso.apuntar({ si: 1 }); uso.m.set("d:2027-01-01", { visitantes: 2, preguntas: 3, respondidas: 3, si: 0, no: 1 });
+const r = uso.resumen();
+ok("El recuento suma por días", r.dias.length === 2 && JSON.stringify(r.total) === JSON.stringify({ visitantes: 3, preguntas: 4, respondidas: 4, si: 1, no: 1 }), JSON.stringify(r));
+ok("El recuento solo guarda totales", [...uso.m].every(([k, v]) => /^d:\d{4}-\d\d-\d\d$/.test(k) && Object.values(v).every(Number.isInteger)));
 console.log(`\n${fallos ? "FALLAN " + fallos : "TODO OK"}: ${fallos} fallos`);
 process.exit(fallos ? 1 : 0);

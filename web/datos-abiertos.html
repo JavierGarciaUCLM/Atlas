@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
-<link rel="stylesheet" href="/estilo.css?v=461d51f3">
+<link rel="stylesheet" href="/estilo.css?v=1bd68dd6">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -47,6 +47,8 @@
   <ul>
     <li><a href="/v1/tramos.geojson" download>Tramos con accidentes, tráfico y tasa (GeoJSON)</a>. Se abre en QGIS y en otros programas de mapas.</li>
     <li><a href="/datos/tramos_trafico_tasa.csv" download>Tramos: tráfico y tasa (CSV)</a></li>
+    <li><a href="/datos/municipios.csv" download>Municipios: accidentes y evolución (CSV)</a>. Lleva el código INE, para cruzarlo con otras fuentes.</li>
+    <li><a href="/datos/evolucion.csv" download>Evolución por carretera y tramo (CSV)</a></li>
     <li><a href="/datos/accidentes_gipuzkoa.csv" download>Accidentes con su lluvia (CSV)</a></li>
     <li><a href="/datos/lluvia_diaria_gipuzkoa.csv" download>Lluvia diaria por estación (CSV)</a></li>
     <li><a href="/datos/kilometros_ficha.csv" download>Ficha de cada kilómetro (CSV)</a></li>
@@ -64,6 +66,8 @@
         <tr><th scope="row"><a href="/v1/carreteras.json">/v1/carreteras.json</a></th><td>La lista de carreteras con accidentes registrados.</td></tr>
         <tr><th scope="row"><a href="/v1/carreteras/N-1.json">/v1/carreteras/N-1.json</a></th><td>Una carretera: accidentes por año y tipo, lluvia y cada tramo de 1 km. Cambia N-1 por otra de la lista.</td></tr>
         <tr><th scope="row"><a href="/v1/tramos.geojson">/v1/tramos.geojson</a></th><td>Todos los tramos con sus coordenadas.</td></tr>
+        <tr><th scope="row"><a href="/v1/municipios.json">/v1/municipios.json</a></th><td>Los 88 municipios: accidentes por carretera y tipo, y si han cambiado.</td></tr>
+        <tr><th scope="row"><a href="/v1/evolucion.json">/v1/evolucion.json</a></th><td>Si hay más o menos accidentes que antes, por carretera y tramo.</td></tr>
         <tr><th scope="row"><a href="/v1/openapi.json">/v1/openapi.json</a></th><td>La descripción de la API en el estándar OpenAPI 3.1.</td></tr>
         <tr><th scope="row"><a href="/catalogo.jsonld">/catalogo.jsonld</a></th><td>El catálogo de los datos en el estándar DCAT, para otros portales de datos abiertos.</td></tr>
       </tbody>
@@ -77,7 +81,7 @@
       (© colaboradores de OpenStreetMap).</li>
     <li>Se actualizan cada semana. Cada fichero JSON lleva la fecha y los periodos que cubre.</li>
     <li>El número de accidentes no mide el peligro de un tramo. Antes de usarlos, lee <a href="/#t-metodo">el método y los límites</a>.</li>
-    <li>Las víctimas y los radares no se ofrecen aquí porque sus páginas de origen no declaran una licencia abierta. Las víctimas están en
+    <li>Las víctimas, los datos por sexo y edad y los radares no se ofrecen aquí porque sus páginas de origen no declaran una licencia abierta. Las víctimas están en
       el <a href="https://www.trafikoa.euskadi.eus/anuario-estadistico-de-accidentes-de-trafico/webtraf00-content/es/">anuario oficial</a>.</li>
   </ul>
 </main>

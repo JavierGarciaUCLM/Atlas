@@ -42,7 +42,8 @@ ok("Coordenadas en Gipuzkoa", all(-2.65 < f["geometry"]["coordinates"][0] < -1.7
 # Los JSON cumplen lo que promete openapi.json
 api = json.loads(s["v1/openapi.json"])
 esquemas = api["components"]["schemas"]
-for nombre, docs in (("Carreteras", [json.loads(s["v1/carreteras.json"])]), ("Carretera", fichas), ("Tramos", [json.loads(s["v1/tramos.geojson"])])):
+for nombre, docs in (("Carreteras", [json.loads(s["v1/carreteras.json"])]), ("Carretera", fichas), ("Tramos", [json.loads(s["v1/tramos.geojson"])]),
+                     ("Municipios", [json.loads(s["v1/municipios.json"])]), ("Evolucion", [json.loads(s["v1/evolucion.json"])])):
     Draft202012Validator.check_schema(esquemas[nombre])
     errores = [e.message[:120] for d in docs for e in Draft202012Validator(esquemas[nombre]).iter_errors(d)]
     ok(f"Esquema {nombre}", not errores, "; ".join(errores[:2]))
@@ -86,7 +87,10 @@ ok("Documentación de la API: todas las direcciones", all(f'data-ruta="{r}"' in 
 ok("Estilos con versión en todas las páginas", all("estilo.css?v=" in x for x in html.values()))
 # Municipios, novedades, evolución y personas
 muni = {r: x for r, x in s.items() if r.startswith("municipio/")}
-ok("Una página por municipio con accidentes", len(muni) == a.cityTown.nunique() and sum(m["accidentes"] for m in analisis.municipios().values()) == a.cityTown.notna().sum(), f"{len(muni)}")
+ok("Una página para cada uno de los 88 municipios", len(muni) == 88 == a.cityTown.nunique() + len(analisis.sin_registro()) and sum(m["accidentes"] for m in analisis.municipios().values()) == a.cityTown.notna().sum(), f"{len(muni)}")
+m_api = json.loads(s["v1/municipios.json"])["municipios"]
+ok("API de municipios: suma y códigos", sum(m["accidentes"] for m in m_api) == a.cityTown.notna().sum() and len({m["codigo"] for m in m_api}) == 88
+   and all(sum(m["por_carretera"].values()) == sum(m["por_tipo"].values()) == m["accidentes"] for m in m_api))
 nov = analisis.novedades()["semanas"]
 ok("Novedades: semanas completas y seguidas", all(date.fromisoformat(x["desde"]).weekday() == 0 and (date.fromisoformat(x["hasta"]) - date.fromisoformat(x["desde"])).days == 6 for x in nov)
    and all(date.fromisoformat(x["desde"]) - date.fromisoformat(y["hasta"]) == timedelta(days=1) for x, y in zip(nov, nov[1:])) and nov[0]["hasta"] <= tools.FIN)
