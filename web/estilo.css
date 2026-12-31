@@ -158,9 +158,13 @@ a.boton { display: inline-flex; align-items: center; text-decoration: none; }
 .operacion-texto { color: var(--suave); }
 .metodo { background: var(--oxido); color: #fff; padding: .15rem .55rem; font-size: .8rem; font-weight: 800; font-stretch: 112%; letter-spacing: .06em; }
 .operacion-cuerpo { padding: .5rem 1rem 1rem; }
-.operacion pre { margin: .3rem 0 .8rem; padding: .75rem .9rem; max-height: 24rem; overflow: auto; background: var(--tinta); color: var(--papel); border-radius: var(--radio); font-size: .85rem; line-height: 1.5; }
+.codigo { margin: .6rem 0 .9rem; border: 2px solid var(--tinta); border-radius: var(--radio); background: #fff; }
+.codigo-barra { display: flex; justify-content: space-between; align-items: center; min-height: 2.4rem; padding: 0 .4rem 0 .9rem; background: var(--tinta); color: var(--papel); font-size: .78rem; font-weight: 800; font-stretch: 112%; letter-spacing: .08em; text-transform: uppercase; }
+.copiar { font: inherit; letter-spacing: .02em; text-transform: none; color: var(--papel); background: none; border: 1px solid rgba(244, 239, 228, .5); border-radius: var(--radio); padding: .15rem .7rem; min-height: 1.75rem; cursor: pointer; }
+.copiar:hover { background: var(--papel); color: var(--tinta); }
+.copiar:focus-visible { outline-color: var(--oxido-en-tinta); }
+.codigo pre { margin: 0; padding: .75rem .9rem; max-height: 22rem; overflow: auto; font-size: .875rem; line-height: 1.55; }
 .operacion td code, .operacion th code { font-size: .85rem; }
-.codigo-titulo { margin: .6rem 0 0; font-weight: 700; font-size: .9rem; }
 .respuesta-estado { font-weight: 700; margin: .75rem 0 .25rem; }
 
 /* ---------- tablas ---------- */

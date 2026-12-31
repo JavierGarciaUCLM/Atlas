@@ -76,6 +76,7 @@ ok("Títulos distintos", len(set(titulos)) == len(titulos))
 ok("Vista previa al compartir", all('property="og:image"' in x and 'rel="canonical"' in x for p, x in html.items() if p != "404.html") and (WEB / "compartir.png").is_file())
 doc = s["documentacion-api.html"]
 ok("Documentación de la API: todas las direcciones", all(f'data-ruta="{r}"' in doc for r in api["paths"]))
+ok("Estilos con versión en todas las páginas", all("estilo.css?v=" in x for x in html.values()))
 ok("Icono en todas las páginas", all('href="/icono.svg"' in x for x in html.values()))
 # en la documentación, /{carretera}.json es la forma de escribir la dirección
 ok("Ningún valor sin rellenar", not [p for p, x in html.items() if re.search(r"\bnan\b|\bNone\b|\binf\b|\{[a-z_]+\}", x if p != "documentacion-api.html" else x.replace("/{carretera}.json", ""))])

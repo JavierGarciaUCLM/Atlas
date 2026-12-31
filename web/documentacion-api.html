@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
-<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/estilo.css?v=40e3e512">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -50,11 +50,12 @@
   <a class="boton abrir" href="/v1/carreteras.json">Abrir la respuesta</a></p>
 <div class="respuesta" hidden>
 <p class="respuesta-estado" role="status"></p>
-<pre tabindex="0" role="region" aria-label="Respuesta de /v1/carreteras.json"></pre>
+<div class="codigo" hidden><div class="codigo-barra"><span>Respuesta</span></div>
+<pre tabindex="0" role="region" aria-label="Respuesta de /v1/carreteras.json"></pre></div>
 </div>
 <h3>Cómo llamarla</h3>
-<p class="codigo-titulo">Terminal</p><pre tabindex="0" role="region" aria-label="Ejemplo en Terminal de carreteras"><code>curl <span class="url">https://atlas.javiergarciatercero.es/v1/carreteras.json</span></code></pre><p class="codigo-titulo">Python</p><pre tabindex="0" role="region" aria-label="Ejemplo en Python de carreteras"><code>import requests
-datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/carreteras.json</span>").json()</code></pre><p class="codigo-titulo">JavaScript</p><pre tabindex="0" role="region" aria-label="Ejemplo en JavaScript de carreteras"><code>const datos = await (await fetch("<span class="url">https://atlas.javiergarciatercero.es/v1/carreteras.json</span>")).json();</code></pre>
+<div class="codigo"><div class="codigo-barra"><span>Terminal</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Terminal" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Terminal de carreteras"><code>curl <span class="url">https://atlas.javiergarciatercero.es/v1/carreteras.json</span></code></pre></div><div class="codigo"><div class="codigo-barra"><span>Python</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Python" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Python de carreteras"><code>import requests
+datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/carreteras.json</span>").json()</code></pre></div><div class="codigo"><div class="codigo-barra"><span>JavaScript</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de JavaScript" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en JavaScript de carreteras"><code>const datos = await (await fetch("<span class="url">https://atlas.javiergarciatercero.es/v1/carreteras.json</span>")).json();</code></pre></div>
 <h3 id="campos-carreteras">Qué devuelve</h3>
 <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="campos-carreteras">
 <table>
@@ -84,11 +85,12 @@ datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/
   <a class="boton abrir" href="/v1/carreteras/N-1.json">Abrir la respuesta</a></p>
 <div class="respuesta" hidden>
 <p class="respuesta-estado" role="status"></p>
-<pre tabindex="0" role="region" aria-label="Respuesta de /v1/carreteras/{carretera}.json"></pre>
+<div class="codigo" hidden><div class="codigo-barra"><span>Respuesta</span></div>
+<pre tabindex="0" role="region" aria-label="Respuesta de /v1/carreteras/{carretera}.json"></pre></div>
 </div>
 <h3>Cómo llamarla</h3>
-<p class="codigo-titulo">Terminal</p><pre tabindex="0" role="region" aria-label="Ejemplo en Terminal de carretera"><code>curl <span class="url">https://atlas.javiergarciatercero.es/v1/carreteras/N-1.json</span></code></pre><p class="codigo-titulo">Python</p><pre tabindex="0" role="region" aria-label="Ejemplo en Python de carretera"><code>import requests
-datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/carreteras/N-1.json</span>").json()</code></pre><p class="codigo-titulo">JavaScript</p><pre tabindex="0" role="region" aria-label="Ejemplo en JavaScript de carretera"><code>const datos = await (await fetch("<span class="url">https://atlas.javiergarciatercero.es/v1/carreteras/N-1.json</span>")).json();</code></pre>
+<div class="codigo"><div class="codigo-barra"><span>Terminal</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Terminal" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Terminal de carretera"><code>curl <span class="url">https://atlas.javiergarciatercero.es/v1/carreteras/N-1.json</span></code></pre></div><div class="codigo"><div class="codigo-barra"><span>Python</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Python" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Python de carretera"><code>import requests
+datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/carreteras/N-1.json</span>").json()</code></pre></div><div class="codigo"><div class="codigo-barra"><span>JavaScript</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de JavaScript" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en JavaScript de carretera"><code>const datos = await (await fetch("<span class="url">https://atlas.javiergarciatercero.es/v1/carreteras/N-1.json</span>")).json();</code></pre></div>
 <h3 id="campos-carretera">Qué devuelve</h3>
 <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="campos-carretera">
 <table>
@@ -131,11 +133,12 @@ datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/
   <a class="boton abrir" href="/v1/tramos.geojson">Abrir la respuesta</a></p>
 <div class="respuesta" hidden>
 <p class="respuesta-estado" role="status"></p>
-<pre tabindex="0" role="region" aria-label="Respuesta de /v1/tramos.geojson"></pre>
+<div class="codigo" hidden><div class="codigo-barra"><span>Respuesta</span></div>
+<pre tabindex="0" role="region" aria-label="Respuesta de /v1/tramos.geojson"></pre></div>
 </div>
 <h3>Cómo llamarla</h3>
-<p class="codigo-titulo">Terminal</p><pre tabindex="0" role="region" aria-label="Ejemplo en Terminal de tramos"><code>curl <span class="url">https://atlas.javiergarciatercero.es/v1/tramos.geojson</span></code></pre><p class="codigo-titulo">Python</p><pre tabindex="0" role="region" aria-label="Ejemplo en Python de tramos"><code>import requests
-datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/tramos.geojson</span>").json()</code></pre><p class="codigo-titulo">JavaScript</p><pre tabindex="0" role="region" aria-label="Ejemplo en JavaScript de tramos"><code>const datos = await (await fetch("<span class="url">https://atlas.javiergarciatercero.es/v1/tramos.geojson</span>")).json();</code></pre>
+<div class="codigo"><div class="codigo-barra"><span>Terminal</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Terminal" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Terminal de tramos"><code>curl <span class="url">https://atlas.javiergarciatercero.es/v1/tramos.geojson</span></code></pre></div><div class="codigo"><div class="codigo-barra"><span>Python</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de Python" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en Python de tramos"><code>import requests
+datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/tramos.geojson</span>").json()</code></pre></div><div class="codigo"><div class="codigo-barra"><span>JavaScript</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de JavaScript" hidden>Copiar</button></div><pre tabindex="0" role="region" aria-label="Ejemplo en JavaScript de tramos"><code>const datos = await (await fetch("<span class="url">https://atlas.javiergarciatercero.es/v1/tramos.geojson</span>")).json();</code></pre></div>
 <h3 id="campos-tramos">Qué devuelve</h3>
 <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="campos-tramos">
 <table>
@@ -185,6 +188,6 @@ datos = requests.get("<span class="url">https://atlas.javiergarciatercero.es/v1/
       que derivan de OpenStreetMap y van con licencia ODbL 1.0.</p>
   </div>
 </footer>
-<script type="module" src="/documentacion-api.js"></script>
+<script type="module" src="/documentacion-api.js?v=75320d11"></script>
 </body>
 </html>

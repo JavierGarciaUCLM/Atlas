@@ -1,14 +1,18 @@
 """Páginas por carretera y datos abiertos en formatos estándar, a partir de los mismos cálculos que usa el asistente.
 Son ficheros estáticos dentro de web/. Los escribe 3_generar_web.py; pruebas_sitio.py los comprueba. Sin red ni claves."""
+import hashlib
 import json
 import re
 from html import escape
+from pathlib import Path
 
 import pandas as pd
 
 import tools
 from tools import ANUARIO, DIAS, FIN, MIN_TASA, PERIODO, SUMAS, TRAFICO, fecha_texto
 
+WEB = Path(__file__).parent / "web"
+A_MANO = ["index.html", "datos-abiertos.html", "404.html"]   # páginas escritas a mano: aquí solo se les pone la versión
 SITIO = "https://atlas.javiergarciatercero.es"
 CC, ODBL = "https://creativecommons.org/licenses/by/4.0/", "https://opendatacommons.org/licenses/odbl/1-0/"
 IMD = "https://www.gipuzkoairekia.eus"
@@ -208,6 +212,14 @@ def dcat():
 
 # ---------- páginas ----------
 
+def con_version(texto):
+    """Añade a los estilos y programas una marca de su contenido (?v=...): al cambiar, ningún navegador usa la copia vieja."""
+    def poner(m):
+        contenido = (WEB / m[2]).read_text(encoding="utf-8")
+        return f'{m[1]}{m[2]}?v={hashlib.sha256(contenido.encode()).hexdigest()[:8]}"'
+    return re.sub(r'((?:href|src)="/?)(estilo\.css|app\.js|documentacion-api\.js)(?:\?v=\w+)?"', poner, texto)
+
+
 def pagina(ruta, titulo, descripcion, cuerpo, encabezado, entrada, programa=""):
     t, d = escape(titulo), escape(descripcion)
     return f"""<!DOCTYPE html>
@@ -395,10 +407,12 @@ def pagina_api(carreteras):
   <a class="boton abrir" href="{ejemplo}">Abrir la respuesta</a></p>
 <div class="respuesta" hidden>
 <p class="respuesta-estado" role="status"></p>
-<pre tabindex="0" role="region" aria-label="Respuesta de {ruta}"></pre>
+<div class="codigo" hidden><div class="codigo-barra"><span>Respuesta</span></div>
+<pre tabindex="0" role="region" aria-label="Respuesta de {ruta}"></pre></div>
 </div>
 <h3>Cómo llamarla</h3>
-{"".join(f'<p class="codigo-titulo">{n}</p><pre tabindex="0" role="region" aria-label="Ejemplo en {n} de {ident}"><code>{c}</code></pre>' for n, c in codigos)}
+{"".join(f'<div class="codigo"><div class="codigo-barra"><span>{n}</span><button type="button" class="copiar" aria-label="Copiar el ejemplo de {n}" hidden>Copiar</button></div>'
+         f'<pre tabindex="0" role="region" aria-label="Ejemplo en {n} de {ident}"><code>{c}</code></pre></div>' for n, c in codigos)}
 <h3 id="campos-{ident}">Qué devuelve</h3>
 <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="campos-{ident}">
 <table>
@@ -458,10 +472,11 @@ def generar():
         + '\n<p class="nota">El registro de incidencias no cubre estas carreteras. Las dos columnas de accidentes vienen de fuentes distintas y no se pueden comparar.</p>',
         "Carretera a carretera", f"{len(por) + len(solo_anuario)} carreteras de Gipuzkoa, cada una con su página.")
     s["documentacion-api.html"] = pagina_api(orden)
+    s |= {f: (WEB / f).read_text(encoding="utf-8") for f in A_MANO}
     rutas = ["/", "/carreteras", "/datos-abiertos", "/documentacion-api"] + [f"/carretera/{r}" for r in sorted(list(por) + solo_anuario)]
     s["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                         + "".join(f"<url><loc>{SITIO}{r}</loc><lastmod>{PERIODO['actualizado']}</lastmod></url>\n" for r in rutas) + "</urlset>\n")
-    return s
+    return {r: con_version(t) if r.endswith(".html") else t for r, t in s.items()}
 
 
 def escribir(web):
