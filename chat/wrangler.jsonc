@@ -7,6 +7,7 @@
   "workers_dev": false,      // sin dirección pública: solo se llega desde la página
   "preview_urls": false,
   "observability": { "enabled": true },
+  "version_metadata": { "binding": "VERSION" },   // identifica cada publicación: elige el contenedor
   "vars": {
     "CHAT_ACTIVO": "1",                              // "0" apaga el chat sin tocar nada más
     "ATLAS_MODELO": "anthropic:claude-haiku-5-5",

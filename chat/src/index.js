@@ -96,9 +96,11 @@ async function chat(request, env, ctx) {
   const limpio = JSON.stringify({ pregunta: cuerpo.pregunta, historial: (cuerpo.historial || []).slice(-MAX_TURNOS) });
   let respuesta;
   try {
+    // Cada versión publicada usa su propio contenedor: así una pregunta nunca llega a uno encendido con la versión
+    // anterior, que se apaga solo por inactividad.
     // SERVIDOR_LOCAL solo existe en pruebas locales (.dev.vars), donde no hay contenedor
     const servidor = env.SERVIDOR_LOCAL ? { fetch: (url, opciones) => fetch(url.replace("http://servidor", env.SERVIDOR_LOCAL), opciones) }
-      : env.SERVIDOR.getByName("principal");
+      : env.SERVIDOR.getByName(env.VERSION?.id || "principal");
     respuesta = await servidor.fetch("http://servidor/api/chat", {
       method: "POST", headers: { "content-type": "application/json" }, body: limpio, signal: AbortSignal.timeout(120000),
     });

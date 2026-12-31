@@ -6,7 +6,7 @@ const falso = "export class DurableObject { constructor(ctx, env) { this.ctx = c
 register("data:text/javascript," + encodeURIComponent(`export async function resolve(n, c, sig) {
   return n === "cloudflare:workers" ? { url: ${JSON.stringify("data:text/javascript," + encodeURIComponent(falso))}, shortCircuit: true } : sig(n, c); }`));
 globalThis.scheduler = { wait: async () => {} };
-const { Servidor } = await import("./src/index.js");
+const { Servidor, default: puerta } = await import("./src/index.js");
 
 let fallos = 0;
 const ok = (nombre, bien) => { console.log(bien ? "OK   " : "FALLA", nombre); if (!bien) fallos++; };
@@ -45,6 +45,20 @@ ok("Imagen guardada", m.datos.get("imagen") === "B");
   const primero = await t.fetch(new Request("http://servidor/")).catch(() => "error");
   g.ctx.container.start = bueno;
   ok("Si un arranque falla, el siguiente lo reintenta", primero === "error" && (await t.fetch(new Request("http://servidor/"))).ok);
+}
+{
+  // La puerta completa, con Turnstile, topes y servidor simulados
+  const usados = [], uso = { consumir: async () => ({ ok: true, restantes: 1, nuevo: true }), apuntar: async () => {}, abrirVoto: async () => {} };
+  globalThis.fetch = async () => Response.json({ success: true });
+  const pregunta = async VERSION => {
+    const env = { CHAT_ACTIVO: "1", TURNSTILE_SITEKEY: "x", TURNSTILE_SECRET: "x", ANTHROPIC_API_KEY: "x", VERSION, LIMITES: { getByName: () => uso },
+      SERVIDOR: { getByName: n => { usados.push(n); return { fetch: async () => Response.json({ respuesta: "bien" }) }; } } };
+    const r = await puerta.fetch(new Request("http://atlas/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-atlas-ip": "203.0.113.7" },
+      body: JSON.stringify({ pregunta: "hola", verificacion: "ficha" }) }), env, { waitUntil() {} });
+    return (await r.json()).respuesta;
+  };
+  const r = [await pregunta({ id: "v1" }), await pregunta({ id: "v1" }), await pregunta({ id: "v2" })];
+  ok("Cada versión publicada usa su propio contenedor", r.every(x => x === "bien") && usados.join() === "v1,v1,v2");
 }
 console.log(fallos ? `FALLAN ${fallos}` : "TODO OK: 0 fallos");
 process.exit(fallos ? 1 : 0);
